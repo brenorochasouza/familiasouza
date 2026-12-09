@@ -4,53 +4,42 @@
  * Banco de dados: planilha Google "Família Souza - Base de dados"
  * Arquivos: pasta "App Família Souza" no Google Drive, organizada por pessoa e categoria
  *
- * Primeira vez:
- *   1) Preencha o CONFIG abaixo (e-mails e ID do cliente OAuth)
- *   2) Rode a função setup() uma vez (menu "Executar") e autorize
- *   3) Rode instalarAvisoSemanal() para receber o e-mail de vencimentos às segundas
- *   4) Implantar > Nova implantação > App da Web
- *      Executar como: Eu | Quem pode acessar: Qualquer pessoa
+ * As configurações (e-mails, ID do cliente e endereço do app) ficam no arquivo Config.gs.
+ * Para atualizar o app no futuro, basta substituir este Code.gs e publicar uma nova versão.
  */
-
-const CONFIG = {
-  // Contas Google que podem entrar no app
-  EMAILS_AUTORIZADOS: [
-    'SEU_EMAIL@gmail.com',
-    'EMAIL_DA_BARBARA@gmail.com'
-  ],
-
-  // ID do cliente OAuth criado no Google Cloud (o mesmo do config.js)
-  GOOGLE_CLIENT_ID: 'COLE_AQUI.apps.googleusercontent.com',
-
-  // Endereço do app no GitHub Pages (usado no link do e-mail semanal)
-  URL_APP: 'https://brenorochasouza.github.io/familiasouza/',
-
-  NOME_PASTA: 'App Família Souza',
-  NOME_PLANILHA: 'Família Souza - Base de dados',
-  DIAS_SESSAO: 30,     // tempo que o login fica salvo no celular
-  DIAS_AVISO: 60       // antecedência dos avisos de vencimento
-};
 
 /* ------------------------------------------------------------------ */
 
 const ABA_PESSOAS = 'Pessoas';
 const ABA_REGISTROS = 'Registros';
+const ABA_EPISODIOS = 'Episodios';
+const ABA_CRESC = 'Crescimento';
 const COLS_PESSOAS = ['id', 'nome', 'nascimento', 'cor', 'emergencia', 'ordem', 'criadoEm', 'atualizadoEm'];
 const COLS_REGISTROS = ['id', 'modulo', 'pessoaId', 'tipo', 'titulo', 'numero', 'data', 'vencimento', 'valor', 'local', 'obs',
-  'essencial', 'arquivos', 'capa', 'capaId', 'criadoPor', 'criadoEm', 'atualizadoEm'];
-const COLS_JSON = ['emergencia', 'arquivos'];
+  'essencial', 'arquivos', 'capa', 'capaId', 'criadoPor', 'criadoEm', 'atualizadoEm', 'km'];
+const COLS_EPISODIOS = ['id', 'pessoaId', 'sintoma', 'inicio', 'fim', 'status', 'obs', 'diagnostico', 'eventos',
+  'criadoPor', 'criadoEm', 'atualizadoEm'];
+const COLS_CRESC = ['id', 'pessoaId', 'data', 'peso', 'altura', 'cabeca', 'imc', 'obs', 'criadoPor', 'criadoEm', 'atualizadoEm'];
+const COLS_JSON = ['emergencia', 'arquivos', 'eventos'];
+const ESTRUTURA = {};
+ESTRUTURA[ABA_PESSOAS] = COLS_PESSOAS;
+ESTRUTURA[ABA_REGISTROS] = COLS_REGISTROS;
+ESTRUTURA[ABA_EPISODIOS] = COLS_EPISODIOS;
+ESTRUTURA[ABA_CRESC] = COLS_CRESC;
 
 const MODULOS = {
   documentos: 'Documentos',
   saude: 'Saúde',
   notas: 'Notas e garantias',
-  casa: 'Casa e veículos'
+  casa: 'Casa',
+  carro: 'Carro'
 };
 const ROTULO_VENC = {
   documentos: 'Validade',
   saude: 'Retorno / próxima dose',
   notas: 'Fim da garantia',
-  casa: 'Vencimento'
+  casa: 'Vencimento / renovação',
+  carro: 'Garantia / validade'
 };
 
 /* ============================ SETUP ============================ */
@@ -75,8 +64,7 @@ function setup() {
     props.setProperty('PLANILHA_ID', ss.getId());
   }
 
-  prepararAba_(ss, ABA_PESSOAS, COLS_PESSOAS);
-  prepararAba_(ss, ABA_REGISTROS, COLS_REGISTROS);
+  Object.keys(ESTRUTURA).forEach(function (n) { prepararAba_(ss, n, ESTRUTURA[n]); });
   ['Página1', 'Sheet1', 'Planilha1'].forEach(function (n) {
     const sh = ss.getSheetByName(n);
     if (sh && ss.getSheets().length > 2) ss.deleteSheet(sh);
@@ -107,6 +95,18 @@ function prepararAba_(ss, nome, cols) {
     .setFontWeight('bold').setBackground('#24364F').setFontColor('#FFFFFF');
   sh.setFrozenRows(1);
   sh.getRange(1, 1, sh.getMaxRows(), cols.length).setNumberFormat('@');
+}
+
+// Cria abas ou colunas que faltarem (atualizações do app não exigem rodar o setup de novo)
+function garantirEstrutura_(ss) {
+  Object.keys(ESTRUTURA).forEach(function (n) {
+    const cols = ESTRUTURA[n];
+    const sh = ss.getSheetByName(n);
+    if (!sh) { prepararAba_(ss, n, cols); return; }
+    const larg = Math.max(sh.getLastColumn(), 1);
+    const cab = sh.getRange(1, 1, 1, larg).getValues()[0].map(String);
+    if (cols.some(function (c, i) { return cab[i] !== c; })) prepararAba_(ss, n, cols);
+  });
 }
 
 function testarConfiguracao() {
@@ -152,6 +152,12 @@ function rotear_(req) {
     case 'enviarArquivo': return enviarArquivo_(req);
     case 'baixarArquivo': return baixarArquivo_(req.fileId);
     case 'excluirArquivo': return excluirArquivo_(req.fileId);
+    case 'salvarEpisodio': return salvarEpisodio_(req.episodio, usuario);
+    case 'excluirEpisodio': return excluirEpisodio_(req.id);
+    case 'salvarEvento': return salvarEvento_(req.episodioId, req.evento, usuario);
+    case 'excluirEvento': return excluirEvento_(req.episodioId, req.eventoId);
+    case 'salvarMedicao': return salvarMedicao_(req.medicao, usuario);
+    case 'excluirMedicao': return excluirMedicao_(req.id);
     default: throw erro_('Ação inválida.');
   }
 }
@@ -226,60 +232,78 @@ function pastaRaiz_() {
   return DriveApp.getFolderById(id);
 }
 
-function aba_(nome) { return planilha_().getSheetByName(nome); }
+function aba_(nome) {
+  const ss = planilha_();
+  let sh = ss.getSheetByName(nome);
+  if (!sh && ESTRUTURA[nome]) { prepararAba_(ss, nome, ESTRUTURA[nome]); sh = ss.getSheetByName(nome); }
+  return sh;
+}
 
 function lerTabela_(sh) {
   const vals = sh.getDataRange().getValues();
   if (vals.length < 2) return [];
   const cab = vals[0].map(String);
+  return vals.slice(1).filter(function (l) { return l[0] !== '' && l[0] !== null; }).map(function (l) { return objetoDe_(cab, l); });
+}
+
+function objetoDe_(cab, l) {
   const tz = Session.getScriptTimeZone();
-  return vals.slice(1).filter(function (l) { return l[0] !== '' && l[0] !== null; }).map(function (l) {
-    const o = {};
-    cab.forEach(function (c, i) {
-      if (!c) return;
-      let v = l[i];
-      if (v instanceof Date) v = Utilities.formatDate(v, tz, 'yyyy-MM-dd');
-      if (COLS_JSON.indexOf(c) >= 0) {
-        const vazio = c === 'arquivos' ? [] : {};
-        try { v = v ? JSON.parse(v) : vazio; } catch (e) { v = vazio; }
-      } else if (c === 'essencial') {
-        v = (v === true || String(v).toLowerCase() === 'true');
-      } else {
-        v = (v === null || v === undefined) ? '' : String(v);
-      }
-      o[c] = v;
-    });
-    return o;
+  const o = {};
+  cab.forEach(function (c, i) {
+    if (!c) return;
+    let v = l[i];
+    if (v instanceof Date) v = Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+    if (COLS_JSON.indexOf(c) >= 0) {
+      const vazio = c === 'emergencia' ? {} : [];
+      try { v = v ? JSON.parse(v) : vazio; } catch (e) { v = vazio; }
+    } else if (c === 'essencial') {
+      v = (v === true || String(v).toLowerCase() === 'true');
+    } else {
+      v = (v === null || v === undefined) ? '' : String(v);
+    }
+    o[c] = v;
   });
+  return o;
+}
+
+function cabecalho_(sh) { return sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String); }
+
+function acharLinha_(sh, id) {
+  const ult = sh.getLastRow();
+  if (ult < 2) return -1;
+  const ids = sh.getRange(2, 1, ult - 1, 1).getValues().map(function (r) { return String(r[0]); });
+  const i = ids.indexOf(String(id));
+  return i < 0 ? -1 : i + 2;
+}
+
+function lerLinha_(sh, linha) {
+  const cab = cabecalho_(sh);
+  return objetoDe_(cab, sh.getRange(linha, 1, 1, cab.length).getValues()[0]);
+}
+
+// Grava sem pegar a trava (quem chama já está dentro de uma)
+function escreverLinha_(sh, obj) {
+  const cab = cabecalho_(sh);
+  const linha = cab.map(function (c) {
+    let v = obj[c];
+    if (v === undefined || v === null) v = '';
+    if (typeof v === 'object') v = JSON.stringify(v);
+    return String(v);
+  });
+  let n = acharLinha_(sh, obj.id);
+  if (n < 0) {
+    n = sh.getLastRow() + 1;
+    if (n > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
+  }
+  const rg = sh.getRange(n, 1, 1, linha.length);
+  rg.setNumberFormat('@');
+  rg.setValues([linha]);
 }
 
 function upsert_(sh, obj) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
-  try {
-    const cab = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(String);
-    const linha = cab.map(function (c) {
-      let v = obj[c];
-      if (v === undefined || v === null) v = '';
-      if (typeof v === 'object') v = JSON.stringify(v);
-      return String(v);
-    });
-    const ult = sh.getLastRow();
-    const ids = ult > 1 ? sh.getRange(2, 1, ult - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
-    const idx = ids.indexOf(String(obj.id));
-    let linhaNum;
-    if (idx >= 0) {
-      linhaNum = idx + 2;
-    } else {
-      linhaNum = ult + 1;
-      if (linhaNum > sh.getMaxRows()) sh.insertRowsAfter(sh.getMaxRows(), 50);
-    }
-    const rg = sh.getRange(linhaNum, 1, 1, linha.length);
-    rg.setNumberFormat('@');
-    rg.setValues([linha]);
-  } finally {
-    lock.releaseLock();
-  }
+  try { escreverLinha_(sh, obj); } finally { lock.releaseLock(); }
 }
 
 function removerLinha_(sh, id) {
@@ -304,12 +328,15 @@ function novoId_() {
 
 function carregar_(u) {
   const ss = planilha_();
+  garantirEstrutura_(ss);
   return {
     ok: true,
     usuario: u,
     sessao: criarSessao_(u), // renova a sessão a cada sincronização
     pessoas: lerTabela_(ss.getSheetByName(ABA_PESSOAS)),
     registros: lerTabela_(ss.getSheetByName(ABA_REGISTROS)),
+    episodios: lerTabela_(ss.getSheetByName(ABA_EPISODIOS)),
+    medicoes: lerTabela_(ss.getSheetByName(ABA_CRESC)),
     links: { pasta: pastaRaiz_().getUrl(), planilha: ss.getUrl() },
     servidor: new Date().toISOString()
   };
@@ -333,7 +360,9 @@ function salvarPessoa_(p) {
 }
 
 function excluirPessoa_(id) {
-  const qtd = lerTabela_(aba_(ABA_REGISTROS)).filter(function (r) { return r.pessoaId === id; }).length;
+  const daPessoa = function (r) { return r.pessoaId === id; };
+  const qtd = lerTabela_(aba_(ABA_REGISTROS)).filter(daPessoa).length +
+    lerTabela_(aba_(ABA_EPISODIOS)).filter(daPessoa).length + lerTabela_(aba_(ABA_CRESC)).filter(daPessoa).length;
   if (qtd) throw erro_('Essa pessoa tem ' + qtd + ' item(ns). Mova ou exclua os itens antes.');
   removerLinha_(aba_(ABA_PESSOAS), id);
   return { ok: true };
@@ -393,9 +422,13 @@ function pastaDestino_(pessoaId, modulo) {
 }
 
 function organizarArquivos_(r) {
-  if (!r.arquivos.length) return;
-  const destino = pastaDestino_(r.pessoaId, r.modulo);
-  r.arquivos = r.arquivos.filter(function (a) {
+  r.arquivos = moverArquivos_(r.arquivos, r.pessoaId, r.modulo);
+}
+
+function moverArquivos_(lista, pessoaId, modulo) {
+  if (!lista || !lista.length) return [];
+  const destino = pastaDestino_(pessoaId, modulo);
+  return lista.filter(function (a) {
     try {
       const f = DriveApp.getFileById(a.id);
       if (!dentroDaPasta_(f)) return false;
@@ -447,11 +480,171 @@ function baixarArquivo_(fileId) {
   return { ok: true, nome: f.getName(), mime: blob.getContentType(), dados: Utilities.base64Encode(blob.getBytes()) };
 }
 
+function lixeira_(lista) {
+  (lista || []).forEach(function (a) {
+    try { const f = DriveApp.getFileById(a.id); if (dentroDaPasta_(f)) f.setTrashed(true); } catch (e) { }
+  });
+}
+
 function excluirArquivo_(fileId) {
   try {
     const f = DriveApp.getFileById(fileId);
     if (dentroDaPasta_(f)) f.setTrashed(true);
   } catch (e) { }
+  return { ok: true };
+}
+
+/* ============================ DIÁRIO DE SAÚDE ============================ */
+
+function txt_(v, max) { return String(v == null ? '' : v).trim().slice(0, max || 500); }
+
+function limparEvento_(ev) {
+  ev = ev || {};
+  return {
+    id: txt_(ev.id, 40) || novoId_(),
+    tipo: ev.tipo === 'hospital' ? 'hospital' : 'registro',
+    dataHora: txt_(ev.dataHora, 16),
+    temp: txt_(ev.temp, 6),
+    remedio: txt_(ev.remedio, 80),
+    dose: txt_(ev.dose, 60),
+    intervalo: txt_(ev.intervalo, 6),
+    obs: txt_(ev.obs, 600),
+    local: txt_(ev.local, 120),
+    medico: txt_(ev.medico, 120),
+    orientacao: txt_(ev.orientacao, 1500),
+    arquivos: (Array.isArray(ev.arquivos) ? ev.arquivos : []).map(function (a) {
+      return { id: txt_(a.id, 80), nome: txt_(a.nome, 150), rotulo: txt_(a.rotulo, 80), mime: txt_(a.mime, 80), tam: Number(a.tam) || 0 };
+    }),
+    criadoPor: txt_(ev.criadoPor, 120),
+    atualizadoEm: txt_(ev.atualizadoEm, 30)
+  };
+}
+
+function ordenarEventos_(l) {
+  return l.sort(function (a, b) { return String(a.dataHora).localeCompare(String(b.dataHora)); });
+}
+
+function salvarEpisodio_(ep, u) {
+  if (!ep || !txt_(ep.sintoma)) throw erro_('Informe o sintoma.');
+  if (!ep.pessoaId) throw erro_('Escolha a pessoa.');
+  const sh = aba_(ABA_EPISODIOS);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const agora = new Date().toISOString();
+    let atual = null;
+    if (ep.id) { const l = acharLinha_(sh, ep.id); if (l > 0) atual = lerLinha_(sh, l); }
+    const novo = {
+      id: atual ? atual.id : novoId_(),
+      pessoaId: txt_(ep.pessoaId, 40),
+      sintoma: txt_(ep.sintoma, 80),
+      inicio: txt_(ep.inicio, 16),
+      fim: ep.status === 'encerrado' ? txt_(ep.fim, 16) : '',
+      status: ep.status === 'encerrado' ? 'encerrado' : 'aberto',
+      obs: txt_(ep.obs, 1500),
+      diagnostico: txt_(ep.diagnostico, 1500),
+      eventos: atual ? atual.eventos : ordenarEventos_((Array.isArray(ep.eventos) ? ep.eventos : []).map(function (e) {
+        const x = limparEvento_(e); x.criadoPor = x.criadoPor || u.email; x.atualizadoEm = agora; return x;
+      })),
+      criadoPor: atual ? atual.criadoPor : u.email,
+      criadoEm: atual ? atual.criadoEm : agora,
+      atualizadoEm: agora
+    };
+    // mudou a pessoa: leva os documentos para a pasta certa
+    if (atual && atual.pessoaId !== novo.pessoaId) {
+      novo.eventos.forEach(function (e) { e.arquivos = moverArquivos_(e.arquivos, novo.pessoaId, 'saude'); });
+    }
+    escreverLinha_(sh, novo);
+    return { ok: true, episodio: novo };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function excluirEpisodio_(id) {
+  const sh = aba_(ABA_EPISODIOS);
+  const l = acharLinha_(sh, id);
+  if (l > 0) {
+    const ep = lerLinha_(sh, l);
+    (ep.eventos || []).forEach(function (e) { lixeira_(e.arquivos); });
+    removerLinha_(sh, id);
+  }
+  return { ok: true };
+}
+
+function salvarEvento_(episodioId, ev, u) {
+  const sh = aba_(ABA_EPISODIOS);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const l = acharLinha_(sh, episodioId);
+    if (l < 0) throw erro_('Episódio não encontrado. Sincronize o app.');
+    const ep = lerLinha_(sh, l);
+    const agora = new Date().toISOString();
+    const e = limparEvento_(ev);
+    e.criadoPor = e.criadoPor || u.email;
+    e.atualizadoEm = agora;
+    e.arquivos = moverArquivos_(e.arquivos, ep.pessoaId, 'saude');
+    const i = ep.eventos.findIndex(function (x) { return x.id === e.id; });
+    if (i >= 0) {
+      lixeira_((ep.eventos[i].arquivos || []).filter(function (a) { return !e.arquivos.some(function (b) { return b.id === a.id; }); }));
+      ep.eventos[i] = e;
+    } else {
+      ep.eventos.push(e);
+    }
+    ordenarEventos_(ep.eventos);
+    if (JSON.stringify(ep.eventos).length > 45000) throw erro_('Este episódio chegou ao limite de registros. Encerre e abra um novo.');
+    ep.atualizadoEm = agora;
+    escreverLinha_(sh, ep);
+    return { ok: true, episodio: ep };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function excluirEvento_(episodioId, eventoId) {
+  const sh = aba_(ABA_EPISODIOS);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const l = acharLinha_(sh, episodioId);
+    if (l < 0) throw erro_('Episódio não encontrado.');
+    const ep = lerLinha_(sh, l);
+    const ev = ep.eventos.filter(function (x) { return x.id === eventoId; })[0];
+    if (ev) lixeira_(ev.arquivos);
+    ep.eventos = ep.eventos.filter(function (x) { return x.id !== eventoId; });
+    ep.atualizadoEm = new Date().toISOString();
+    escreverLinha_(sh, ep);
+    return { ok: true, episodio: ep };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* ============================ CRESCIMENTO ============================ */
+
+function num_(v) {
+  const n = parseFloat(String(v == null ? '' : v).replace(',', '.'));
+  return isNaN(n) ? '' : String(n);
+}
+
+function salvarMedicao_(m, u) {
+  if (!m || !m.pessoaId) throw erro_('Escolha a pessoa.');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(m.data || ''))) throw erro_('Informe a data.');
+  const peso = num_(m.peso), altura = num_(m.altura), cabeca = num_(m.cabeca);
+  if (!peso && !altura && !cabeca) throw erro_('Preencha pelo menos uma medida.');
+  const agora = new Date().toISOString();
+  const imc = (peso && altura) ? (Number(peso) / Math.pow(Number(altura) / 100, 2)).toFixed(1) : '';
+  const o = {
+    id: m.id || novoId_(), pessoaId: txt_(m.pessoaId, 40), data: m.data, peso: peso, altura: altura, cabeca: cabeca, imc: imc,
+    obs: txt_(m.obs, 500), criadoPor: m.criadoPor || u.email, criadoEm: m.criadoEm || agora, atualizadoEm: agora
+  };
+  upsert_(aba_(ABA_CRESC), o);
+  return { ok: true, medicao: o };
+}
+
+function excluirMedicao_(id) {
+  removerLinha_(aba_(ABA_CRESC), id);
   return { ok: true };
 }
 

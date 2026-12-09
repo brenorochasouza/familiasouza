@@ -294,8 +294,94 @@ textarea.inp{resize:vertical;min-height:70px}
 .modal h3{margin:0 0 6px;font-size:18px}
 .modal p{margin:0 0 18px;color:var(--muted)}
 .modal-bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Saúde, crescimento, carro */
+.mod-card.largo{grid-column:1/-1;flex-direction:row;align-items:center;min-height:0;gap:14px;padding:16px 14px}
+.mod-card.largo .mod-ic{margin:0}
+.mod-txt{flex:1;display:flex;flex-direction:column;gap:2px}
+.acoes2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 4px}
+.acoes2 .btn{padding:13px 8px;font-size:15px;width:100%}
+.pc-acoes{grid-template-columns:repeat(4,1fr)}
+.pc-acoes button{flex-direction:column;gap:3px;font-size:12px;padding:10px 2px}
+.contexto{display:flex;align-items:center;gap:6px;margin:0 2px;font-weight:800;color:var(--bord);font-size:14px}
+.hint{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+input[type=datetime-local].inp{min-height:50px}
+.rem-card{padding:12px 14px;margin:0 0 6px;border-left:4px solid var(--bord)}
+.rem-tit{display:flex;align-items:center;gap:8px;font-weight:900;color:var(--bord);font-size:14px;margin-bottom:4px}
+.rem-linha{padding:8px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:2px}
+.rem-tit+.rem-linha{border-top:0}
+.rem-linha span{font-size:13.5px;color:var(--muted)}
+.rem-linha .rem-prox{color:#85601D;font-weight:800}
+.rem-linha .rem-prox.ok{color:var(--olive)}
+.nota-card{padding:12px 14px;margin-bottom:10px}
+.nota-card span{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.nota-card p{margin:4px 0 0;white-space:pre-wrap}
+.timeline{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);padding:2px 10px}
+.ev{display:flex;gap:10px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.ev:last-child{border:0}
+.ev-hora{width:46px;flex:none;text-align:right;display:flex;flex-direction:column;padding-top:1px}
+.ev-hora b{font-size:15px}
+.ev-hora span{font-size:12px;color:var(--muted)}
+.ev-corpo{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding-left:12px;border-left:3px solid var(--gold-l)}
+.ev-hosp .ev-corpo{border-left-color:var(--bord)}
+.ev-ini .ev-corpo{border-left-color:var(--navy)}
+.ev-chips{display:flex;flex-wrap:wrap;gap:6px}
+.ev-temp,.ev-rem{display:inline-flex;align-items:center;gap:5px;font-weight:800;font-size:14px;border-radius:9px;padding:4px 9px}
+.ev-temp{background:#F7E2E2;color:var(--bord)}
+.ev-rem{background:#EAEEF3;color:var(--navy)}
+.ev-corpo p{margin:0;font-size:14.5px;white-space:pre-wrap;word-break:break-word}
+.ev-tit{display:flex;align-items:center;gap:6px;color:var(--bord)}
+.ev-med{font-size:14px;font-weight:700}
+.ev-docs{display:flex;flex-wrap:wrap;gap:6px}
+.ev-doc{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 10px;font-size:13.5px;font-weight:800;color:var(--navy)}
+.ev-ed{width:38px;height:38px;color:var(--muted)}
+.ev-ini .ev-ed{display:none}
+.grafico{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:10px 8px 4px;box-shadow:var(--sh);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.g-grid{stroke:#ECE3D1;stroke-width:1}
+.g-eixo{fill:var(--muted);font-size:10.5px;font-family:var(--sans);font-weight:600}
+.g-linha{fill:none;stroke:var(--gc);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.g-area{fill:var(--gc);opacity:.1}
+.g-pt{fill:var(--gc);stroke:var(--paper);stroke-width:2}
+.g-foco{fill:var(--gc);stroke:var(--paper);stroke-width:3;opacity:0}
+.g-ult{fill:var(--ink);font-size:11.5px;font-weight:800;font-family:var(--sans)}
+.g-cross{stroke:var(--muted);stroke-width:1;opacity:0}
+.g-tip{position:absolute;left:0;top:0;transform:translate(-50%,calc(-100% - 12px));background:var(--ink);color:#fff;font-size:12.5px;font-weight:600;line-height:1.35;padding:6px 10px;border-radius:9px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .12s;text-align:center;z-index:2}
+.g-tip.vis{opacity:1}
+.g-nota{font-size:13px;color:var(--muted);margin:8px 2px 0}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;box-shadow:var(--sh);display:flex;flex-direction:column;gap:2px;text-align:left}
+.tile.sel{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c),var(--sh)}
+.tile-rot{font-size:11.5px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.tile b{font-size:21px;line-height:1.2}
+.tile b i{font-style:normal;font-size:14px;color:var(--muted)}
+.tile small{font-size:12px;color:var(--muted);font-weight:700}
+.tile .sem{font-size:14px;color:var(--muted);font-weight:600;padding:3px 0}
+.tabela{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
+.tr{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr .9fr;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left;align-items:center;font-size:14px;font-weight:700}
+.tr:last-child{border:0}
+.tr.th{font-size:11px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;background:var(--bg2)}
+.tr span{display:flex;flex-direction:column;min-width:0}
+.tr small{font-size:11px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr-v{font-style:normal;color:var(--line)}
+.imc-box{background:var(--bg2);font-weight:800;display:flex;align-items:center;min-height:50px}
+.imc-box span{font-weight:600;color:var(--muted);font-size:13px}
+.doc-novo{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.doc-novo .mini{width:54px;height:54px;border-radius:10px;overflow:hidden;flex:none;background:var(--bg2);display:grid;place-items:center;color:var(--muted)}
+.doc-novo .mini img{width:100%;height:100%;object-fit:cover}
+.doc-novo .inp{flex:1;min-width:0;padding:11px 12px}
+.doc-novo.removido .inp{text-decoration:line-through;opacity:.6}
+.folha h3{margin-bottom:4px}
+.op{display:flex;align-items:center;gap:14px;width:100%;padding:12px 2px;border-bottom:1px solid var(--line);text-align:left}
+.op>span:last-child{display:flex;flex-direction:column;min-width:0}
+.op small{color:var(--muted);font-size:13px}
+.op-ic{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);flex:none}
+.grupo-rot{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:6px 2px 2px}
+.total-linha{display:flex;justify-content:space-between;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--muted)}
+.total-linha b{color:var(--ink);font-size:16px}
 @keyframes aparece{from{opacity:0}}
 @media (min-width:760px){.modal-fundo{align-items:center}.grid-mod{grid-template-columns:repeat(4,1fr)}}
+@media (max-width:360px){.pc-acoes button{font-size:11px}.acoes2 .btn{font-size:14px}}
 </style>
 </head>
 <body>
@@ -307,7 +393,7 @@ textarea.inp{resize:vertical;min-height:70px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.0.0';
+const VERSAO = '1.1.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -331,10 +417,16 @@ const MOD = {
     atalhos: [['+3 meses', { m: 3 }], ['+1 ano', { m: 12 }], ['+2 anos', { m: 24 }]]
   },
   casa: {
-    nome: 'Casa e veículos', curto: 'Casa', cor: '#5B7547', icone: 'key', autoTitulo: false, valor: true, ex: 'Ex.: Seguro do carro 2027',
-    tipos: ['Contrato', 'Escritura', 'IPTU', 'Seguro', 'IPVA / licenciamento', 'Conta', 'Manual'],
+    nome: 'Casa', curto: 'Casa', cor: '#5B7547', icone: 'key', autoTitulo: false, valor: true, ex: 'Ex.: Seguro residencial 2027',
+    tipos: ['Contrato', 'Escritura', 'IPTU', 'Seguro', 'Conta', 'Reforma / obra', 'Manual'],
     campos: { titulo: 'Descrição', numero: 'Nº do contrato ou apólice', data: 'Data', vencimento: 'Vencimento / renovação', local: 'Empresa ou instituição' },
     atalhos: [['+1 ano', { m: 12 }]]
+  },
+  carro: {
+    nome: 'Carro', curto: 'Carro', cor: '#2F6F73', icone: 'car', autoTitulo: false, valor: true, km: true, ex: 'Ex.: Revisão de 30.000 km',
+    tipos: ['Nota fiscal', 'Ordem de serviço', 'Revisão', 'Peças', 'Seguro', 'IPVA / licenciamento', 'Multa', 'Documento do veículo'],
+    campos: { titulo: 'Descrição', numero: 'Nº da NF ou da OS', data: 'Data', vencimento: 'Garantia / validade', local: 'Concessionária, oficina ou loja' },
+    atalhos: []
   }
 };
 
@@ -377,7 +469,11 @@ const ICONES = {
   pill: '<rect x="2.5" y="8.5" width="19" height="7" rx="3.5" transform="rotate(-45 12 12)"/><path d="m8.6 8.6 6.8 6.8"/>',
   user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/>',
   note: '<path d="M5 4h14v12l-4 4H5Z"/><path d="M15 20v-4h4M8.5 9h7M8.5 12.5h5"/>',
-  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'
+  calendar: '<rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  thermo: '<path d="M14 14.6V5.5a2 2 0 0 0-4 0v9.1a4 4 0 1 0 4 0Z"/><path d="M12 10v7.2"/><circle cx="12" cy="17.6" r="1.1"/>',
+  growth: '<path d="M3.5 17.5 9 12l4 4 7.5-7.5"/><path d="M15 8.5h5.5V14"/>',
+  car: '<path d="M3.5 17v-4.6l2.2-5.4h12.6l2.2 5.4V17"/><path d="M3.5 12.4h17"/><circle cx="7.5" cy="17" r="1.9"/><circle cx="16.5" cy="17" r="1.9"/>',
+  hospital: '<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M12 7v6M9 10h6"/><path d="M9.5 20.5V17h5v3.5"/>'
 };
 function ic(nome, tam) {
   return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${tam ? ` style="--s:${tam}px"` : ''}>${ICONES[nome] || ''}</svg>`;
@@ -410,14 +506,16 @@ function fmtDataHora(x) {
   return d.toLocaleDateString('pt-BR') + ' às ' + d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 }
 function tempo(d) { if (d < 60) return plural(d, 'dia'); if (d < 365) return plural(Math.round(d / 30), 'mês', 'meses'); return plural(Math.floor(d / 365), 'ano'); }
-function idadeTxt(nasc) {
+function idadeTxt(nasc, ref) {
   if (!ehISO(nasc)) return '';
-  const [y, m, d] = nasc.split('-').map(Number); const h = new Date();
-  let anos = h.getFullYear() - y, meses = h.getMonth() + 1 - m;
-  if (h.getDate() < d) meses--;
+  const [y, m, d] = nasc.split('-').map(Number);
+  const [hy, hm, hd] = (ehISO(ref) ? ref : hojeISO()).split('-').map(Number);
+  let anos = hy - y, meses = hm - m;
+  if (hd < d) meses--;
   if (meses < 0) { anos--; meses += 12; }
   if (anos < 0) return '';
   if (anos < 2) { const t = anos * 12 + meses; return t === 1 ? '1 mês' : `${t} meses`; }
+  if (anos < 12 && meses) return `${anos} anos e ${meses === 1 ? '1 mês' : meses + ' meses'}`;
   return `${anos} anos`;
 }
 function parseValor(s) {
@@ -431,6 +529,35 @@ function fmtValor(v) { const n = parseFloat(v); return (v === '' || isNaN(n)) ? 
 function valorParaCampo(v) { const n = parseFloat(v); return (v === '' || isNaN(n)) ? '' : n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
 function fmtTam(b) { b = Number(b) || 0; if (b < 1024) return b + ' B'; if (b < 1048576) return Math.round(b / 1024) + ' KB'; return (b / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
 function ext(n) { const m = String(n || '').match(/\.([a-z0-9]{2,4})$/i); return m ? m[1].toUpperCase() : 'ARQ'; }
+const pad2 = (n) => String(n).padStart(2, '0');
+function agoraDT() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}T${pad2(d.getHours())}:${pad2(d.getMinutes())}`; }
+const ehDT = (s) => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(String(s || ''));
+function dtParaDate(s) {
+  if (!ehDT(s)) return null;
+  const [d, h] = s.split('T'); const [y, m, dd] = d.split('-').map(Number); const [hh, mi] = h.split(':').map(Number);
+  return new Date(y, m - 1, dd, hh, mi);
+}
+function fmtDT(s, curto) {
+  if (!ehDT(s)) return '';
+  const [d, h] = s.split('T'); const [y, m, dd] = d.split('-');
+  return curto ? `${dd}/${m} ${h.slice(0, 5)}` : `${dd}/${m}/${y} ${h.slice(0, 5)}`;
+}
+const fmtHora = (s) => ehDT(s) ? s.slice(11, 16) : '';
+function fmtDuracao(ms) {
+  const min = Math.max(0, Math.round(ms / 60000));
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60), m = min % 60;
+  if (h < 24) return m ? `${h} h ${m} min` : `${h} h`;
+  const d = Math.floor(h / 24), hr = h % 24;
+  return hr ? `${plural(d, 'dia')} e ${hr} h` : plural(d, 'dia');
+}
+function haQuanto(s) { const d = dtParaDate(s); if (!d) return ''; const ms = Date.now() - d.getTime(); return ms < 0 ? 'horário futuro' : 'há ' + fmtDuracao(ms); }
+function parseNum(s) { const v = String(s == null ? '' : s).trim().replace(/\s/g, '').replace(',', '.'); if (!v) return null; const n = parseFloat(v); return isNaN(n) ? null : n; }
+function fmtNum(n, dec) { n = Number(n); return isNaN(n) ? '' : n.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+const fmtNumAuto = (n) => (n == null ? '' : Number.isInteger(n) ? fmtNum(n, 0) : fmtNum(n, 1));
+function numParaCampo(v) { const n = parseNum(v); return n == null ? '' : String(n).replace('.', ','); }
+function fmtTemp(t) { const n = parseNum(t); return n == null ? '' : fmtNum(n, 1) + ' °C'; }
+function fmtKm(k) { const n = parseInt(String(k || '').replace(/\D/g, ''), 10); return isNaN(n) ? '' : n.toLocaleString('pt-BR') + ' km'; }
 function saudacao() { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; }
 
 /* =================== Armazenamento local =================== */
@@ -467,7 +594,7 @@ const DB = {
 
 /* =================== Estado =================== */
 const S = {
-  sessao: null, usuario: null, pessoas: [], registros: [], links: {}, ultimaSync: 0,
+  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], links: {}, ultimaSync: 0,
   tab: 'home', sincronizando: false,
   filtro: { modulo: '', pessoa: '', busca: '', essencial: false, ordem: 'recentes' }
 };
@@ -478,12 +605,15 @@ const pessoaPorId = (id) => S.pessoas.find((p) => p.id === id) || null;
 const regPorId = (id) => S.registros.find((r) => r.id === id) || null;
 function arqPorId(fid) {
   for (const r of S.registros) { const a = (r.arquivos || []).find((x) => x.id === fid); if (a) return { arq: a, reg: r }; }
+  for (const ep of S.episodios) for (const e of ep.eventos || []) {
+    const a = (e.arquivos || []).find((x) => x.id === fid); if (a) return { arq: a, reg: { titulo: a.rotulo || a.nome } };
+  }
   return { arq: null, reg: null };
 }
 function ordenarPessoas(l) { return (l || []).slice().sort((a, b) => String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')) || String(a.nome).localeCompare(String(b.nome))); }
-async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
+async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
 async function carregarCache() {
-  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
+  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
 }
 
 /* =================== Comunicação com o Apps Script =================== */
@@ -511,6 +641,7 @@ async function sincronizar(silencioso) {
     S.sessao = j.sessao; LS.set('sessao', j.sessao);
     S.usuario = j.usuario; LS.set('usuario', j.usuario);
     S.pessoas = ordenarPessoas(j.pessoas); S.registros = j.registros || []; S.links = j.links || {};
+    S.episodios = j.episodios || []; S.medicoes = j.medicoes || [];
     S.ultimaSync = Date.now();
     await salvarCache();
     S.sincronizando = false;
@@ -690,7 +821,7 @@ function cardRegistro(r) {
     <span class="item-th">${r.capa ? `<img src="${esc(r.capa)}" alt="" loading="lazy">` : ic(m.icone, 26)}</span>
     <span class="item-txt">
       <span class="item-tit"><span class="t">${esc(r.titulo)}</span>${r.essencial ? `<span class="ess">${ic('star', 14)}</span>` : ''}</span>
-      <span class="item-sub">${esc(r.tipo || m.curto)} · ${esc(p ? primeiroNome(p.nome) : 'Família')}${n ? ` · ${ic('clip', 13)}${n}` : ''}</span>
+      <span class="item-sub">${esc(r.tipo || m.curto)} · ${r.modulo === 'carro' && r.km ? esc(fmtKm(r.km)) : esc(p ? primeiroNome(p.nome) : 'Família')}${n ? ` · ${ic('clip', 13)}${n}` : ''}</span>
       ${st && st.cls !== 'ok' ? `<span class="badge b-${st.cls}">${esc(st.txt)}</span>` : ''}
     </span>
     <span class="item-seta">${ic('chev', 18)}</span>
@@ -707,6 +838,7 @@ function viewHome() {
   const recentes = S.registros.slice().sort((a, b) => String(b.criadoEm || '').localeCompare(String(a.criadoEm || ''))).slice(0, 5);
   const qtd = (k) => S.registros.filter((r) => r.modulo === k).length;
   const vazioTotal = !S.pessoas.length && !S.registros.length;
+  const abertos = S.episodios.filter(epAberto).sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
   return `
   <header class="topo">
     <img class="topo-foto" src="familia.jpg" alt="">
@@ -714,6 +846,7 @@ function viewHome() {
     <button class="btn-ic ${S.sincronizando ? 'girando' : ''}" data-acao="sync" aria-label="Sincronizar">${ic('refresh')}</button>
   </header>
   <button class="busca-falsa" data-acao="ir-busca">${ic('search', 20)}<span>Buscar documento, exame, nota…</span></button>
+  ${abertos.length ? `<h2 class="sec">Em andamento <span class="pill">${abertos.length}</span></h2><div class="lista">${abertos.map((e) => cardEpisodio(e, true)).join('')}</div>` : ''}
   ${vazioTotal ? `
     <div class="boas-vindas">
       <img src="logo.webp" alt="">
@@ -729,7 +862,9 @@ function viewHome() {
   ${S.pessoas.length ? `<p class="dica-linha">Toque em alguém para ver o cartão de emergência.</p>` : ''}`}
   <h2 class="sec">Categorias</h2>
   <section class="grid-mod">
-    ${Object.entries(MOD).map(([k, m]) => `<button class="mod-card" data-acao="abrir-mod" data-mod="${k}" style="--c:${m.cor}">
+    <button class="mod-card largo" data-acao="abrir-mod" data-mod="saude" style="--c:${MOD.saude.cor}">
+      <span class="mod-ic">${ic('heart', 25)}</span><span class="mod-txt"><span class="mod-nome">Saúde</span><span class="mod-qtd">Diário de sintomas, crescimento e documentos</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
+    ${Object.entries(MOD).filter(([k]) => k !== 'saude').map(([k, m]) => `<button class="mod-card" data-acao="abrir-mod" data-mod="${k}" style="--c:${m.cor}">
       <span class="mod-ic">${ic(m.icone, 25)}</span><span class="mod-nome">${m.nome}</span><span class="mod-qtd">${plural(qtd(k), 'item', 'itens')}</span></button>`).join('')}
   </section>
   <h2 class="sec">Atenção ${venc.length ? `<span class="pill">${venc.length}</span>` : ''}${venc.length > 5 ? `<button class="link" data-acao="ver-vencimentos">Ver todos</button>` : ''}</h2>
@@ -746,7 +881,7 @@ function filtrar() {
   if (termos.length) {
     l = l.filter((r) => {
       const p = pessoaPorId(r.pessoaId); const m = MOD[r.modulo] || {};
-      const txt = norm([r.titulo, r.tipo, r.numero, r.local, r.obs, p ? p.nome : 'Família', m.nome, fmtData(r.data), fmtData(r.vencimento), (r.arquivos || []).map((a) => a.nome).join(' ')].join(' '));
+      const txt = norm([r.titulo, r.tipo, r.numero, r.local, r.obs, p ? p.nome : 'Família', m.nome, fmtData(r.data), fmtData(r.vencimento), r.km, (r.arquivos || []).map((a) => a.nome).join(' ')].join(' '));
       return termos.every((t) => txt.includes(t));
     });
   }
@@ -759,15 +894,33 @@ function filtrar() {
   });
   return l;
 }
+function episodiosBusca() {
+  const f = S.filtro; const termos = norm(f.busca).trim().split(/\s+/).filter(Boolean);
+  if (!termos.length || (f.modulo && f.modulo !== 'saude') || f.essencial) return [];
+  return S.episodios.filter((ep) => {
+    if (f.pessoa && ep.pessoaId !== f.pessoa) return false;
+    const p = pessoaPorId(ep.pessoaId);
+    const txt = norm([ep.sintoma, ep.obs, ep.diagnostico, p ? p.nome : '', (ep.eventos || []).map((e) => [e.remedio, e.obs, e.local, e.medico, e.orientacao, (e.arquivos || []).map((a) => a.rotulo).join(' ')].join(' ')).join(' ')].join(' '));
+    return termos.every((t) => txt.includes(t));
+  });
+}
 function htmlResultados(itens) {
-  if (itens.length) return itens.map(cardRegistro).join('');
+  const eps = episodiosBusca();
+  const mod = MOD[S.filtro.modulo];
+  let topo = '';
+  if (mod && mod.valor && itens.length) {
+    const comValor = itens.filter((r) => parseFloat(r.valor) > 0);
+    if (comValor.length) topo = `<div class="total-linha"><span>Total ${S.filtro.busca || S.filtro.pessoa ? 'filtrado' : 'em ' + mod.nome.toLowerCase()}</span><b>${fmtValor(comValor.reduce((s, r) => s + parseFloat(r.valor), 0))}</b></div>`;
+  }
+  if (eps.length) topo += `<div class="grupo-rot">Diário de saúde</div>${eps.map((e) => cardEpisodio(e)).join('')}${itens.length ? '<div class="grupo-rot">Arquivos</div>' : ''}`;
+  if (itens.length || eps.length) return topo + itens.map(cardRegistro).join('');
   const temFiltro = S.filtro.busca || S.filtro.modulo || S.filtro.pessoa || S.filtro.essencial;
   return `<div class="vazio">${ic(temFiltro ? 'search' : 'folder')}<b>${temFiltro ? 'Nada encontrado' : 'Nenhum item ainda'}</b>${temFiltro ? 'Tente outra palavra ou limpe os filtros.' : 'Toque no + para adicionar o primeiro.'}</div>`;
 }
 function viewLista() {
   const f = S.filtro; const itens = filtrar();
   return `
-  <header class="topo topo-simples"><h1>Buscar</h1><span class="cont" id="cont">${itens.length}</span></header>
+  <header class="topo topo-simples"><h1>Buscar</h1><span class="cont" id="cont">${itens.length + episodiosBusca().length}</span></header>
   <label class="busca-box">${ic('search', 20)}<input id="busca" type="search" placeholder="Nome, número, loja, médico…" value="${esc(f.busca)}" autocomplete="off" enterkeyhint="search"></label>
   <div class="chips">${chipFiltro('Todas', 'mod', '', !f.modulo)}${Object.entries(MOD).map(([k, m]) => chipFiltro(m.curto, 'mod', k, f.modulo === k, m.cor)).join('')}</div>
   <div class="chips">${chipFiltro('Todos', 'pes', '', !f.pessoa)}${S.pessoas.map((p) => chipFiltro(primeiroNome(p.nome), 'pes', p.id, f.pessoa === p.id, p.cor)).join('')}${chipFiltro('Família (geral)', 'pes', '_fam', f.pessoa === '_fam')}</div>
@@ -781,7 +934,7 @@ function viewLista() {
 }
 function atualizarResultados() {
   const itens = filtrar(); const l = $('#lista-res'); if (!l) return;
-  l.innerHTML = htmlResultados(itens); const c = $('#cont'); if (c) c.textContent = itens.length;
+  l.innerHTML = htmlResultados(itens); const c = $('#cont'); if (c) c.textContent = itens.length + episodiosBusca().length;
 }
 
 function viewFamilia() {
@@ -792,10 +945,11 @@ function viewFamilia() {
     const e = p.emergencia || {}; const n = S.registros.filter((r) => r.pessoaId === p.id).length; const id = idadeTxt(p.nascimento);
     return `<div class="pessoa-card">
       <button class="pc-main" data-acao="emergencia" data-id="${esc(p.id)}">${avatar(p, 58)}
-        <span class="pc-txt"><b>${esc(p.nome)}</b><span>${id ? id + ' · ' : ''}${plural(n, 'item', 'itens')}</span>${e.sangue ? `<span class="tag-sangue">${esc(e.sangue)}</span>` : ''}</span>
+        <span class="pc-txt"><b>${esc(p.nome)}</b><span>${id ? id + ' · ' : ''}${plural(n, 'documento')}</span>${e.sangue ? `<span class="tag-sangue">${esc(e.sangue)}</span>` : ''}${S.episodios.filter((x) => x.pessoaId === p.id && epAberto(x)).map((x) => `<span class="tag-sangue" style="background:#F7EBD1;color:#85601D">${ic('thermo', 12)} ${esc(x.sintoma)} em andamento</span>`).join('')}</span>
         <span class="item-seta">${ic('chev', 18)}</span></button>
       <div class="pc-acoes">
         <button data-acao="emergencia" data-id="${esc(p.id)}">${ic('shield', 18)} Emergência</button>
+        <button data-acao="saude-pessoa" data-id="${esc(p.id)}">${ic('heart', 18)} Saúde</button>
         <button data-acao="filtrar-pessoa" data-id="${esc(p.id)}">${ic('folder', 18)} Itens</button>
         <button data-acao="editar-pessoa" data-id="${esc(p.id)}">${ic('edit', 18)} Editar</button>
       </div></div>`;
@@ -868,7 +1022,7 @@ function abrirDetalhe(id) {
     const m = MOD[r.modulo] || MOD.documentos; const p = pessoaPorId(r.pessoaId); const st = statusVenc(r); const c = m.campos;
     const campo = (rot, val) => val ? `<div class="campo"><span>${esc(rot)}</span><b>${val}</b></div>` : '';
     const campos = [campo(c.numero, esc(r.numero)), campo(c.data, fmtData(r.data)), campo(c.vencimento, fmtData(r.vencimento)),
-      m.valor ? campo('Valor', fmtValor(r.valor)) : '', campo(c.local, esc(r.local))].join('');
+      m.km ? campo('Quilometragem', esc(fmtKm(r.km))) : '', m.valor ? campo('Valor', fmtValor(r.valor)) : '', campo(c.local, esc(r.local))].join('');
     const arqs = r.arquivos || [];
     el.innerHTML = `
     <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">${esc(m.nome)}</span><button class="btn-ic" data-acao="editar" data-id="${esc(r.id)}" aria-label="Editar">${ic('edit')}</button></div>
@@ -1014,12 +1168,13 @@ function htmlForm(st) {
       <div><label class="rot">${esc(c.data)}</label><input class="inp" type="date" name="data" value="${esc(r.data)}"></div>
       <div><label class="rot">${esc(c.vencimento)}</label><input class="inp" type="date" name="vencimento" value="${esc(r.vencimento)}"></div>
     </div>
-    <div class="atalhos">${ic('calendar', 15)} Preencher ${esc(c.vencimento.toLowerCase())}:
+    ${m.atalhos.length ? `<div class="atalhos">${ic('calendar', 15)} Preencher ${esc(c.vencimento.toLowerCase())}:
       ${m.atalhos.map(([rot], i) => `<button type="button" class="chip mini" data-f="atalho" data-i="${i}">${rot}</button>`).join('')}
-      <button type="button" class="chip mini" data-f="limpar-venc">Limpar</button></div>
+      <button type="button" class="chip mini" data-f="limpar-venc">Limpar</button></div>` : ''}
 
     <label class="rot">${esc(c.numero)}</label>
     <input class="inp" name="numero" value="${esc(r.numero)}">
+    ${m.km ? `<label class="rot">Quilometragem (km)</label><input class="inp" name="km" inputmode="numeric" placeholder="Ex.: 30.000" value="${esc(r.km ? Number(r.km).toLocaleString('pt-BR') : '')}">` : ''}
     ${m.valor ? `<label class="rot">Valor (R$)</label><input class="inp" name="valorTxt" inputmode="decimal" placeholder="0,00" value="${esc(st.valorTxt)}">` : ''}
     <label class="rot">${esc(c.local)}</label>
     <input class="inp" name="local" value="${esc(r.local)}">
@@ -1109,6 +1264,7 @@ async function salvarForm(el, st) {
   if (!r.titulo) { toast(`Preencha "${m.campos.titulo}".`, 'erro'); const i = $('#f-tit', el); if (i) i.focus(); return; }
   if (!navigator.onLine) { toast('Sem internet. Conecte-se para salvar.', 'erro'); return; }
   r.valor = m.valor ? parseValor(st.valorTxt) : '';
+  r.km = m.km ? String(r.km || '').replace(/\D/g, '') : '';
   const btn = $('[data-f="salvar"]', el); if (btn) btn.disabled = true;
   const enviados = [];
   try {
@@ -1241,6 +1397,8 @@ function abrirEmergencia(id) {
     const linha = (icone, rot, val, extra, cls) => (val || extra) ? `<div class="emerg-linha ${cls || ''}"><span class="ic">${ic(icone, 20)}</span><div><span class="r">${rot}</span>${val ? `<p>${esc(val)}</p>` : ''}${extra || ''}</div></div>` : '';
     const linhas = [
       linha('alert', 'Alergias', e.alergias, '', 'alerta'),
+      linha('growth', 'Peso e altura', (() => { const lm = medicoesDe(p.id); const up = ultimoValor(lm, 'peso'), ua = ultimoValor(lm, 'altura');
+        return [up ? `${fmtMed(up.v, 2)} kg (em ${fmtData(up.m.data)})` : '', ua ? `${fmtMed(ua.v, 1)} cm (em ${fmtData(ua.m.data)})` : ''].filter(Boolean).join('\n'); })()),
       linha('pill', 'Medicamentos de uso contínuo', e.medicamentos),
       linha('heart', 'Condições de saúde', e.condicoes),
       linha('shield', 'Plano de saúde', [e.plano, e.carteirinha && 'Carteirinha: ' + e.carteirinha].filter(Boolean).join('\n')),
@@ -1258,6 +1416,7 @@ function abrirEmergencia(id) {
         ${linhas || `<div class="emerg-vazio">O cartão ainda não foi preenchido.<button class="btn btn-sec" data-acao="editar-pessoa" data-id="${esc(p.id)}">${ic('edit')} Preencher agora</button></div>`}
       </div>
       ${linhas || e.sangue ? `<button class="btn btn-sec bloco" data-acao="compartilhar-emerg" data-id="${esc(p.id)}">${ic('share')} Compartilhar cartão</button>` : ''}
+      ${(() => { const ab = S.episodios.filter((x) => x.pessoaId === p.id && epAberto(x)); return ab.length ? `<h2 class="sec">Em andamento</h2><div class="lista">${ab.map((x) => cardEpisodio(x, true)).join('')}</div>` : ''; })()}
       <h2 class="sec">Essenciais de ${esc(primeiroNome(p.nome))}</h2>
       ${ess.length ? `<div class="lista">${ess.map(cardRegistro).join('')}</div>` : `<div class="vazio-mini">${ic('star')} Marque itens como essencial (ex.: RG, carteirinha do plano) para tê-los aqui, mesmo sem internet.</div>`}
       <button class="btn btn-sec bloco" data-acao="filtrar-pessoa" data-id="${esc(p.id)}">${ic('folder')} Ver todos os itens de ${esc(primeiroNome(p.nome))}</button>
@@ -1270,6 +1429,634 @@ async function compartilharEmergencia(id) {
   const txt = textoEmergencia(p);
   if (navigator.share) { try { await navigator.share({ title: 'Cartão de emergência', text: txt }); } catch (e) { } return; }
   window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+}
+
+/* =================== Gráfico de linha (uma série) =================== */
+function passoBom(faixa, alvo) {
+  const bruto = faixa / (alvo || 4); const pot = Math.pow(10, Math.floor(Math.log10(bruto)));
+  const r = bruto / pot; return (r <= 1 ? 1 : r <= 2 ? 2 : r <= 2.5 ? 2.5 : r <= 5 ? 5 : 10) * pot;
+}
+function graficoLinha(pts, o) {
+  if (!pts.length) return '';
+  o = o || {};
+  const W = 340, H = 190, ml = 34, mr = 52, mt = 14, mb = 26;
+  const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
+  let x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+  if (x1 === x0) { x0 -= 3600000 * 12; x1 += 3600000 * 12; }
+  let y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+  if (o.yMin != null) y0 = Math.min(y0, o.yMin);
+  if (o.yMax != null) y1 = Math.max(y1, o.yMax);
+  if (y1 === y0) { y0 -= Math.abs(y0) * 0.05 || 1; y1 += Math.abs(y1) * 0.05 || 1; }
+  const passo = o.passo || passoBom(y1 - y0);
+  y0 = Math.floor(y0 / passo + 1e-9) * passo; y1 = Math.ceil(y1 / passo - 1e-9) * passo;
+  const X = (v) => ml + (v - x0) / (x1 - x0) * (W - ml - mr);
+  const Y = (v) => mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb);
+  const decT = passo < 1 ? (passo < 0.1 ? 2 : 1) : 0;
+  let grade = '';
+  for (let t = y0; t <= y1 + passo / 1000; t += passo) {
+    const y = Y(t).toFixed(1);
+    grade += `<line class="g-grid" x1="${ml}" x2="${W - mr + 6}" y1="${y}" y2="${y}"/><text class="g-eixo" x="${ml - 6}" y="${(+y + 3.5).toFixed(1)}" text-anchor="end">${fmtNum(t, decT)}</text>`;
+  }
+  const fx = (ms) => { const d = new Date(ms); return o.xFmt === 'hora' ? `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}h` : `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${String(d.getFullYear()).slice(2)}`; };
+  const rotX = `<text class="g-eixo" x="${X(xs[0]).toFixed(1)}" y="${H - 6}" text-anchor="start">${fx(xs[0])}</text>` +
+    (xs.length > 1 && xs[xs.length - 1] !== xs[0] ? `<text class="g-eixo" x="${X(xs[xs.length - 1]).toFixed(1)}" y="${H - 6}" text-anchor="end">${fx(xs[xs.length - 1])}</text>` : '');
+  const P = pts.map((p) => ({ px: +X(p.x).toFixed(1), py: +Y(p.y).toFixed(1), rot: p.rot }));
+  const linha = P.map((p, i) => (i ? 'L' : 'M') + p.px + ' ' + p.py).join(' ');
+  const area = P.length > 1 ? `<path class="g-area" d="${linha} L${P[P.length - 1].px} ${Y(y0).toFixed(1)} L${P[0].px} ${Y(y0).toFixed(1)} Z"/>` : '';
+  const ult = P[P.length - 1];
+  const fv = o.fmtV || ((v) => fmtNum(v, o.dec || 0));
+  const rotUlt = `<text class="g-ult" x="${ult.px + 9}" y="${ult.py + 4}">${fv(pts[pts.length - 1].y)}${o.unid ? ' ' + o.unid : ''}</text>`;
+  const pontos = P.map((p) => `<circle class="g-pt" cx="${p.px}" cy="${p.py}" r="4"/>`).join('');
+  return `<div class="grafico" style="--gc:${o.cor || 'var(--navy)'}" data-pts='${esc(JSON.stringify(P))}' data-h="${H}">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titulo || 'Gráfico')}">
+      ${grade}${area}<line class="g-cross" y1="${mt}" y2="${H - mb}" x1="0" x2="0"/>
+      ${P.length > 1 ? `<path class="g-linha" d="${linha}"/>` : ''}${pontos}<circle class="g-foco" r="6" cx="0" cy="0"/>${rotUlt}${rotX}
+    </svg><div class="g-tip"></div></div>`;
+}
+function ligarGraficos(raiz) {
+  $$('.grafico', raiz).forEach((g) => {
+    let P; try { P = JSON.parse(g.dataset.pts); } catch (e) { return; }
+    const H = +g.dataset.h, W = 340;
+    const svg = $('svg', g), tip = $('.g-tip', g), cross = $('.g-cross', g), foco = $('.g-foco', g);
+    const mostrar = (ev) => {
+      const r = svg.getBoundingClientRect(); const vx = (ev.clientX - r.left) / r.width * W;
+      let melhor = P[0], dist = Infinity;
+      P.forEach((p) => { const d = Math.abs(p.px - vx); if (d < dist) { dist = d; melhor = p; } });
+      cross.setAttribute('x1', melhor.px); cross.setAttribute('x2', melhor.px); cross.style.opacity = 1;
+      foco.setAttribute('cx', melhor.px); foco.setAttribute('cy', melhor.py); foco.style.opacity = 1;
+      tip.innerHTML = melhor.rot;
+      const gr = g.getBoundingClientRect();
+      const gx = (r.left - gr.left) + melhor.px / W * r.width, gy = (r.top - gr.top) + melhor.py / H * r.height;
+      tip.style.left = Math.min(Math.max(gx, 64), g.clientWidth - 64) + 'px'; tip.style.top = gy + 'px';
+      tip.classList.add('vis');
+    };
+    const esconder = () => { tip.classList.remove('vis'); cross.style.opacity = 0; foco.style.opacity = 0; };
+    g.addEventListener('pointerdown', mostrar);
+    g.addEventListener('pointermove', mostrar);
+    g.addEventListener('pointerleave', esconder);
+  });
+}
+
+/* =================== Diário de saúde (episódios) =================== */
+const SINTOMAS = ['Febre', 'Tosse', 'Vômito', 'Diarreia', 'Dor', 'Manchas na pele', 'Alergia'];
+const COR_SAUDE = '#8A2E33';
+const epPorId = (id) => S.episodios.find((e) => e.id === id) || null;
+const epAberto = (ep) => ep.status !== 'encerrado';
+function eventosOrd(ep, desc) {
+  const l = (ep.eventos || []).filter((e) => ehDT(e.dataHora)).sort((a, b) => String(a.dataHora).localeCompare(String(b.dataHora)));
+  return desc ? l.reverse() : l;
+}
+function ultimaTemp(ep) { return eventosOrd(ep, true).find((e) => parseNum(e.temp) != null) || null; }
+function maxTemp(ep) {
+  let m = null;
+  eventosOrd(ep).forEach((e) => { const t = parseNum(e.temp); if (t != null && (!m || t > parseNum(m.temp))) m = e; });
+  return m;
+}
+function ultimosRemedios(ep) {
+  const vistos = {}; const out = [];
+  eventosOrd(ep, true).forEach((e) => { if (!e.remedio) return; const k = norm(e.remedio).trim(); if (vistos[k]) return; vistos[k] = 1; out.push(e); });
+  return out;
+}
+function proximaDose(e) { const h = parseNum(e.intervalo); const d = dtParaDate(e.dataHora); return (h && d) ? new Date(d.getTime() + h * 3600000) : null; }
+function textoProxima(e) {
+  const p = proximaDose(e); if (!p) return '';
+  const hoje = new Date(); const mesmoDia = p.toDateString() === hoje.toDateString();
+  const hora = `${pad2(p.getHours())}:${pad2(p.getMinutes())}`;
+  const quando = mesmoDia ? hora : `${pad2(p.getDate())}/${pad2(p.getMonth() + 1)} ${hora}`;
+  const falta = p.getTime() - Date.now(); const int = fmtNumAuto(parseNum(e.intervalo));
+  return falta > 0 ? `Intervalo de ${int} h: próxima a partir das ${quando} (em ${fmtDuracao(falta)})` : `Intervalo de ${int} h: já passou (desde ${quando})`;
+}
+function remediosConhecidos() {
+  const m = {}; S.episodios.forEach((ep) => (ep.eventos || []).forEach((e) => { if (e.remedio) m[norm(e.remedio)] = e.remedio; }));
+  return Object.values(m).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+function locaisConhecidos() {
+  const m = {}; S.episodios.forEach((ep) => (ep.eventos || []).forEach((e) => { if (e.local) m[norm(e.local)] = e.local; }));
+  return Object.values(m).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+function ultimoIntervalo(remedio) {
+  const k = norm(remedio).trim(); if (!k) return '';
+  let achado = null;
+  S.episodios.forEach((ep) => (ep.eventos || []).forEach((e) => {
+    if (norm(e.remedio).trim() === k && parseNum(e.intervalo) && (!achado || String(e.dataHora) > String(achado.dataHora))) achado = e;
+  }));
+  return achado ? numParaCampo(achado.intervalo) : '';
+}
+function upsertLista(lista, obj) { const i = lista.findIndex((x) => x.id === obj.id); if (i >= 0) lista[i] = obj; else lista.push(obj); }
+function baseEp(ep) { return { id: ep.id, pessoaId: ep.pessoaId, sintoma: ep.sintoma, inicio: ep.inicio, fim: ep.fim, status: ep.status, obs: ep.obs, diagnostico: ep.diagnostico }; }
+
+function cardEpisodio(ep, rico) {
+  const p = pessoaPorId(ep.pessoaId); const ab = epAberto(ep); const ut = ultimaTemp(ep); const mx = maxTemp(ep);
+  const temHosp = (ep.eventos || []).some((e) => e.tipo === 'hospital');
+  const ini = dtParaDate(ep.inicio), fim = dtParaDate(ep.fim);
+  const badge = ab
+    ? `<span class="badge b-breve">Em andamento${ut ? ' · ' + fmtTemp(ut.temp) + ' às ' + fmtHora(ut.dataHora) : ''}</span>`
+    : `<span class="badge b-ok">Encerrado${ini && fim ? ' · durou ' + fmtDuracao(fim - ini) : ''}${mx ? ' · máx. ' + fmtTemp(mx.temp) : ''}</span>`;
+  let extra = '';
+  if (rico && ab) {
+    const rem = ultimosRemedios(ep)[0];
+    if (rem) extra = `<span class="item-sub">${ic('pill', 13)} ${esc(rem.remedio)} às ${fmtHora(rem.dataHora)} (${haQuanto(rem.dataHora)})</span>`;
+  }
+  return `<button class="item" data-acao="ver-ep" data-id="${esc(ep.id)}" style="--c:${COR_SAUDE}">
+    <span class="item-th">${ic('thermo', 26)}</span>
+    <span class="item-txt">
+      <span class="item-tit"><span class="t">${esc(ep.sintoma)}</span>${temHosp ? `<span class="ess" style="color:var(--bord)">${ic('hospital', 14)}</span>` : ''}</span>
+      <span class="item-sub">${esc(p ? primeiroNome(p.nome) : '')} · ${ab ? 'desde ' : ''}${fmtDT(ep.inicio, true)}</span>${extra}${badge}
+    </span><span class="item-seta">${ic('chev', 18)}</span></button>`;
+}
+
+function abrirSaude(pid) {
+  const el = abrirOverlay('saude'); el._pes = pid || '';
+  el._render = () => {
+    const pes = el._pes; const daPessoa = (x) => !pes || x.pessoaId === pes;
+    const eps = S.episodios.filter(daPessoa).sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
+    const abertos = eps.filter(epAberto), fechados = eps.filter((e) => !epAberto(e));
+    const pessoas = pes ? S.pessoas.filter((p) => p.id === pes) : S.pessoas;
+    const nDocs = S.registros.filter((r) => r.modulo === 'saude' && daPessoa(r)).length;
+    const chip = (t, v, sel, cor) => `<button class="chip ${sel ? 'sel' : ''}" data-hp="${esc(v)}">${cor ? `<i class="dot" style="--c:${cor}"></i>` : ''}${esc(t)}</button>`;
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Saúde</span><span style="width:44px"></span></div>
+    <div class="ov-corpo"><div class="ov-in">
+      <div class="chips">${chip('Todos', '', !pes)}${S.pessoas.map((p) => chip(primeiroNome(p.nome), p.id, pes === p.id, p.cor)).join('')}</div>
+      <div class="acoes2">
+        <button class="btn btn-pri" data-acao="novo-ep" data-id="${esc(pes)}">${ic('thermo', 20)} Novo sintoma</button>
+        <button class="btn btn-sec" data-acao="nova-med" data-id="${esc(pes)}">${ic('growth', 20)} Peso e altura</button>
+      </div>
+      ${abertos.length ? `<h2 class="sec">Em andamento <span class="pill">${abertos.length}</span></h2><div class="lista">${abertos.map((e) => cardEpisodio(e, true)).join('')}</div>` : ''}
+      <h2 class="sec">Diário de sintomas</h2>
+      ${fechados.length ? `<div class="lista">${fechados.map((e) => cardEpisodio(e)).join('')}</div>`
+        : `<div class="vazio-mini">${ic('note')} ${abertos.length ? 'Nenhum episódio encerrado ainda.' : 'Nada registrado. Use "Novo sintoma" quando alguém ficar doente.'}</div>`}
+      <h2 class="sec">Crescimento</h2>
+      ${pessoas.length ? `<div class="lista">${pessoas.map(cardCrescimento).join('')}</div>` : `<div class="vazio-mini">Cadastre as pessoas na aba Família.</div>`}
+      <h2 class="sec">Documentos</h2>
+      <button class="item" data-acao="docs-saude" data-id="${esc(pes)}" style="--c:${COR_SAUDE}"><span class="item-th">${ic('file', 24)}</span>
+        <span class="item-txt"><span class="item-tit"><span class="t">Documentos de saúde</span></span><span class="item-sub">Exames, receitas, carteirinhas · ${plural(nDocs, 'item', 'itens')}</span></span>
+        <span class="item-seta">${ic('chev', 18)}</span></button>
+    </div></div>`;
+  };
+  el.addEventListener('click', (ev) => { const c = ev.target.closest('[data-hp]'); if (c) { el._pes = c.dataset.hp; el._render(); } });
+  el._render();
+  sincronizar(true);
+}
+
+function htmlEvento(ep, e) {
+  const hosp = e.tipo === 'hospital'; const L = [];
+  if (hosp) {
+    L.push(`<b class="ev-tit">${ic('hospital', 16)} Atendimento${e.local ? ': ' + esc(e.local) : ''}</b>`);
+    if (e.medico) L.push(`<span class="ev-med">${esc(e.medico)}</span>`);
+    if (e.orientacao) L.push(`<p>${esc(e.orientacao)}</p>`);
+  } else {
+    const ch = [];
+    if (parseNum(e.temp) != null) ch.push(`<span class="ev-temp">${ic('thermo', 14)} ${fmtTemp(e.temp)}</span>`);
+    if (e.remedio) ch.push(`<span class="ev-rem">${ic('pill', 14)} ${esc(e.remedio)}${e.dose ? ' · ' + esc(e.dose) : ''}</span>`);
+    if (ch.length) L.push(`<div class="ev-chips">${ch.join('')}</div>`);
+    if (e.obs) L.push(`<p>${esc(e.obs)}</p>`);
+  }
+  const docs = (e.arquivos || []).length ? `<div class="ev-docs">${e.arquivos.map((a) => `<button class="ev-doc" data-acao="abrir-arq" data-fid="${esc(a.id)}">${ic(/^image\//.test(a.mime) ? 'image' : 'file', 16)} ${esc(a.rotulo || a.nome)}</button>`).join('')}</div>` : '';
+  const [d] = String(e.dataHora).split('T'); const [, m, dd] = d.split('-');
+  return `<div class="ev ${hosp ? 'ev-hosp' : ''}">
+    <div class="ev-hora"><b>${fmtHora(e.dataHora)}</b><span>${dd}/${m}</span></div>
+    <div class="ev-corpo">${L.join('')}${docs}</div>
+    <button class="btn-ic ev-ed" data-acao="editar-ev" data-ep="${esc(ep.id)}" data-id="${esc(e.id)}" aria-label="Editar">${ic('edit', 18)}</button>
+  </div>`;
+}
+
+function abrirEpisodio(id) {
+  const el = abrirOverlay('ep');
+  el._render = () => {
+    const ep = epPorId(id);
+    if (!ep) { el.innerHTML = `<div class="ov-topo"><button class="btn-ic" data-acao="voltar">${ic('back')}</button><span class="ov-tit">Diário de saúde</span><span style="width:44px"></span></div><div class="ov-corpo"><div class="ov-in"><div class="vazio">Episódio não encontrado.</div></div></div>`; return; }
+    const p = pessoaPorId(ep.pessoaId); const ab = epAberto(ep);
+    const ini = dtParaDate(ep.inicio), fim = dtParaDate(ep.fim);
+    const status = ab
+      ? `<div class="badge grande b-breve">${ic('clock', 16)} Em andamento${ini ? ' há ' + fmtDuracao(Date.now() - ini) : ''}</div>`
+      : `<div class="badge grande b-ok">${ic('check', 16)} Encerrado em ${fmtDT(ep.fim, true)}${ini && fim ? ' · durou ' + fmtDuracao(fim - ini) : ''}</div>`;
+    const rems = ab ? ultimosRemedios(ep) : [];
+    const remHtml = rems.length ? `<div class="card rem-card"><div class="rem-tit">${ic('pill', 18)} Últimos remédios</div>${rems.map((e) => {
+      const px = proximaDose(e);
+      return `<div class="rem-linha"><b>${esc(e.remedio)}${e.dose ? ' · ' + esc(e.dose) : ''}</b><span>${fmtDT(e.dataHora, true)} (${haQuanto(e.dataHora)})</span>${px ? `<span class="rem-prox ${px > new Date() ? '' : 'ok'}">${textoProxima(e)}</span>` : ''}</div>`;
+    }).join('')}</div>` : '';
+    const temps = eventosOrd(ep).filter((e) => parseNum(e.temp) != null);
+    const mx = maxTemp(ep);
+    const grafico = temps.length ? `<h2 class="sec">Temperatura</h2>${graficoLinha(temps.map((e) => ({
+      x: dtParaDate(e.dataHora).getTime(), y: parseNum(e.temp),
+      rot: `${fmtDT(e.dataHora, true)}<br><b>${fmtTemp(e.temp)}</b>${e.remedio ? '<br>' + esc(e.remedio) : ''}`
+    })), { unid: '°C', dec: 1, cor: COR_SAUDE, yMin: 36, yMax: 39, passo: 1, xFmt: 'hora', titulo: 'Temperatura ao longo do episódio' })}
+      <p class="g-nota">Máxima: <b>${fmtTemp(mx.temp)}</b> em ${fmtDT(mx.dataHora, true)} · toque no gráfico para ver cada medição</p>` : '';
+    const evs = eventosOrd(ep, true);
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Diário de saúde</span><button class="btn-ic" data-acao="editar-ep" data-id="${esc(ep.id)}" aria-label="Editar">${ic('edit')}</button></div>
+    <div class="ov-corpo"><div class="ov-in">
+      <div class="det-cab" style="--c:${COR_SAUDE}"><span class="det-ic">${ic('thermo', 28)}</span><div><h1>${esc(ep.sintoma)}</h1><p>${esc(p ? p.nome : '')}${p && p.nascimento ? ' · ' + idadeTxt(p.nascimento) : ''}</p></div></div>
+      ${status}
+      ${ep.diagnostico ? `<div class="card nota-card"><span>Diagnóstico / observação final</span><p>${esc(ep.diagnostico)}</p></div>` : ''}
+      ${remHtml}
+      <div class="acoes2">
+        <button class="btn btn-pri" data-acao="novo-ev" data-id="${esc(ep.id)}">${ic('plus', 20)} Registro</button>
+        <button class="btn btn-sec" data-acao="novo-hosp" data-id="${esc(ep.id)}">${ic('hospital', 20)} Levei ao hospital</button>
+      </div>
+      ${grafico}
+      <h2 class="sec">Linha do tempo</h2>
+      <div class="timeline">
+        ${evs.map((e) => htmlEvento(ep, e)).join('')}
+        <div class="ev ev-ini"><div class="ev-hora"><b>${fmtHora(ep.inicio)}</b><span>${fmtDT(ep.inicio, true).slice(0, 5)}</span></div>
+          <div class="ev-corpo"><b class="ev-tit" style="color:var(--navy)">Início: ${esc(ep.sintoma)}</b>${ep.obs ? `<p>${esc(ep.obs)}</p>` : ''}</div></div>
+      </div>
+      <button class="btn btn-sec bloco" data-acao="resumo-ep" data-id="${esc(ep.id)}">${ic('share')} Resumo para o médico</button>
+      ${ab ? `<button class="btn btn-sec bloco" data-acao="encerrar-ep" data-id="${esc(ep.id)}">${ic('check')} Encerrar episódio</button>`
+        : `<button class="btn btn-sec bloco" data-acao="reabrir-ep" data-id="${esc(ep.id)}">${ic('undo')} Reabrir episódio</button>`}
+      <button class="btn btn-perigo-txt" data-acao="excluir-ep" data-id="${esc(ep.id)}">${ic('trash', 18)} Excluir episódio</button>
+    </div></div>`;
+    ligarGraficos(el);
+  };
+  el._render();
+  sincronizar(true);
+}
+
+function chipsPessoas(sel, attr, comFamilia) {
+  const l = (comFamilia ? [{ id: '', nome: 'Família (geral)' }] : []).concat(S.pessoas);
+  return l.map((p) => `<button type="button" class="chip ${sel === p.id ? 'sel' : ''}" ${attr}="${esc(p.id)}">${p.id ? avatar(p, 22) : `<span class="av av-fam" style="width:22px;height:22px">${ic('home', 13)}</span>`}${esc(p.id ? primeiroNome(p.nome) : p.nome)}</button>`).join('');
+}
+
+function abrirFormEpisodio(id, preset) {
+  preset = preset || {};
+  const orig = id ? epPorId(id) : null;
+  const st = orig ? baseEp(orig) : { id: '', pessoaId: preset.pessoaId || (S.pessoas.length === 1 ? S.pessoas[0].id : ''), sintoma: '', inicio: agoraDT(), fim: '', status: 'aberto', obs: '', diagnostico: '' };
+  st.outro = !!st.sintoma && !SINTOMAS.includes(st.sintoma);
+  const pri = { temp: '', remedio: '', dose: '' };
+  const el = abrirOverlay('form'); el._form = true;
+  const render = () => {
+    const c = $('.ov-corpo', el); const sc = c ? c.scrollTop : 0;
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Cancelar">${ic('close')}</button><span class="ov-tit">${orig ? 'Editar episódio' : 'Novo sintoma'}</span><span style="width:44px"></span></div>
+    <div class="ov-corpo"><div class="ov-in"><form onsubmit="return false" autocomplete="off">
+      <label class="rot" style="margin-top:4px">Quem está com o sintoma</label>
+      <div class="chips wrap">${chipsPessoas(st.pessoaId, 'data-ep-p')}</div>
+      <label class="rot">Sintoma</label>
+      <div class="chips wrap">${SINTOMAS.map((s) => `<button type="button" class="chip ${!st.outro && st.sintoma === s ? 'sel' : ''}" data-ep-s="${esc(s)}">${esc(s)}</button>`).join('')}<button type="button" class="chip ${st.outro ? 'sel' : ''}" data-ep-s="__outro">Outro</button></div>
+      ${st.outro ? `<input class="inp" name="sintoma" placeholder="Qual sintoma ou doença?" value="${esc(st.sintoma)}" style="margin-top:6px">` : ''}
+      <label class="rot">Começou em</label>
+      <input class="inp" type="datetime-local" name="inicio" value="${esc(st.inicio)}">
+      <p class="hint">Já vem com a data e a hora de agora. Ajuste se estiver registrando depois.</p>
+      ${orig && st.status === 'encerrado' ? `<label class="rot">Terminou em</label><input class="inp" type="datetime-local" name="fim" value="${esc(st.fim)}">
+        <label class="rot">Diagnóstico / observação final</label><textarea class="inp" name="diagnostico" rows="2">${esc(st.diagnostico)}</textarea>` : ''}
+      <label class="rot">Observações</label>
+      <textarea class="inp" name="obs" rows="2" placeholder="Ex.: começou depois da escola, está sem apetite">${esc(st.obs)}</textarea>
+      ${!orig ? `<h2 class="sec">Primeiro registro (opcional)</h2>
+        <div class="duas"><div><label class="rot">Temperatura (°C)</label><input class="inp" name="p.temp" inputmode="decimal" placeholder="38,5" value="${esc(pri.temp)}"></div>
+        <div><label class="rot">Dose</label><input class="inp" name="p.dose" placeholder="Ex.: 10 gotas" value="${esc(pri.dose)}"></div></div>
+        <label class="rot">Remédio</label><input class="inp" name="p.remedio" list="lista-rem" value="${esc(pri.remedio)}">
+        <datalist id="lista-rem">${remediosConhecidos().map((r) => `<option value="${esc(r)}">`).join('')}</datalist>` : ''}
+    </form></div></div>
+    <div class="ov-rodape"><button class="btn btn-pri" data-sv="1">${ic('check')} Salvar</button></div>`;
+    $('.ov-corpo', el).scrollTop = sc;
+    $$('[name]', el).forEach((i) => i.addEventListener('input', () => { if (i.name.startsWith('p.')) pri[i.name.slice(2)] = i.value; else st[i.name] = i.value; }));
+  };
+  el.addEventListener('click', async (ev) => {
+    const pp = ev.target.closest('[data-ep-p]'); if (pp) { st.pessoaId = pp.dataset.epP; render(); return; }
+    const ss = ev.target.closest('[data-ep-s]');
+    if (ss) { if (ss.dataset.epS === '__outro') { st.outro = true; st.sintoma = ''; render(); setTimeout(() => { const i = $('[name=sintoma]', el); if (i) i.focus(); }, 30); } else { st.outro = false; st.sintoma = ss.dataset.epS; render(); } return; }
+    if (!ev.target.closest('[data-sv]')) return;
+    st.sintoma = String(st.sintoma || '').trim();
+    if (!st.pessoaId) return toast('Escolha quem está com o sintoma.', 'erro');
+    if (!st.sintoma) return toast('Escolha ou escreva o sintoma.', 'erro');
+    if (!ehDT(st.inicio)) return toast('Informe a data e a hora de início.', 'erro');
+    if (st.status === 'encerrado' && ehDT(st.fim) && st.fim < st.inicio) return toast('O fim está antes do início.', 'erro');
+    const t = parseNum(pri.temp);
+    if (t != null && (t < 33 || t > 44)) return toast('Confira a temperatura digitada.', 'erro');
+    if (!navigator.onLine) return toast('Sem internet. Conecte-se para salvar.', 'erro');
+    const ep = Object.assign({}, st); delete ep.outro;
+    ep.eventos = [];
+    if (!orig && (t != null || pri.remedio.trim())) ep.eventos.push({ tipo: 'registro', dataHora: st.inicio, temp: t != null ? String(t) : '', remedio: pri.remedio.trim(), dose: pri.dose.trim(), intervalo: ultimoIntervalo(pri.remedio).replace(',', '.'), obs: '' });
+    ocupado('Salvando…');
+    try {
+      const j = await api('salvarEpisodio', { episodio: ep });
+      upsertLista(S.episodios, j.episodio); await salvarCache(); ocupado(false);
+      fecharOverlay(); renderTudo(); toast(orig ? 'Episódio atualizado.' : 'Episódio aberto.', 'ok');
+      if (!orig) setTimeout(() => abrirEpisodio(j.episodio.id), 330);
+    } catch (e) { ocupado(false); if (e.codigo !== 'AUTH') toast(e.message, 'erro'); }
+  });
+  render();
+}
+
+function abrirFormEvento(epId, evId, tipo) {
+  const ep = epPorId(epId); if (!ep) return;
+  const orig = evId ? (ep.eventos || []).find((x) => x.id === evId) : null;
+  const e = orig ? JSON.parse(JSON.stringify(orig)) : { id: '', tipo: tipo || 'registro', dataHora: agoraDT(), temp: '', remedio: '', dose: '', intervalo: '', obs: '', local: '', medico: '', orientacao: '', arquivos: [] };
+  e.arquivos = e.arquivos || [];
+  const hosp = e.tipo === 'hospital';
+  const st = { tempTxt: numParaCampo(e.temp), intTxt: numParaCampo(e.intervalo), novos: [], removidos: [] };
+  const p = pessoaPorId(ep.pessoaId);
+  const el = abrirOverlay('form'); el._form = true;
+  const render = () => {
+    const c = $('.ov-corpo', el); const sc = c ? c.scrollTop : 0;
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Cancelar">${ic('close')}</button><span class="ov-tit">${hosp ? 'Atendimento' : (orig ? 'Editar registro' : 'Novo registro')}</span><span style="width:44px"></span></div>
+    <div class="ov-corpo"><div class="ov-in"><form onsubmit="return false" autocomplete="off">
+      <p class="contexto">${ic('thermo', 16)} ${esc(ep.sintoma)} · ${esc(p ? primeiroNome(p.nome) : '')}</p>
+      <label class="rot">Data e hora</label>
+      <input class="inp" type="datetime-local" name="dataHora" value="${esc(e.dataHora)}">
+      <p class="hint">Já vem com a hora de agora. Se estiver anotando depois, ajuste para a hora certa.</p>
+      ${hosp ? `
+        <label class="rot">Hospital ou clínica</label><input class="inp" name="local" list="lista-locais" value="${esc(e.local)}">
+        <datalist id="lista-locais">${locaisConhecidos().map((r) => `<option value="${esc(r)}">`).join('')}</datalist>
+        <label class="rot">Médico</label><input class="inp" name="medico" value="${esc(e.medico)}">
+        <label class="rot">Diagnóstico e orientações</label><textarea class="inp" name="orientacao" rows="4">${esc(e.orientacao)}</textarea>
+        <label class="rot">Documentos</label>
+        <p class="hint" style="margin:-2px 2px 10px">Dê um nome para cada documento (ex.: Receita, Raio-X do tórax, Atestado).</p>
+        ${e.arquivos.map((a) => { const rem = st.removidos.includes(a.id); return `<div class="doc-novo ${rem ? 'removido' : ''}"><span class="mini">${ic(/^image\//.test(a.mime) ? 'image' : 'file', 24)}</span><input class="inp" data-rot-ex="${esc(a.id)}" value="${esc(a.rotulo || a.nome)}" ${rem ? 'disabled' : ''}><button type="button" class="btn-ic" data-rm-ex="${esc(a.id)}" aria-label="Remover">${ic(rem ? 'undo' : 'trash', 19)}</button></div>`; }).join('')}
+        ${st.novos.map((n, i) => `<div class="doc-novo"><span class="mini">${n.img ? `<img src="${n.url}" alt="">` : `<span class="ph doc">${ic('file', 22)}<em>${esc(ext(n.nome))}</em></span>`}</span><input class="inp" data-rot-novo="${i}" placeholder="Nome do documento" value="${esc(n.rotulo)}"><button type="button" class="btn-ic" data-rm-novo="${i}" aria-label="Remover">${ic('close', 19)}</button></div>`).join('')}
+        <div class="botoes-arq"><button type="button" class="btn-arq" data-arq="cam">${ic('camera', 26)}Tirar foto</button><button type="button" class="btn-arq" data-arq="arq">${ic('clip', 26)}Escolher arquivo</button></div>
+        <input type="file" id="ev-cam" accept="image/*" capture="environment" hidden>
+        <input type="file" id="ev-arq" accept="image/*,application/pdf" multiple hidden>
+      ` : `
+        <div class="duas"><div><label class="rot">Temperatura (°C)</label><input class="inp" name="tempTxt" inputmode="decimal" placeholder="38,5" value="${esc(st.tempTxt)}"></div><div></div></div>
+        <div class="duas"><div><label class="rot">Remédio</label><input class="inp" name="remedio" list="lista-rem" value="${esc(e.remedio)}"></div>
+          <div><label class="rot">Dose</label><input class="inp" name="dose" placeholder="Ex.: 10 gotas" value="${esc(e.dose)}"></div></div>
+        <datalist id="lista-rem">${remediosConhecidos().map((r) => `<option value="${esc(r)}">`).join('')}</datalist>
+        <label class="rot">Intervalo da receita (horas)</label>
+        <input class="inp" name="intTxt" inputmode="decimal" placeholder="Ex.: 6" value="${esc(st.intTxt)}">
+        <p class="hint">Opcional. Serve para o app mostrar a partir de que horas vale a próxima dose, conforme a receita.</p>
+        <label class="rot">Observação</label>
+        <textarea class="inp" name="obs" rows="3" placeholder="Ex.: dormiu melhor, vomitou uma vez">${esc(e.obs)}</textarea>`}
+      ${orig ? `<button type="button" class="btn btn-perigo-txt" data-del="1">${ic('trash', 18)} Excluir ${hosp ? 'atendimento' : 'registro'}</button>` : ''}
+    </form></div></div>
+    <div class="ov-rodape"><button class="btn btn-pri" data-sv="1">${ic('check')} Salvar</button></div>`;
+    $('.ov-corpo', el).scrollTop = sc;
+    $$('[name]', el).forEach((i) => i.addEventListener('input', () => { if (i.name === 'tempTxt' || i.name === 'intTxt') st[i.name] = i.value; else e[i.name] = i.value; }));
+    const rem = $('[name=remedio]', el);
+    if (rem) rem.addEventListener('change', () => { if (!st.intTxt) { const iv = ultimoIntervalo(rem.value); if (iv) { st.intTxt = iv; const f = $('[name=intTxt]', el); if (f) f.value = iv; } } });
+    $$('[data-rot-ex]', el).forEach((i) => i.addEventListener('input', () => { const a = e.arquivos.find((x) => x.id === i.dataset.rotEx); if (a) a.rotulo = i.value; }));
+    $$('[data-rot-novo]', el).forEach((i) => i.addEventListener('input', () => { st.novos[+i.dataset.rotNovo].rotulo = i.value; }));
+    const pegar = (ev) => { const fs = Array.from(ev.target.files || []); ev.target.value = ''; adicionarArquivos(fs, st, render); };
+    const cam = $('#ev-cam', el), arq = $('#ev-arq', el);
+    if (cam) cam.addEventListener('change', pegar);
+    if (arq) arq.addEventListener('change', pegar);
+  };
+  el.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    const a1 = t.closest('[data-arq]'); if (a1) { $(a1.dataset.arq === 'cam' ? '#ev-cam' : '#ev-arq', el).click(); return; }
+    const r1 = t.closest('[data-rm-novo]'); if (r1) { const n = st.novos.splice(+r1.dataset.rmNovo, 1)[0]; if (n && n.url) URL.revokeObjectURL(n.url); render(); return; }
+    const r2 = t.closest('[data-rm-ex]'); if (r2) { const id = r2.dataset.rmEx; const i = st.removidos.indexOf(id); if (i >= 0) st.removidos.splice(i, 1); else st.removidos.push(id); render(); return; }
+    if (t.closest('[data-del]')) {
+      const ok = await confirmar(hosp ? 'Excluir atendimento?' : 'Excluir registro?', hosp && e.arquivos.length ? 'Os documentos anexados vão para a lixeira do Google Drive.' : 'Essa ação não pode ser desfeita.', 'Excluir', true);
+      if (!ok) return;
+      ocupado('Excluindo…');
+      try { const j = await api('excluirEvento', { episodioId: ep.id, eventoId: e.id }); upsertLista(S.episodios, j.episodio); await salvarCache(); ocupado(false); fecharOverlay(); renderTudo(); toast('Excluído.'); }
+      catch (er) { ocupado(false); if (er.codigo !== 'AUTH') toast(er.message, 'erro'); }
+      return;
+    }
+    if (!t.closest('[data-sv]')) return;
+    if (!ehDT(e.dataHora)) return toast('Informe a data e a hora.', 'erro');
+    const temp = parseNum(st.tempTxt), intv = parseNum(st.intTxt);
+    if (temp != null && (temp < 33 || temp > 44)) return toast('Confira a temperatura digitada.', 'erro');
+    if (intv != null && (intv <= 0 || intv > 72)) return toast('Confira o intervalo (em horas).', 'erro');
+    e.temp = temp != null ? String(temp) : ''; e.intervalo = intv != null ? String(intv) : '';
+    ['remedio', 'dose', 'obs', 'local', 'medico', 'orientacao'].forEach((k) => { e[k] = String(e[k] || '').trim(); });
+    const vazio = hosp ? !(e.local || e.medico || e.orientacao || st.novos.length || e.arquivos.length) : !(e.temp || e.remedio || e.obs);
+    if (vazio) return toast(hosp ? 'Preencha o local, o médico ou anexe um documento.' : 'Preencha a temperatura, o remédio ou uma observação.', 'erro');
+    if (!navigator.onLine) return toast('Sem internet. Conecte-se para salvar.', 'erro');
+    const enviados = [];
+    try {
+      for (let i = 0; i < st.novos.length; i++) {
+        const n = st.novos[i]; const rot = String(n.rotulo || '').trim() || 'Documento';
+        ocupado(st.novos.length > 1 ? `Enviando documento ${i + 1} de ${st.novos.length}…` : 'Enviando documento…');
+        const nome = `${rot} - ${ep.sintoma} ${p ? primeiroNome(p.nome) : ''} ${fmtData(e.dataHora.slice(0, 10)).replace(/\//g, '-')}.${n.img ? 'jpg' : ext(n.nome).toLowerCase()}`.replace(/[\\/:*?"<>|#%]+/g, ' ');
+        const j = await api('enviarArquivo', { nome, mime: n.mime, dados: await blobParaBase64(n.blob), pessoaId: ep.pessoaId, modulo: 'saude' });
+        const arq = Object.assign({}, j.arquivo, { rotulo: rot }); enviados.push(arq);
+        if (n.blob.size < 3 * 1048576) { try { await DB.put('arquivos', arq.id, { blob: n.blob, nome: arq.nome, ts: Date.now() }); } catch (er) { } }
+      }
+      e.arquivos = e.arquivos.filter((a) => !st.removidos.includes(a.id)).map((a) => Object.assign(a, { rotulo: String(a.rotulo || '').trim() || a.nome })).concat(enviados);
+      ocupado('Salvando…');
+      const j = await api('salvarEvento', { episodioId: ep.id, evento: e });
+      upsertLista(S.episodios, j.episodio); await salvarCache();
+      st.novos.forEach((n) => n.url && URL.revokeObjectURL(n.url));
+      ocupado(false); fecharOverlay(); renderTudo(); toast('Registrado.', 'ok');
+    } catch (er) {
+      ocupado(false);
+      if (er.codigo === 'AUTH') return;
+      for (const a of enviados) { try { await api('excluirArquivo', { fileId: a.id }); } catch (x) { } }
+      toast(er.message, 'erro');
+    }
+  });
+  render();
+}
+
+function modalEncerrar(ep) {
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  f.innerHTML = `<div class="modal"><h3>Encerrar episódio</h3>
+    <label class="rot" style="margin-top:8px">Terminou em</label><input class="inp" type="datetime-local" id="enc-fim" value="${agoraDT()}">
+    <label class="rot">Diagnóstico ou observação final (opcional)</label><textarea class="inp" id="enc-diag" rows="2">${esc(ep.diagnostico)}</textarea>
+    <div class="modal-bt" style="margin-top:16px"><button class="btn btn-sec" data-r="0">Cancelar</button><button class="btn btn-pri" data-r="1">Encerrar</button></div></div>`;
+  f.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-r]');
+    if (ev.target === f || (b && b.dataset.r === '0')) { f.remove(); return; }
+    if (!b) return;
+    const fim = $('#enc-fim', f).value;
+    if (!ehDT(fim)) return toast('Informe quando terminou.', 'erro');
+    if (fim < ep.inicio) return toast('O fim está antes do início.', 'erro');
+    if (!navigator.onLine) return toast('Sem internet. Conecte-se para salvar.', 'erro');
+    f.remove(); ocupado('Salvando…');
+    try {
+      const j = await api('salvarEpisodio', { episodio: Object.assign(baseEp(ep), { status: 'encerrado', fim, diagnostico: $('#enc-diag', f).value.trim() }) });
+      upsertLista(S.episodios, j.episodio); await salvarCache(); ocupado(false); renderTudo(); toast('Episódio encerrado.', 'ok');
+    } catch (e) { ocupado(false); if (e.codigo !== 'AUTH') toast(e.message, 'erro'); }
+  });
+  document.body.appendChild(f);
+}
+async function reabrirEpisodio(ep) {
+  if (!(await confirmar('Reabrir episódio?', 'Ele volta para "em andamento".', 'Reabrir'))) return;
+  ocupado('Salvando…');
+  try {
+    const j = await api('salvarEpisodio', { episodio: Object.assign(baseEp(ep), { status: 'aberto', fim: '' }) });
+    upsertLista(S.episodios, j.episodio); await salvarCache(); ocupado(false); renderTudo();
+  } catch (e) { ocupado(false); if (e.codigo !== 'AUTH') toast(e.message, 'erro'); }
+}
+async function excluirEpisodio(ep) {
+  const nDocs = (ep.eventos || []).reduce((s, e) => s + (e.arquivos || []).length, 0);
+  if (!(await confirmar('Excluir episódio?', `Todo o histórico de "${ep.sintoma}" será apagado${nDocs ? ` e ${plural(nDocs, 'documento')} irão para a lixeira do Google Drive` : ''}.`, 'Excluir', true))) return;
+  ocupado('Excluindo…');
+  try {
+    await api('excluirEpisodio', { id: ep.id });
+    S.episodios = S.episodios.filter((x) => x.id !== ep.id); await salvarCache(); ocupado(false);
+    fecharOverlay(); renderTudo(); toast('Episódio excluído.');
+  } catch (e) { ocupado(false); if (e.codigo !== 'AUTH') toast(e.message, 'erro'); }
+}
+function resumoEpisodio(ep) {
+  const p = pessoaPorId(ep.pessoaId); const L = [];
+  L.push(`${String(ep.sintoma).toUpperCase()}${p ? ' - ' + p.nome : ''}`);
+  if (p && p.nascimento) L.push(`Idade: ${idadeTxt(p.nascimento)}`);
+  if (p) { const up = ultimoValor(medicoesDe(p.id), 'peso'); if (up) L.push(`Peso: ${fmtMed(up.v, 2)} kg (medido em ${fmtData(up.m.data)})`); }
+  L.push(`Início: ${fmtDT(ep.inicio)}`);
+  const ini = dtParaDate(ep.inicio), fim = dtParaDate(ep.fim);
+  if (epAberto(ep)) L.push(`Situação: em andamento${ini ? ' há ' + fmtDuracao(Date.now() - ini) : ''}`);
+  else L.push(`Fim: ${fmtDT(ep.fim)}${ini && fim ? ' (durou ' + fmtDuracao(fim - ini) + ')' : ''}`);
+  const mx = maxTemp(ep); if (mx) L.push(`Temperatura máxima: ${fmtTemp(mx.temp)} em ${fmtDT(mx.dataHora, true)}`);
+  if (ep.obs) L.push(`Observações: ${ep.obs}`);
+  const evs = eventosOrd(ep);
+  if (evs.length) {
+    L.push('', 'Registros:');
+    evs.forEach((e) => {
+      if (e.tipo === 'hospital') {
+        L.push([`${fmtDT(e.dataHora, true)}`, `Atendimento${e.local ? ' em ' + e.local : ''}`, e.medico].filter(Boolean).join(' · '));
+        if (e.orientacao) L.push(`   ${e.orientacao}`);
+      } else {
+        L.push([fmtDT(e.dataHora, true), fmtTemp(e.temp), e.remedio ? e.remedio + (e.dose ? ` (${e.dose})` : '') : '', e.obs].filter(Boolean).join(' · '));
+      }
+    });
+  }
+  if (ep.diagnostico) L.push('', `Diagnóstico / observação final: ${ep.diagnostico}`);
+  return L.join('\n');
+}
+async function compartilharTexto(titulo, txt) {
+  if (navigator.share) { try { await navigator.share({ title: titulo, text: txt }); } catch (e) { } return; }
+  window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+}
+
+/* =================== Crescimento =================== */
+const METRICAS = {
+  peso: { rot: 'Peso', curto: 'Peso', unid: 'kg', dec: 2 },
+  altura: { rot: 'Altura', curto: 'Altura', unid: 'cm', dec: 1 },
+  cabeca: { rot: 'Perímetro cefálico', curto: 'Cabeça', unid: 'cm', dec: 1 },
+  imc: { rot: 'IMC', curto: 'IMC', unid: '', dec: 1, fixo: true }
+};
+const fmtMet = (v, m) => (m.fixo ? fmtNum(v, m.dec) : fmtMed(v, m.dec));
+function medicoesDe(pid) { return S.medicoes.filter((m) => m.pessoaId === pid && ehISO(m.data)).sort((a, b) => String(a.data).localeCompare(String(b.data))); }
+function imcDe(m) { const p = parseNum(m.peso), a = parseNum(m.altura); return (p && a) ? p / Math.pow(a / 100, 2) : null; }
+function valorMet(m, k) { return k === 'imc' ? imcDe(m) : parseNum(m[k]); }
+function ultimoValor(lista, k) { for (let i = lista.length - 1; i >= 0; i--) { const v = valorMet(lista[i], k); if (v != null) return { v, m: lista[i], i }; } return null; }
+function fmtMed(n, dec) { return n == null ? '' : Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: dec }); }
+function cardCrescimento(p) {
+  const l = medicoesDe(p.id); const partes = [];
+  const up = ultimoValor(l, 'peso'), ua = ultimoValor(l, 'altura'), uc = ultimoValor(l, 'cabeca');
+  if (up) partes.push(fmtMed(up.v, 2) + ' kg'); if (ua) partes.push(fmtMed(ua.v, 1) + ' cm'); if (uc) partes.push('PC ' + fmtMed(uc.v, 1) + ' cm');
+  const u = l[l.length - 1];
+  return `<button class="item" data-acao="ver-cresc" data-id="${esc(p.id)}" style="--c:${esc(p.cor || CORES[0])}">
+    <span class="item-th" style="background:none">${avatar(p, 46)}</span>
+    <span class="item-txt"><span class="item-tit"><span class="t">${esc(p.nome)}</span></span>
+      <span class="item-sub">${partes.length ? esc(partes.join(' · ')) : 'Nenhuma medição ainda'}</span>
+      ${u ? `<span class="item-sub">${ic('growth', 13)} ${plural(l.length, 'medição', 'medições')} · última em ${fmtData(u.data)}</span>` : ''}</span>
+    <span class="item-seta">${ic('chev', 18)}</span></button>`;
+}
+function abrirCrescimento(pid) {
+  const el = abrirOverlay('cresc'); el._m = 'peso';
+  el._render = () => {
+    const p = pessoaPorId(pid);
+    if (!p) { el.innerHTML = `<div class="ov-topo"><button class="btn-ic" data-acao="voltar">${ic('back')}</button></div>`; return; }
+    const l = medicoesDe(pid); const mt = METRICAS[el._m];
+    const tiles = Object.entries(METRICAS).map(([k, m]) => {
+      let ult = null, ant = null;
+      for (let i = l.length - 1; i >= 0; i--) { const v = valorMet(l[i], k); if (v != null) { if (!ult) ult = { v, m: l[i] }; else { ant = { v, m: l[i] }; break; } } }
+      const dif = ult && ant ? ult.v - ant.v : null;
+      return `<button class="tile ${el._m === k ? 'sel' : ''}" data-gm="${k}" style="--c:${esc(p.cor || CORES[0])}"><span class="tile-rot">${m.rot}</span>${ult ? `<b>${fmtMet(ult.v, m)}${m.unid ? ' <i>' + m.unid + '</i>' : ''}</b>` : '<span class="sem">Sem medição</span>'}${dif != null ? `<small>${dif >= 0 ? '+' : '-'}${fmtMet(Math.abs(dif), m)}${m.unid ? ' ' + m.unid : ''} desde ${fmtData(ant.m.data)}</small>` : ''}</button>`;
+    }).join('');
+    const pts = l.map((m) => ({ m, v: valorMet(m, el._m) })).filter((x) => x.v != null).map((x) => ({
+      x: utc(x.m.data), y: x.v,
+      rot: `${fmtData(x.m.data)}${p.nascimento ? ' · ' + idadeTxt(p.nascimento, x.m.data) : ''}<br><b>${fmtMet(x.v, mt)}${mt.unid ? ' ' + mt.unid : ''}</b>`
+    }));
+    const desc = l.slice().reverse();
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Crescimento</span><button class="btn-ic" data-acao="nova-med" data-id="${esc(p.id)}" aria-label="Nova medição">${ic('plus')}</button></div>
+    <div class="ov-corpo"><div class="ov-in">
+      <div class="det-cab">${avatar(p, 56)}<div><h1>${esc(p.nome)}</h1><p>${p.nascimento ? idadeTxt(p.nascimento) : 'Cadastre a data de nascimento para ver a idade em cada medição'}</p></div></div>
+      ${l.length ? `
+        <div class="tiles">${tiles}</div>
+        <h2 class="sec">Evolução: ${mt.rot}${mt.unid ? ' (' + mt.unid + ')' : ''}</h2>
+        ${pts.length ? graficoLinha(pts, { unid: mt.unid, dec: mt.dec, fmtV: (v) => fmtMet(v, mt), cor: p.cor || CORES[0], xFmt: 'data', titulo: mt.rot + ' ao longo do tempo' }) + `<p class="g-nota">Toque nos quadros acima para trocar a medida e no gráfico para ver cada ponto.${el._m === 'imc' ? ' O IMC é calculado pelo app a partir do peso e da altura.' : ''}</p>` : `<div class="vazio-mini">Nenhuma medição de ${mt.rot.toLowerCase()} ainda.</div>`}
+        <h2 class="sec">Medições (${l.length})</h2>
+        <div class="tabela"><div class="tr th"><span>Data</span><span>Peso</span><span>Altura</span><span>Cabeça</span><span>IMC</span></div>
+          ${desc.map((m) => { const imc = imcDe(m); return `<button class="tr" data-acao="editar-med" data-id="${esc(m.id)}"><span><b>${fmtData(m.data)}</b>${p.nascimento ? `<small>${idadeTxt(p.nascimento, m.data)}</small>` : ''}</span><span>${parseNum(m.peso) != null ? fmtMed(parseNum(m.peso), 2) : '<i class="tr-v">·</i>'}</span><span>${parseNum(m.altura) != null ? fmtMed(parseNum(m.altura), 1) : '<i class="tr-v">·</i>'}</span><span>${parseNum(m.cabeca) != null ? fmtMed(parseNum(m.cabeca), 1) : '<i class="tr-v">·</i>'}</span><span>${imc != null ? fmtNum(imc, 1) : '<i class="tr-v">·</i>'}</span></button>`; }).join('')}
+        </div>
+        <p class="g-nota">Peso em kg, altura e cabeça (perímetro cefálico) em cm. Toque numa linha para editar.</p>`
+        : `<div class="vazio">${ic('growth')}<b>Nenhuma medição ainda</b>Registre peso, altura e perímetro cefálico a cada consulta para acompanhar a evolução.</div>`}
+      <button class="btn btn-pri bloco" data-acao="nova-med" data-id="${esc(p.id)}">${ic('plus')} Nova medição</button>
+    </div></div>`;
+    ligarGraficos(el);
+  };
+  el.addEventListener('click', (ev) => { const b = ev.target.closest('[data-gm]'); if (b) { el._m = b.dataset.gm; el._render(); } });
+  el._render();
+}
+function abrirFormMedicao(id, preset) {
+  preset = preset || {};
+  const orig = id ? S.medicoes.find((m) => m.id === id) : null;
+  const m = orig ? Object.assign({}, orig) : { id: '', pessoaId: preset.pessoaId || (S.pessoas.length === 1 ? S.pessoas[0].id : ''), data: hojeISO(), peso: '', altura: '', cabeca: '', obs: '' };
+  const tx = { peso: numParaCampo(m.peso), altura: numParaCampo(m.altura), cabeca: numParaCampo(m.cabeca) };
+  const el = abrirOverlay('form'); el._form = true;
+  const imcTxt = () => { const p = parseNum(tx.peso), a = parseNum(tx.altura); return (p && a) ? fmtNum(p / Math.pow(a / 100, 2), 1) : ''; };
+  el.innerHTML = `
+  <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Cancelar">${ic('close')}</button><span class="ov-tit">${orig ? 'Editar medição' : 'Nova medição'}</span><span style="width:44px"></span></div>
+  <div class="ov-corpo"><div class="ov-in"><form onsubmit="return false" autocomplete="off">
+    <label class="rot" style="margin-top:4px">De quem</label>
+    <div class="chips wrap" id="med-p">${chipsPessoas(m.pessoaId, 'data-md-p')}</div>
+    <label class="rot">Data da medição</label><input class="inp" type="date" name="data" value="${esc(m.data)}">
+    <div class="duas">
+      <div><label class="rot">Peso (kg)</label><input class="inp" name="peso" inputmode="decimal" placeholder="Ex.: 12,4" value="${esc(tx.peso)}"></div>
+      <div><label class="rot">Altura (cm)</label><input class="inp" name="altura" inputmode="decimal" placeholder="Ex.: 86" value="${esc(tx.altura)}"></div>
+    </div>
+    <div class="duas">
+      <div><label class="rot">Perímetro cefálico (cm)</label><input class="inp" name="cabeca" inputmode="decimal" placeholder="Ex.: 46" value="${esc(tx.cabeca)}"></div>
+      <div><label class="rot">IMC (calculado)</label><div class="inp imc-box" id="imc-val">${imcTxt() || '<span>Preencha peso e altura</span>'}</div></div>
+    </div>
+    <label class="rot">Observação</label><input class="inp" name="obs" placeholder="Ex.: consulta de rotina" value="${esc(m.obs)}">
+    ${orig ? `<button type="button" class="btn btn-perigo-txt" data-del="1">${ic('trash', 18)} Excluir medição</button>` : ''}
+  </form></div></div>
+  <div class="ov-rodape"><button class="btn btn-pri" data-sv="1">${ic('check')} Salvar</button></div>`;
+  $$('[name]', el).forEach((i) => i.addEventListener('input', () => {
+    if (tx[i.name] !== undefined) { tx[i.name] = i.value; const v = imcTxt(); $('#imc-val', el).innerHTML = v || '<span>Preencha peso e altura</span>'; } else m[i.name] = i.value;
+  }));
+  el.addEventListener('click', async (ev) => {
+    const pp = ev.target.closest('[data-md-p]');
+    if (pp) { m.pessoaId = pp.dataset.mdP; $$('[data-md-p]', el).forEach((c) => c.classList.toggle('sel', c === pp)); return; }
+    if (ev.target.closest('[data-del]')) {
+      if (!(await confirmar('Excluir medição?', `Medição de ${fmtData(m.data)}.`, 'Excluir', true))) return;
+      ocupado('Excluindo…');
+      try { await api('excluirMedicao', { id: m.id }); S.medicoes = S.medicoes.filter((x) => x.id !== m.id); await salvarCache(); ocupado(false); fecharOverlay(); renderTudo(); toast('Medição excluída.'); }
+      catch (e) { ocupado(false); if (e.codigo !== 'AUTH') toast(e.message, 'erro'); }
+      return;
+    }
+    if (!ev.target.closest('[data-sv]')) return;
+    const peso = parseNum(tx.peso), alt = parseNum(tx.altura), cab = parseNum(tx.cabeca);
+    if (!m.pessoaId) return toast('Escolha a pessoa.', 'erro');
+    if (!ehISO(m.data)) return toast('Informe a data.', 'erro');
+    if (peso == null && alt == null && cab == null) return toast('Preencha pelo menos uma medida.', 'erro');
+    if (peso != null && (peso < 0.3 || peso > 300)) return toast('Confira o peso (em kg).', 'erro');
+    if (alt != null && (alt < 20 || alt > 250)) return toast('Confira a altura (em cm).', 'erro');
+    if (cab != null && (cab < 20 || cab > 70)) return toast('Confira o perímetro cefálico (em cm).', 'erro');
+    if (!navigator.onLine) return toast('Sem internet. Conecte-se para salvar.', 'erro');
+    ocupado('Salvando…');
+    try {
+      const j = await api('salvarMedicao', { medicao: Object.assign({}, m, { peso: peso != null ? String(peso) : '', altura: alt != null ? String(alt) : '', cabeca: cab != null ? String(cab) : '', obs: String(m.obs || '').trim() }) });
+      upsertLista(S.medicoes, j.medicao); await salvarCache(); ocupado(false);
+      fecharOverlay(); renderTudo(); toast(orig ? 'Medição atualizada.' : 'Medição salva.', 'ok');
+    } catch (e) { ocupado(false); if (e.codigo !== 'AUTH') toast(e.message, 'erro'); }
+  });
+}
+
+/* =================== Menu do botão + =================== */
+function abrirMenuNovo() {
+  const abertos = S.episodios.filter(epAberto).slice(0, 3);
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  const op = (o, icone, cor, tit, sub, id) => `<button class="op" data-op="${o}" ${id ? `data-id="${esc(id)}"` : ''}><span class="op-ic" style="--c:${cor}">${ic(icone, 22)}</span><span><b>${tit}</b><small>${sub}</small></span></button>`;
+  f.innerHTML = `<div class="modal folha"><h3>Adicionar</h3>
+    ${abertos.map((ep) => { const p = pessoaPorId(ep.pessoaId); return op('ev', 'thermo', COR_SAUDE, `Registro: ${esc(ep.sintoma)}`, `${esc(p ? primeiroNome(p.nome) : '')} · em andamento`, ep.id); }).join('')}
+    ${op('doc', 'doc', '#24364F', 'Documento ou arquivo', 'RG, exame, nota fiscal, OS do carro…')}
+    ${op('ep', 'thermo', COR_SAUDE, 'Sintoma ou doença', 'Febre, tosse, vômito…')}
+    ${op('med', 'growth', '#5B7547', 'Peso e altura', 'Crescimento e IMC')}
+    <button class="btn btn-sec bloco" data-op="x">Cancelar</button></div>`;
+  f.addEventListener('click', (ev) => {
+    const b = ev.target.closest('[data-op]');
+    if (!b && ev.target !== f) return;
+    f.remove(); if (!b) return;
+    const o = b.dataset.op;
+    if (o === 'ev') abrirFormEvento(b.dataset.id, null, 'registro');
+    else if (o === 'doc') {
+      const pre = {};
+      if (S.tab === 'lista') { if (S.filtro.modulo) pre.modulo = S.filtro.modulo; if (S.filtro.pessoa && S.filtro.pessoa !== '_fam') pre.pessoaId = S.filtro.pessoa; }
+      abrirForm(null, pre);
+    } else if (o === 'ep') abrirFormEpisodio(null, {});
+    else if (o === 'med') abrirFormMedicao(null, {});
+  });
+  document.body.appendChild(f);
 }
 
 /* =================== Login =================== */
@@ -1313,7 +2100,7 @@ async function aoLogar(resp) {
   }
 }
 async function sair(forcado, msg) {
-  S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.links = {};
+  S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.episodios = []; S.medicoes = []; S.links = {};
   LS.del('sessao'); LS.del('usuario');
   try { await DB.limpar('kv'); await DB.limpar('arquivos'); } catch (e) { }
   try { window.google && google.accounts.id.disableAutoSelect(); } catch (e) { }
@@ -1329,15 +2116,26 @@ document.addEventListener('click', async (e) => {
   switch (t.dataset.acao) {
     case 'voltar': fecharOverlay(); break;
     case 'sync': sincronizar(false); break;
-    case 'novo': {
-      const pre = {};
-      if (S.tab === 'lista') { if (S.filtro.modulo) pre.modulo = S.filtro.modulo; if (S.filtro.pessoa && S.filtro.pessoa !== '_fam') pre.pessoaId = S.filtro.pessoa; }
-      abrirForm(null, pre); break;
-    }
+    case 'novo': abrirMenuNovo(); break;
+    case 'ver-ep': abrirEpisodio(id); break;
+    case 'novo-ep': abrirFormEpisodio(null, { pessoaId: id }); break;
+    case 'editar-ep': abrirFormEpisodio(id); break;
+    case 'novo-ev': abrirFormEvento(id, null, 'registro'); break;
+    case 'novo-hosp': abrirFormEvento(id, null, 'hospital'); break;
+    case 'editar-ev': abrirFormEvento(t.dataset.ep, id); break;
+    case 'encerrar-ep': { const ep = epPorId(id); if (ep) modalEncerrar(ep); break; }
+    case 'reabrir-ep': { const ep = epPorId(id); if (ep) reabrirEpisodio(ep); break; }
+    case 'excluir-ep': { const ep = epPorId(id); if (ep) excluirEpisodio(ep); break; }
+    case 'resumo-ep': { const ep = epPorId(id); if (ep) compartilharTexto('Resumo para o médico', resumoEpisodio(ep)); break; }
+    case 'nova-med': abrirFormMedicao(null, { pessoaId: id }); break;
+    case 'editar-med': abrirFormMedicao(id); break;
+    case 'ver-cresc': abrirCrescimento(id); break;
+    case 'saude-pessoa': abrirSaude(id); break;
+    case 'docs-saude': fecharTodos(); Object.assign(S.filtro, { modulo: 'saude', pessoa: id || '', busca: '', essencial: false }); trocarTab('lista'); break;
     case 'ver': abrirDetalhe(id); break;
     case 'editar': abrirForm(id); break;
     case 'excluir-reg': excluirRegistro(id); break;
-    case 'abrir-mod': Object.assign(S.filtro, { modulo: t.dataset.mod, pessoa: '', busca: '', essencial: false }); trocarTab('lista'); break;
+    case 'abrir-mod': if (t.dataset.mod === 'saude') { abrirSaude(''); break; } Object.assign(S.filtro, { modulo: t.dataset.mod, pessoa: '', busca: '', essencial: false }); trocarTab('lista'); break;
     case 'ver-vencimentos': Object.assign(S.filtro, { modulo: '', pessoa: '', busca: '', essencial: false, ordem: 'venc' }); trocarTab('lista'); break;
     case 'ir-busca': S.filtro.busca = ''; trocarTab('lista'); setTimeout(() => { const b = $('#busca'); if (b) b.focus(); }, 60); break;
     case 'filtro': {
