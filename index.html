@@ -357,6 +357,9 @@ input[type=datetime-local].inp{min-height:50px}
 .tile b i{font-style:normal;font-size:14px;color:var(--muted)}
 .tile small{font-size:12px;color:var(--muted);font-weight:700}
 .tile .sem{font-size:14px;color:var(--muted);font-weight:600;padding:3px 0}
+.seg-mini{display:flex;background:var(--bg2);border-radius:12px;padding:3px;gap:3px;margin-bottom:12px}
+.seg-mini button{flex:1;padding:9px 4px;border-radius:9px;font-size:14px;font-weight:800;color:var(--muted)}
+.seg-mini button.sel{background:var(--paper);color:var(--navy);box-shadow:0 1px 3px rgba(0,0,0,.1)}
 .tabela{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
 .tr{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr .9fr;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left;align-items:center;font-size:14px;font-weight:700}
 .tr:last-child{border:0}
@@ -379,6 +382,65 @@ input[type=datetime-local].inp{min-height:50px}
 .grupo-rot{font-size:12px;font-weight:900;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:6px 2px 2px}
 .total-linha{display:flex;justify-content:space-between;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--muted)}
 .total-linha b{color:var(--ink);font-size:16px}
+
+/* Mercado */
+.m-resumo{padding:14px 16px;margin-bottom:12px}
+.m-res-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.m-res-top b{font-size:17px}
+.m-res-top span{font-size:13px;color:var(--muted)}
+.m-barra{height:8px;border-radius:8px;background:var(--bg2);margin:10px 0 8px;overflow:hidden}
+.m-barra i{display:block;height:100%;background:#3F7A4F;border-radius:8px;transition:width .3s}
+.m-res-num{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted)}
+.m-res-num b{color:var(--ink)}
+.m-res-est{font-size:13px;color:var(--muted);margin-top:4px}
+.m-add{display:flex;gap:8px;margin-bottom:4px}
+.m-add .inp{flex:1;min-width:0}
+.m-add .btn{width:52px;padding:0;flex:none}
+.m-lista{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.m-item{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.m-item:last-child{border:0}
+.m-check{width:56px;height:58px;flex:none;display:grid;place-items:center;position:relative}
+.m-check::before{content:'';position:absolute;width:26px;height:26px;border-radius:8px;border:2px solid #B9AC92;background:#fff}
+.m-check .i{position:relative;color:#fff;z-index:1}
+.m-item.ok .m-check::before{background:#3F7A4F;border-color:#3F7A4F}
+.m-info{flex:1;min-width:0;text-align:left;padding:10px 14px 10px 0;display:flex;flex-direction:column;gap:2px}
+.m-info b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-info span{font-size:13px;color:var(--muted)}
+.m-info strong{color:var(--ink)}
+.m-item.ok .m-info b{text-decoration:line-through;color:var(--muted)}
+.aviso-fila{background:#F7EBD1;color:#85601D;font-weight:800;font-size:13px;border-radius:10px;padding:8px 12px;margin-bottom:10px}
+.m-valor{font-size:15px;flex:none}
+.m-preco{display:flex;flex-direction:column;align-items:flex-end;gap:2px;flex:none}
+.m-preco b{font-size:15px}
+.m-preco small{font-size:11.5px;color:var(--muted);font-weight:600}
+.m-preco .badge{margin:0}
+.m-qtd{display:flex;align-items:center;gap:8px}
+.m-qtd .inp{text-align:center;font-weight:800;font-size:18px}
+.m-qtd .btn-ic{width:50px;height:50px;border-radius:12px;background:var(--bg2);flex:none}
+.m-sub{font-size:14px;color:var(--muted);margin:10px 2px 0;min-height:1.2em}
+.m-sub b{color:var(--ink)}
+.m-hist{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;font-weight:700;color:var(--navy);text-align:left}
+.m-nome-mod{font-size:17px;font-weight:800;margin:6px 2px 0}
+.modal.folha{max-height:88vh;overflow-y:auto}
+.m-picker{display:flex;flex-direction:column}
+.m-pick-lista{overflow-y:auto;max-height:46vh;border:1px solid var(--line);border-radius:14px;background:#fff}
+.m-pick{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-right:4px}
+.m-pick:last-child{border:0}
+.m-pick label{flex:1;display:flex;align-items:center;gap:12px;padding:10px 12px;min-width:0;cursor:pointer}
+.m-pick input{width:22px;height:22px;accent-color:#3F7A4F;flex:none}
+.m-pick span{display:flex;flex-direction:column;min-width:0}
+.m-pick small{font-size:12.5px;color:var(--muted)}
+.m-pick.ja b{color:var(--muted)}
+.estrela{color:#C9BFA9}
+.estrela.on{color:var(--gold)}
+.estrela.on .i{fill:var(--gold)}
+.m-tab{padding:2px 14px}
+.m-tab-l{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.m-tab-l:last-child{border:0}
+.m-tab-l span{display:flex;flex-direction:column;min-width:0}
+.m-tab-l small{font-size:12.5px;color:var(--muted)}
+.m-cupom-nome{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.btn:disabled{opacity:.5}
 @keyframes aparece{from{opacity:0}}
 @media (min-width:760px){.modal-fundo{align-items:center}.grid-mod{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:360px){.pc-acoes button{font-size:11px}.acoes2 .btn{font-size:14px}}
@@ -393,7 +455,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.1.0';
+const VERSAO = '1.2.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -473,7 +535,9 @@ const ICONES = {
   thermo: '<path d="M14 14.6V5.5a2 2 0 0 0-4 0v9.1a4 4 0 1 0 4 0Z"/><path d="M12 10v7.2"/><circle cx="12" cy="17.6" r="1.1"/>',
   growth: '<path d="M3.5 17.5 9 12l4 4 7.5-7.5"/><path d="M15 8.5h5.5V14"/>',
   car: '<path d="M3.5 17v-4.6l2.2-5.4h12.6l2.2 5.4V17"/><path d="M3.5 12.4h17"/><circle cx="7.5" cy="17" r="1.9"/><circle cx="16.5" cy="17" r="1.9"/>',
-  hospital: '<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M12 7v6M9 10h6"/><path d="M9.5 20.5V17h5v3.5"/>'
+  hospital: '<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M12 7v6M9 10h6"/><path d="M9.5 20.5V17h5v3.5"/>',
+  cart: '<path d="M3 4h2.2l2.1 10.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
+  minus: '<path d="M5 12h14"/>'
 };
 function ic(nome, tam) {
   return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${tam ? ` style="--s:${tam}px"` : ''}>${ICONES[nome] || ''}</svg>`;
@@ -491,6 +555,7 @@ const plural = (n, s, p) => `${n} ${n === 1 ? s : (p || s + 's')}`;
 function hojeISO() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
 const ehISO = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ''));
 function utc(iso) { const [y, m, d] = iso.split('-').map(Number); return Date.UTC(y, m - 1, d); }
+function msLocal(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d, 12).getTime(); }
 function diasAte(iso) { return Math.round((utc(iso) - utc(hojeISO())) / 864e5); }
 function addPeriodo(iso, per) {
   const [y, mo, da] = iso.split('-').map(Number);
@@ -594,7 +659,7 @@ const DB = {
 
 /* =================== Estado =================== */
 const S = {
-  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], links: {}, ultimaSync: 0,
+  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], mListas: [], mItens: [], fila: [], links: {}, ultimaSync: 0,
   tab: 'home', sincronizando: false,
   filtro: { modulo: '', pessoa: '', busca: '', essencial: false, ordem: 'recentes' }
 };
@@ -605,26 +670,27 @@ const pessoaPorId = (id) => S.pessoas.find((p) => p.id === id) || null;
 const regPorId = (id) => S.registros.find((r) => r.id === id) || null;
 function arqPorId(fid) {
   for (const r of S.registros) { const a = (r.arquivos || []).find((x) => x.id === fid); if (a) return { arq: a, reg: r }; }
+  for (const l of S.mListas) { const a = (l.arquivos || []).find((x) => x.id === fid); if (a) return { arq: a, reg: { titulo: 'Cupom fiscal' } }; }
   for (const ep of S.episodios) for (const e of ep.eventos || []) {
     const a = (e.arquivos || []).find((x) => x.id === fid); if (a) return { arq: a, reg: { titulo: a.rotulo || a.nome } };
   }
   return { arq: null, reg: null };
 }
 function ordenarPessoas(l) { return (l || []).slice().sort((a, b) => String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')) || String(a.nome).localeCompare(String(b.nome))); }
-async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
+async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, mListas: S.mListas, mItens: S.mItens, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
 async function carregarCache() {
-  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
+  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.mListas = d.mListas || []; S.mItens = d.mItens || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
 }
 
 /* =================== Comunicação com o Apps Script =================== */
 async function api(acao, dados = {}) {
-  if (!navigator.onLine) throw new Error('Sem internet no momento.');
+  if (!navigator.onLine) { const er = new Error('Sem internet no momento.'); er.rede = true; throw er; }
   let r;
   try {
     r = await fetch(CFG.API_URL, { method: 'POST', redirect: 'follow', body: JSON.stringify(Object.assign({ acao, sessao: S.sessao }, dados)) });
-  } catch (e) { throw new Error('Não foi possível falar com o servidor. Verifique a internet.'); }
+  } catch (e) { const er = new Error('Não foi possível falar com o servidor. Verifique a internet.'); er.rede = true; throw er; }
   let j;
-  try { j = await r.json(); } catch (e) { throw new Error('Resposta inválida do servidor. Confira a URL do Apps Script no config.js.'); }
+  try { j = await r.json(); } catch (e) { const er = new Error('Resposta inválida do servidor. Confira a URL do Apps Script no config.js.'); er.rede = true; throw er; }
   if (!j.ok) {
     if (j.codigo === 'AUTH' && acao !== 'login') { sair(true, j.erro); }
     const err = new Error(j.erro || 'Algo deu errado.'); err.codigo = j.codigo; throw err;
@@ -642,6 +708,8 @@ async function sincronizar(silencioso) {
     S.usuario = j.usuario; LS.set('usuario', j.usuario);
     S.pessoas = ordenarPessoas(j.pessoas); S.registros = j.registros || []; S.links = j.links || {};
     S.episodios = j.episodios || []; S.medicoes = j.medicoes || [];
+    S.mListas = j.mercadoListas || []; S.mItens = j.mercadoItens || [];
+    S.fila.forEach(aplicarOpLocal);
     S.ultimaSync = Date.now();
     await salvarCache();
     S.sincronizando = false;
@@ -778,6 +846,7 @@ window.addEventListener('popstate', (e) => {
     const el = pilha.pop();
     el.classList.remove('aberto');
     (el._urls || []).forEach((u) => URL.revokeObjectURL(u));
+    if (el._aoFechar) el._aoFechar();
     setTimeout(() => el.remove(), 280);
   }
   if (!pilha.length) document.body.classList.remove('com-overlay');
@@ -864,6 +933,8 @@ function viewHome() {
   <section class="grid-mod">
     <button class="mod-card largo" data-acao="abrir-mod" data-mod="saude" style="--c:${MOD.saude.cor}">
       <span class="mod-ic">${ic('heart', 25)}</span><span class="mod-txt"><span class="mod-nome">Saúde</span><span class="mod-qtd">Diário de sintomas, crescimento e documentos</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
+    <button class="mod-card largo" data-acao="mercado" style="--c:${COR_MERC}">
+      <span class="mod-ic">${ic('cart', 25)}</span><span class="mod-txt"><span class="mod-nome">Mercado</span><span class="mod-qtd">${(() => { const L = listaAberta(); if (!L) return 'Nenhuma lista aberta'; const its = itensDa(L.id); const c = its.filter((i) => i.comprado).length; return `Próxima compra: ${plural(its.length, 'item', 'itens')}${c ? ` · ${c} no carrinho` : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     ${Object.entries(MOD).filter(([k]) => k !== 'saude').map(([k, m]) => `<button class="mod-card" data-acao="abrir-mod" data-mod="${k}" style="--c:${m.cor}">
       <span class="mod-ic">${ic(m.icone, 25)}</span><span class="mod-nome">${m.nome}</span><span class="mod-qtd">${plural(qtd(k), 'item', 'itens')}</span></button>`).join('')}
   </section>
@@ -996,7 +1067,21 @@ function renderView() {
   avisoOffline();
   posRender();
 }
-function renderTudo() { renderView(); pilha.forEach((el) => { if (el._render && !el._form) el._render(); }); }
+function renderTudo() {
+  const ae = document.activeElement;
+  const foco = ae && ae.id && /INPUT|TEXTAREA/.test(ae.tagName) ? { id: ae.id, v: ae.value, s: ae.selectionStart } : null;
+  renderView();
+  pilha.forEach((el) => {
+    if (!el._render || el._form) return;
+    const c = $('.ov-corpo', el); const sc = c ? c.scrollTop : 0;
+    el._render();
+    const c2 = $('.ov-corpo', el); if (c2) c2.scrollTop = sc;
+  });
+  if (foco) {
+    const n = document.getElementById(foco.id);
+    if (n && n !== ae) { n.value = foco.v; n.focus(); try { n.setSelectionRange(foco.s, foco.s); } catch (e) { } }
+  }
+}
 function trocarTab(tab) { S.tab = tab; renderView(); window.scrollTo(0, 0); }
 function posRender() {
   if (S.tab === 'lista') {
@@ -1439,7 +1524,9 @@ function passoBom(faixa, alvo) {
 function graficoLinha(pts, o) {
   if (!pts.length) return '';
   o = o || {};
-  const W = 340, H = 190, ml = 34, mr = 52, mt = 14, mb = 26;
+  const fv = o.fmtV || ((v) => fmtNum(v, o.dec || 0));
+  const rotTxt = fv(pts[pts.length - 1].y) + (o.unid ? ' ' + o.unid : '');
+  const W = 340, H = 190, ml = 34, mr = Math.max(46, Math.round(rotTxt.length * 6.6) + 14), mt = 14, mb = 26;
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
   let x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
   if (x1 === x0) { x0 -= 3600000 * 12; x1 += 3600000 * 12; }
@@ -1464,8 +1551,7 @@ function graficoLinha(pts, o) {
   const linha = P.map((p, i) => (i ? 'L' : 'M') + p.px + ' ' + p.py).join(' ');
   const area = P.length > 1 ? `<path class="g-area" d="${linha} L${P[P.length - 1].px} ${Y(y0).toFixed(1)} L${P[0].px} ${Y(y0).toFixed(1)} Z"/>` : '';
   const ult = P[P.length - 1];
-  const fv = o.fmtV || ((v) => fmtNum(v, o.dec || 0));
-  const rotUlt = `<text class="g-ult" x="${ult.px + 9}" y="${ult.py + 4}">${fv(pts[pts.length - 1].y)}${o.unid ? ' ' + o.unid : ''}</text>`;
+  const rotUlt = `<text class="g-ult" x="${ult.px + 9}" y="${ult.py + 4}">${esc(rotTxt)}</text>`;
   const pontos = P.map((p) => `<circle class="g-pt" cx="${p.px}" cy="${p.py}" r="4"/>`).join('');
   return `<div class="grafico" style="--gc:${o.cor || 'var(--navy)'}" data-pts='${esc(JSON.stringify(P))}' data-h="${H}">
     <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(o.titulo || 'Gráfico')}">
@@ -1951,7 +2037,7 @@ function abrirCrescimento(pid) {
       return `<button class="tile ${el._m === k ? 'sel' : ''}" data-gm="${k}" style="--c:${esc(p.cor || CORES[0])}"><span class="tile-rot">${m.rot}</span>${ult ? `<b>${fmtMet(ult.v, m)}${m.unid ? ' <i>' + m.unid + '</i>' : ''}</b>` : '<span class="sem">Sem medição</span>'}${dif != null ? `<small>${dif >= 0 ? '+' : '-'}${fmtMet(Math.abs(dif), m)}${m.unid ? ' ' + m.unid : ''} desde ${fmtData(ant.m.data)}</small>` : ''}</button>`;
     }).join('');
     const pts = l.map((m) => ({ m, v: valorMet(m, el._m) })).filter((x) => x.v != null).map((x) => ({
-      x: utc(x.m.data), y: x.v,
+      x: msLocal(x.m.data), y: x.v,
       rot: `${fmtData(x.m.data)}${p.nascimento ? ' · ' + idadeTxt(p.nascimento, x.m.data) : ''}<br><b>${fmtMet(x.v, mt)}${mt.unid ? ' ' + mt.unid : ''}</b>`
     }));
     const desc = l.slice().reverse();
@@ -2039,6 +2125,7 @@ function abrirMenuNovo() {
   const op = (o, icone, cor, tit, sub, id) => `<button class="op" data-op="${o}" ${id ? `data-id="${esc(id)}"` : ''}><span class="op-ic" style="--c:${cor}">${ic(icone, 22)}</span><span><b>${tit}</b><small>${sub}</small></span></button>`;
   f.innerHTML = `<div class="modal folha"><h3>Adicionar</h3>
     ${abertos.map((ep) => { const p = pessoaPorId(ep.pessoaId); return op('ev', 'thermo', COR_SAUDE, `Registro: ${esc(ep.sintoma)}`, `${esc(p ? primeiroNome(p.nome) : '')} · em andamento`, ep.id); }).join('')}
+    ${op('merc', 'cart', COR_MERC, 'Lista do mercado', 'Adicionar itens à próxima compra')}
     ${op('doc', 'doc', '#24364F', 'Documento ou arquivo', 'RG, exame, nota fiscal, OS do carro…')}
     ${op('ep', 'thermo', COR_SAUDE, 'Sintoma ou doença', 'Febre, tosse, vômito…')}
     ${op('med', 'growth', '#5B7547', 'Peso e altura', 'Crescimento e IMC')}
@@ -2055,8 +2142,500 @@ function abrirMenuNovo() {
       abrirForm(null, pre);
     } else if (o === 'ep') abrirFormEpisodio(null, {});
     else if (o === 'med') abrirFormMedicao(null, {});
+    else if (o === 'merc') abrirMercado('lista', true);
   });
   document.body.appendChild(f);
+}
+
+/* =================== Mercado =================== */
+const UNIDADES = ['un', 'kg', 'g', 'L', 'pct', 'cx', 'dz'];
+const COR_MERC = '#3F7A4F';
+const novoIdLocal = () => (Date.now().toString(36) + Math.random().toString(36).slice(2, 8)).slice(-12);
+const chaveItem = (n) => norm(n).trim().replace(/\s+/g, ' ');
+const capitalizar = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+/* fila de alterações (permite marcar itens sem internet dentro do mercado) */
+async function salvarFila() { try { await DB.put('kv', 'fila', S.fila); } catch (e) { } }
+async function carregarFila() { try { S.fila = (await DB.get('kv', 'fila')) || []; } catch (e) { S.fila = []; } }
+function aplicarOpLocal(op) {
+  if (op.acao === 'salvarItensMercado') op.dados.itens.forEach((it) => upsertLista(S.mItens, it));
+  else if (op.acao === 'excluirItensMercado') S.mItens = S.mItens.filter((x) => !op.dados.ids.includes(x.id));
+}
+async function enfileirar(acao, dados) {
+  const op = { id: novoIdLocal(), acao, dados };
+  aplicarOpLocal(op); S.fila.push(op);
+  await salvarFila(); await salvarCache();
+  enviarFila();
+}
+let enviandoFila = false;
+async function enviarFila() {
+  if (enviandoFila || !navigator.onLine || !S.sessao || !S.fila.length) return;
+  enviandoFila = true;
+  try {
+    while (S.fila.length) {
+      const op = S.fila[0];
+      try { await api(op.acao, op.dados); }
+      catch (e) {
+        if (e.rede || e.codigo === 'AUTH') break;
+        toast('Um item do mercado não foi salvo: ' + e.message, 'erro');
+      }
+      S.fila.shift(); await salvarFila();
+    }
+  } finally {
+    enviandoFila = false;
+    $$('.aviso-fila').forEach((a) => { a.hidden = !S.fila.length; a.textContent = `${plural(S.fila.length, 'alteração', 'alterações')} aguardando internet`; });
+  }
+}
+
+function listaAberta() { return S.mListas.filter((l) => l.status !== 'concluida').sort((a, b) => String(b.criadaEm).localeCompare(String(a.criadaEm)))[0] || null; }
+function itensDa(lid) { return S.mItens.filter((i) => i.listaId === lid).sort((a, b) => (+a.ordem || 0) - (+b.ordem || 0)); }
+function comprasConcluidas() { return S.mListas.filter((l) => l.status === 'concluida').sort((a, b) => String(b.concluidaEm + b.atualizadoEm).localeCompare(String(a.concluidaEm + a.atualizadoEm))); }
+function subtotalM(it) { const q = parseNum(it.qtd) || 1, p = parseNum(it.preco); return p != null ? q * p : null; }
+function fmtQtd(it) { return `${fmtMed(parseNum(it.qtd) || 1, 3)} ${it.unidade || 'un'}`; }
+
+/* histórico de preços: agrupa pelo nome do item (sem acentos e maiúsculas) */
+function historicoPrecos() {
+  const listas = {}; S.mListas.forEach((l) => { listas[l.id] = l; });
+  const mapa = {};
+  S.mItens.forEach((it) => {
+    if (it.listaId === 'padrao' || !it.comprado) return;
+    const pr = parseNum(it.preco); if (pr == null || pr <= 0) return;
+    const l = listas[it.listaId]; if (!l) return;
+    const data = (l.status === 'concluida' && ehISO(l.concluidaEm)) ? l.concluidaEm : String(it.compradoEm || '').slice(0, 10);
+    if (!ehISO(data)) return;
+    const k = chaveItem(it.nome);
+    const p = mapa[k] || (mapa[k] = { chave: k, nome: it.nome, regs: [] });
+    p.regs.push({ data, preco: pr, unidade: it.unidade || 'un', qtd: parseNum(it.qtd) || 1, mercado: l.mercado || '', ordem: +it.ordem || 0 });
+  });
+  Object.values(mapa).forEach((p) => {
+    p.regs.sort((a, b) => a.data.localeCompare(b.data) || a.ordem - b.ordem);
+    p.ult = p.regs[p.regs.length - 1]; p.nome = p.nome;
+    const mesmos = p.regs.filter((r) => r.unidade === p.ult.unidade);
+    p.ant = mesmos.length > 1 ? mesmos[mesmos.length - 2] : null;
+    p.var = p.ant ? (p.ult.preco - p.ant.preco) / p.ant.preco : null;
+  });
+  return mapa;
+}
+function ultimoRegistroItem(nome) {
+  const k = chaveItem(nome); let r = null;
+  S.mItens.forEach((it) => { if (chaveItem(it.nome) === k && (!r || (+it.ordem || 0) > (+r.ordem || 0))) r = it; });
+  return r;
+}
+function nomesConhecidos() {
+  const m = {}; S.mItens.forEach((it) => { m[chaveItem(it.nome)] = it.nome; });
+  return Object.values(m).sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+function badgeVar(v) {
+  if (v == null) return '';
+  const pct = Math.round(v * 100);
+  if (pct === 0) return `<span class="badge b-ok">igual</span>`;
+  return `<span class="badge ${pct > 0 ? 'b-vencido' : 'b-atencao'}">${pct > 0 ? '+' : '-'}${Math.abs(pct)}%</span>`;
+}
+
+function htmlItemM(it, hist) {
+  const sub = subtotalM(it); const p = parseNum(it.preco); const h = hist[chaveItem(it.nome)];
+  let info = fmtQtd(it);
+  if (p != null) info += ` · ${fmtValor(p)}/${esc(it.unidade || 'un')} · <strong>${fmtValor(sub)}</strong>`;
+  else if (h) info += ` · último ${fmtValor(h.ult.preco)}/${esc(h.ult.unidade)}`;
+  return `<div class="m-item ${it.comprado ? 'ok' : ''}">
+    <button class="m-check" data-acao="m-toggle" data-id="${esc(it.id)}" aria-label="${it.comprado ? 'Desmarcar' : 'Marcar como comprado'}">${it.comprado ? ic('check', 18) : ''}</button>
+    <button class="m-info" data-acao="m-editar" data-id="${esc(it.id)}"><b>${esc(it.nome)}</b><span>${info}</span></button>
+  </div>`;
+}
+
+function htmlMercadoLista(hist) {
+  const L = listaAberta();
+  if (!L) {
+    const ult = comprasConcluidas()[0]; const pend = ult ? itensDa(ult.id).filter((i) => !i.comprado) : [];
+    return `<div class="vazio">${ic('cart')}<b>Nenhuma lista aberta</b>${pend.length ? `A nova lista já começa com ${plural(pend.length, 'item pendente', 'itens pendentes')} da compra de ${fmtData(ult.concluidaEm)}.` : 'Crie a lista da próxima compra e vá adicionando os itens.'}
+      <button class="btn btn-pri bloco" data-acao="m-nova">${ic('plus')} Nova lista</button></div>`;
+  }
+  const its = itensDa(L.id); const pend = its.filter((i) => !i.comprado), comp = its.filter((i) => i.comprado);
+  const carrinho = comp.reduce((s, i) => s + (subtotalM(i) || 0), 0);
+  const estimado = its.reduce((s, i) => { const v = subtotalM(i); if (v != null) return s + v; const h = hist[chaveItem(i.nome)]; return s + (h ? h.ult.preco * (parseNum(i.qtd) || 1) : 0); }, 0);
+  const pct = its.length ? Math.round(comp.length / its.length * 100) : 0;
+  return `
+    <div class="card m-resumo">
+      <div class="m-res-top"><b>Próxima compra</b><span>criada em ${fmtDT(L.criadaEm, true).slice(0, 5)}</span></div>
+      <div class="m-barra"><i style="width:${pct}%"></i></div>
+      <div class="m-res-num"><span><b>${comp.length}</b> de ${its.length} no carrinho</span><span>${carrinho ? `Carrinho: <b>${fmtValor(carrinho)}</b>` : ''}</span></div>
+      ${estimado ? `<div class="m-res-est">Estimativa da lista: ${fmtValor(estimado)}</div>` : ''}
+    </div>
+    <form class="m-add" id="m-form" autocomplete="off"><input class="inp" id="m-novo" placeholder="Adicionar item…" list="m-conhecidos" enterkeyhint="done" autocomplete="off"><button class="btn btn-pri" type="submit" aria-label="Adicionar">${ic('plus', 22)}</button></form>
+    <datalist id="m-conhecidos">${nomesConhecidos().map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <div class="acoes2">
+      <button class="btn btn-sec" data-acao="m-padrao">${ic('star', 19)} Itens padrão</button>
+      <button class="btn btn-sec" data-acao="m-anteriores">${ic('clock', 19)} Já comprados</button>
+    </div>
+    <h2 class="sec">Para comprar (${pend.length})</h2>
+    ${pend.length ? `<div class="m-lista">${pend.map((i) => htmlItemM(i, hist)).join('')}</div>` : `<div class="vazio-mini">${ic('check')} ${its.length ? 'Tudo no carrinho!' : 'Lista vazia. Digite acima ou use os itens padrão.'}</div>`}
+    ${comp.length ? `<h2 class="sec">No carrinho (${comp.length})</h2><div class="m-lista">${comp.map((i) => htmlItemM(i, hist)).join('')}</div>` : ''}
+    <button class="btn btn-perigo-txt" data-acao="m-excluir-lista" data-id="${esc(L.id)}">${ic('trash', 18)} Excluir esta lista</button>`;
+}
+
+function htmlMercadoCompras() {
+  const cs = comprasConcluidas();
+  if (!cs.length) return `<div class="vazio">${ic('receipt')}<b>Nenhuma compra concluída</b>Quando terminar uma compra, toque em "Concluir compra" para guardar o valor, o mercado e o cupom.</div>`;
+  const mes = hojeISO().slice(0, 7); const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1);
+  const mesAnt = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}`;
+  const total = (m) => cs.filter((c) => String(c.concluidaEm).slice(0, 7) === m).reduce((s, c) => s + (parseFloat(c.valorTotal) || 0), 0);
+  return `<div class="tiles" style="margin-bottom:6px">
+      <div class="tile"><span class="tile-rot">Este mês</span><b>${fmtValor(total(mes)) || 'R$ 0,00'}</b></div>
+      <div class="tile"><span class="tile-rot">Mês passado</span><b>${fmtValor(total(mesAnt)) || 'R$ 0,00'}</b></div></div>
+    <div class="lista">${cs.map((c) => {
+      const its = itensDa(c.id); const comp = its.filter((i) => i.comprado).length;
+      return `<button class="item" data-acao="m-compra" data-id="${esc(c.id)}" style="--c:${COR_MERC}"><span class="item-th">${ic('cart', 24)}</span>
+        <span class="item-txt"><span class="item-tit"><span class="t">${fmtData(c.concluidaEm)}${c.mercado ? ' · ' + esc(c.mercado) : ''}</span></span>
+        <span class="item-sub">${plural(comp, 'item', 'itens')}${(c.arquivos || []).length ? ` · ${ic('receipt', 13)} cupom` : ''}</span></span>
+        <b class="m-valor">${fmtValor(c.valorTotal)}</b><span class="item-seta">${ic('chev', 18)}</span></button>`;
+    }).join('')}</div>`;
+}
+
+function htmlPrecosLista(hist, busca) {
+  const termos = norm(busca).trim().split(/\s+/).filter(Boolean);
+  const prods = Object.values(hist).filter((p) => termos.every((t) => p.chave.includes(t))).sort((a, b) => b.ult.data.localeCompare(a.ult.data) || a.nome.localeCompare(b.nome, 'pt-BR'));
+  if (!prods.length) return `<div class="vazio-mini">${ic('growth')} ${Object.keys(hist).length ? 'Nenhum item encontrado.' : 'Os preços aparecem aqui conforme você informa o preço dos itens ao marcar como comprados.'}</div>`;
+  return `<div class="lista">${prods.map((p) => `<button class="item" data-acao="m-produto" data-id="${esc(p.chave)}" style="--c:${COR_MERC}">
+      <span class="item-txt"><span class="item-tit"><span class="t">${esc(p.nome)}</span></span>
+      <span class="item-sub">${fmtData(p.ult.data)}${p.ult.mercado ? ' · ' + esc(p.ult.mercado) : ''} · ${plural(p.regs.length, 'registro')}</span></span>
+      <span class="m-preco"><b>${fmtValor(p.ult.preco)}<small>/${esc(p.ult.unidade)}</small></b>${badgeVar(p.var)}</span>
+      <span class="item-seta">${ic('chev', 18)}</span></button>`).join('')}</div>`;
+}
+
+function abrirMercado(aba, focar) {
+  const el = abrirOverlay('mercado'); el._aba = aba || 'lista'; el._busca = '';
+  el._render = () => {
+    const hist = historicoPrecos(); const L = listaAberta();
+    const comp = L ? itensDa(L.id).filter((i) => i.comprado) : [];
+    const carrinho = comp.reduce((s, i) => s + (subtotalM(i) || 0), 0);
+    let corpo = '';
+    if (el._aba === 'lista') corpo = htmlMercadoLista(hist);
+    else if (el._aba === 'compras') corpo = htmlMercadoCompras();
+    else corpo = `<label class="busca-box">${ic('search', 20)}<input id="mp-busca" type="search" placeholder="Buscar item…" value="${esc(el._busca)}" autocomplete="off"></label><div id="mp-res">${htmlPrecosLista(hist, el._busca)}</div>`;
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Mercado</span><button class="btn-ic ${S.sincronizando ? 'girando' : ''}" data-acao="sync" aria-label="Atualizar">${ic('refresh')}</button></div>
+    <div class="ov-corpo"><div class="ov-in">
+      <div class="seg-mini">${[['lista', 'Lista'], ['compras', 'Compras'], ['precos', 'Preços']].map(([k, t]) => `<button data-mt="${k}" class="${el._aba === k ? 'sel' : ''}">${t}</button>`).join('')}</div>
+      <div class="aviso-fila" ${S.fila.length ? '' : 'hidden'}>${plural(S.fila.length, 'alteração', 'alterações')} aguardando internet</div>
+      ${corpo}
+    </div></div>
+    ${el._aba === 'lista' && comp.length ? `<div class="ov-rodape"><button class="btn btn-pri" data-acao="m-concluir">${ic('check')} Concluir compra${carrinho ? ' · ' + fmtValor(carrinho) : ''}</button></div>` : ''}`;
+    const f = $('#m-form', el);
+    if (f) f.addEventListener('submit', (ev) => { ev.preventDefault(); const i = $('#m-novo', el); const v = i.value; i.value = ''; adicionarItemM(v); i.focus(); });
+    const b = $('#mp-busca', el);
+    if (b) b.addEventListener('input', () => { el._busca = b.value; $('#mp-res', el).innerHTML = htmlPrecosLista(historicoPrecos(), el._busca); });
+  };
+  el.addEventListener('click', (ev) => { const t = ev.target.closest('[data-mt]'); if (t) { el._aba = t.dataset.mt; el._render(); $('.ov-corpo', el).scrollTop = 0; } });
+  el._timer = setInterval(() => {
+    if (document.visibilityState !== 'visible' || $('.modal-fundo')) return;
+    const ae = document.activeElement; if (ae && el.contains(ae) && /INPUT|TEXTAREA/.test(ae.tagName) && ae.value) return;
+    enviarFila(); sincronizar(true);
+  }, 30000);
+  el._aoFechar = () => clearInterval(el._timer);
+  el._render();
+  enviarFila(); sincronizar(true);
+  if (focar) setTimeout(() => { const i = $('#m-novo', el); if (i) i.focus(); }, 350);
+}
+
+async function adicionarItemM(nome) {
+  nome = String(nome || '').trim().replace(/\s+/g, ' ');
+  if (!nome) return;
+  const L = listaAberta(); if (!L) return;
+  if (itensDa(L.id).some((i) => !i.comprado && chaveItem(i.nome) === chaveItem(nome))) { toast('Esse item já está na lista.'); return; }
+  const ref = ultimoRegistroItem(nome);
+  const it = {
+    id: novoIdLocal(), listaId: L.id, nome: ref ? ref.nome : capitalizar(nome), qtd: ref && ref.listaId === 'padrao' ? ref.qtd : '1',
+    unidade: ref ? (ref.unidade || 'un') : 'un', preco: '', comprado: false, compradoEm: '', ordem: String(Date.now()),
+    criadoPor: (S.usuario && S.usuario.email) || ''
+  };
+  await enfileirar('salvarItensMercado', { itens: [it] });
+  renderTudo();
+}
+async function toggleItemM(id) {
+  const it = S.mItens.find((x) => x.id === id); if (!it) return;
+  const novo = Object.assign({}, it, { comprado: !it.comprado, compradoEm: !it.comprado ? agoraDT() : '' });
+  await enfileirar('salvarItensMercado', { itens: [novo] });
+  renderTudo();
+  if (novo.comprado && parseNum(novo.preco) == null) abrirItemM(id, true);
+}
+
+function abrirItemM(id, modoPreco) {
+  const it0 = S.mItens.find((x) => x.id === id); if (!it0) return;
+  const it = Object.assign({}, it0); const padrao = it.listaId === 'padrao';
+  const h = historicoPrecos()[chaveItem(it.nome)];
+  const st = { qtd: numParaCampo(it.qtd) || '1', preco: numParaCampo(it.preco), un: it.unidade || 'un' };
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  const subTxt = () => { const q = parseNum(st.qtd) || 1, p = parseNum(st.preco); return p != null ? `${fmtMed(q, 3)} ${st.un} × ${fmtValor(p)} = <b>${fmtValor(q * p)}</b>` : ''; };
+  const desenhar = () => {
+    f.innerHTML = `<div class="modal folha">
+      <h3>${modoPreco ? 'Quanto custou?' : (padrao ? 'Item padrão' : 'Editar item')}</h3>
+      ${modoPreco ? `<p class="m-nome-mod">${esc(it.nome)}</p>` : `<label class="rot" style="margin-top:6px">Item</label><input class="inp" id="mi-nome" value="${esc(it.nome)}">`}
+      <label class="rot">Quantidade</label>
+      <div class="m-qtd"><button type="button" class="btn-ic" data-q="-1" aria-label="Menos">${ic('minus')}</button><input class="inp" id="mi-qtd" inputmode="decimal" value="${esc(st.qtd)}"><button type="button" class="btn-ic" data-q="1" aria-label="Mais">${ic('plus')}</button></div>
+      <div class="chips wrap" style="margin-top:8px">${UNIDADES.map((u) => `<button type="button" class="chip mini ${st.un === u ? 'sel' : ''}" data-un="${u}">${u}</button>`).join('')}</div>
+      ${padrao ? '' : `<label class="rot">Preço por ${esc(st.un)} (R$)</label>
+      <input class="inp" id="mi-preco" inputmode="decimal" placeholder="0,00" value="${esc(st.preco)}">
+      ${h ? `<div class="atalhos"><button type="button" class="chip mini" data-mesmo="${h.ult.preco}">Mesmo da última vez: ${fmtValor(h.ult.preco)}</button></div>` : ''}
+      <p class="m-sub" id="mi-sub">${subTxt()}</p>
+      ${h ? `<button type="button" class="m-hist" data-acao="m-produto" data-id="${esc(h.chave)}">${ic('growth', 16)} Último: ${fmtValor(h.ult.preco)}/${esc(h.ult.unidade)} em ${fmtData(h.ult.data)}${h.ult.mercado ? ' (' + esc(h.ult.mercado) + ')' : ''} · ver histórico</button>` : ''}`}
+      <div class="modal-bt" style="margin-top:16px">${modoPreco ? `<button class="btn btn-sec" data-r="0">Sem preço</button>` : `<button class="btn btn-sec" data-r="del">${ic('trash', 18)} Excluir</button>`}<button class="btn btn-pri" data-r="1">Salvar</button></div>
+    </div>`;
+    const q = $('#mi-qtd', f), p = $('#mi-preco', f);
+    q.addEventListener('input', () => { st.qtd = q.value; const s = $('#mi-sub', f); if (s) s.innerHTML = subTxt(); });
+    if (p) p.addEventListener('input', () => { st.preco = p.value; $('#mi-sub', f).innerHTML = subTxt(); });
+    const n = $('#mi-nome', f); if (n) n.addEventListener('input', () => { it.nome = n.value; });
+  };
+  f.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    const bq = t.closest('[data-q]');
+    if (bq) { const v = Math.max(0, (parseNum(st.qtd) || 0) + Number(bq.dataset.q)); st.qtd = numParaCampo(v || 1); $('#mi-qtd', f).value = st.qtd; const s = $('#mi-sub', f); if (s) s.innerHTML = subTxt(); return; }
+    const bu = t.closest('[data-un]'); if (bu) { st.un = bu.dataset.un; desenhar(); return; }
+    const bm = t.closest('[data-mesmo]'); if (bm) { st.preco = numParaCampo(bm.dataset.mesmo); $('#mi-preco', f).value = st.preco; $('#mi-sub', f).innerHTML = subTxt(); return; }
+    if (t.closest('[data-acao="m-produto"]')) { f.remove(); return; }
+    const r = t.closest('[data-r]');
+    if (!r) { if (t === f) f.remove(); return; }
+    if (r.dataset.r === '0') { f.remove(); return; }
+    if (r.dataset.r === 'del') {
+      f.remove();
+      if (!(await confirmar('Excluir item?', `"${it.nome}" sai da lista.`, 'Excluir', true))) return;
+      await enfileirar('excluirItensMercado', { ids: [id] }); renderTudo(); return;
+    }
+    const qtd = parseNum(st.qtd), preco = parseNum(st.preco);
+    const nome = String(it.nome || '').trim().replace(/\s+/g, ' ');
+    if (!nome) return toast('Informe o nome do item.', 'erro');
+    if (qtd == null || qtd <= 0) return toast('Confira a quantidade.', 'erro');
+    if (preco != null && preco < 0) return toast('Confira o preço.', 'erro');
+    f.remove();
+    await enfileirar('salvarItensMercado', { itens: [Object.assign(it, { nome, qtd: String(qtd), unidade: st.un, preco: preco != null ? String(preco) : '' })] });
+    renderTudo();
+  });
+  desenhar();
+  document.body.appendChild(f);
+  if (modoPreco) setTimeout(() => { const p = $('#mi-preco', f); if (p) p.focus(); }, 80);
+}
+
+function abrirPicker(tipo) {
+  const L = listaAberta(); if (!L) return;
+  const naLista = {}; itensDa(L.id).filter((i) => !i.comprado).forEach((i) => { naLista[chaveItem(i.nome)] = 1; });
+  const f = document.createElement('div'); f.className = 'modal-fundo'; let busca = '';
+  const base = () => {
+    if (tipo === 'padrao') return itensDa('padrao').map((i) => ({ chave: chaveItem(i.nome), nome: i.nome, qtd: i.qtd, unidade: i.unidade, id: i.id }));
+    const cont = {}; const listas = {}; S.mListas.forEach((l) => { listas[l.id] = l; });
+    S.mItens.forEach((i) => {
+      if (i.listaId === 'padrao' || !listas[i.listaId]) return;
+      const k = chaveItem(i.nome); const c = cont[k] || (cont[k] = { chave: k, nome: i.nome, qtd: i.qtd, unidade: i.unidade, n: 0, ordem: 0 });
+      if (i.comprado) c.n++;
+      if ((+i.ordem || 0) > c.ordem) { c.ordem = +i.ordem || 0; c.nome = i.nome; c.qtd = i.qtd; c.unidade = i.unidade; }
+    });
+    return Object.values(cont).sort((a, b) => b.n - a.n || a.nome.localeCompare(b.nome, 'pt-BR'));
+  };
+  const marcados = {};
+  base().forEach((x) => { if (tipo === 'padrao' && !naLista[x.chave]) marcados[x.chave] = 1; });
+  const desenhar = () => {
+    const padroes = {}; itensDa('padrao').forEach((i) => { padroes[chaveItem(i.nome)] = i.id; });
+    const termos = norm(busca).trim().split(/\s+/).filter(Boolean);
+    const l = base().filter((x) => termos.every((t) => x.chave.includes(t)));
+    const n = Object.keys(marcados).length;
+    f.innerHTML = `<div class="modal folha m-picker">
+      <h3>${tipo === 'padrao' ? 'Itens padrão' : 'Já comprados'}</h3>
+      <p class="hint" style="margin:0 2px 10px">${tipo === 'padrao' ? 'Marque o que entra nesta compra. Toque na lixeira para tirar um item do padrão.' : 'Itens de compras anteriores, os mais comprados primeiro. A estrela deixa o item como padrão.'}</p>
+      ${tipo === 'padrao'
+        ? `<form class="m-add" id="pp-form"><input class="inp" id="pp-novo" placeholder="Novo item padrão" autocomplete="off" list="m-conhecidos2"><button class="btn btn-pri" type="submit">${ic('plus', 20)}</button></form><datalist id="m-conhecidos2">${nomesConhecidos().map((x) => `<option value="${esc(x)}">`).join('')}</datalist>`
+        : `<label class="busca-box" style="margin-bottom:8px">${ic('search', 18)}<input id="pk-busca" type="search" placeholder="Buscar…" value="${esc(busca)}"></label>`}
+      <div class="m-pick-lista">${l.length ? l.map((x) => {
+        const ja = naLista[x.chave];
+        return `<div class="m-pick ${ja ? 'ja' : ''}"><label><input type="checkbox" data-k="${esc(x.chave)}" ${ja ? 'disabled' : ''} ${marcados[x.chave] ? 'checked' : ''}><span><b>${esc(x.nome)}</b><small>${ja ? 'já está na lista' : `${fmtMed(parseNum(x.qtd) || 1, 3)} ${esc(x.unidade || 'un')}${x.n ? ' · comprado ' + plural(x.n, 'vez', 'vezes') : ''}`}</small></span></label>
+          ${tipo === 'padrao' ? `<button type="button" class="btn-ic" data-rm="${esc(x.id)}" aria-label="Tirar do padrão">${ic('trash', 18)}</button>`
+            : `<button type="button" class="btn-ic estrela ${padroes[x.chave] ? 'on' : ''}" data-st="${esc(x.chave)}" aria-label="Padrão">${ic('star', 20)}</button>`}</div>`;
+      }).join('') : `<div class="vazio-mini">${tipo === 'padrao' ? 'Nenhum item padrão ainda. Adicione acima.' : 'Nada encontrado.'}</div>`}</div>
+      <div class="modal-bt" style="margin-top:12px"><button class="btn btn-sec" data-r="0">Fechar</button><button class="btn btn-pri" data-r="1" ${n ? '' : 'disabled'}>Adicionar${n ? ' ' + n : ''}</button></div>
+    </div>`;
+    const pk = $('#pk-busca', f); if (pk) pk.addEventListener('input', () => { busca = pk.value; const pos = pk.selectionStart; desenhar(); const n2 = $('#pk-busca', f); n2.focus(); n2.setSelectionRange(pos, pos); });
+    const pf = $('#pp-form', f);
+    if (pf) pf.addEventListener('submit', async (ev) => {
+      ev.preventDefault(); const v = String($('#pp-novo', f).value || '').trim().replace(/\s+/g, ' '); if (!v) return;
+      if (itensDa('padrao').some((i) => chaveItem(i.nome) === chaveItem(v))) { toast('Já é um item padrão.'); return; }
+      const ref = ultimoRegistroItem(v);
+      await enfileirar('salvarItensMercado', { itens: [{ id: novoIdLocal(), listaId: 'padrao', nome: ref ? ref.nome : capitalizar(v), qtd: '1', unidade: ref ? ref.unidade || 'un' : 'un', preco: '', comprado: false, compradoEm: '', ordem: String(Date.now()) }] });
+      if (!naLista[chaveItem(v)]) marcados[chaveItem(v)] = 1;
+      desenhar(); setTimeout(() => { const i = $('#pp-novo', f); if (i) i.focus(); }, 30);
+    });
+    $$('[data-k]', f).forEach((c) => c.addEventListener('change', () => { if (c.checked) marcados[c.dataset.k] = 1; else delete marcados[c.dataset.k]; const b = $('[data-r="1"]', f); const n2 = Object.keys(marcados).length; b.disabled = !n2; b.textContent = 'Adicionar' + (n2 ? ' ' + n2 : ''); }));
+  };
+  f.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    const rm = t.closest('[data-rm]');
+    if (rm) { const it = S.mItens.find((x) => x.id === rm.dataset.rm); if (it) delete marcados[chaveItem(it.nome)]; await enfileirar('excluirItensMercado', { ids: [rm.dataset.rm] }); desenhar(); return; }
+    const stb = t.closest('[data-st]');
+    if (stb) {
+      const k = stb.dataset.st; const ex = itensDa('padrao').find((i) => chaveItem(i.nome) === k);
+      if (ex) await enfileirar('excluirItensMercado', { ids: [ex.id] });
+      else { const x = base().find((y) => y.chave === k); await enfileirar('salvarItensMercado', { itens: [{ id: novoIdLocal(), listaId: 'padrao', nome: x.nome, qtd: x.qtd || '1', unidade: x.unidade || 'un', preco: '', comprado: false, compradoEm: '', ordem: String(Date.now()) }] }); toast(`"${x.nome}" agora é padrão.`); }
+      desenhar(); return;
+    }
+    const r = t.closest('[data-r]');
+    if (!r) { if (t === f) { f.remove(); renderTudo(); } return; }
+    if (r.dataset.r === '0') { f.remove(); renderTudo(); return; }
+    const ks = Object.keys(marcados); const todos = base(); const agora = Date.now();
+    const novos = ks.map((k, i) => { const x = todos.find((y) => y.chave === k); return x && { id: novoIdLocal(), listaId: L.id, nome: x.nome, qtd: x.qtd || '1', unidade: x.unidade || 'un', preco: '', comprado: false, compradoEm: '', ordem: String(agora + i), criadoPor: (S.usuario && S.usuario.email) || '' }; }).filter(Boolean);
+    f.remove();
+    if (novos.length) { await enfileirar('salvarItensMercado', { itens: novos }); toast(`${plural(novos.length, 'item adicionado', 'itens adicionados')}.`, 'ok'); }
+    renderTudo();
+  });
+  desenhar();
+  document.body.appendChild(f);
+}
+
+async function novaListaM() {
+  if (!navigator.onLine) return toast('Sem internet. Conecte-se para criar a lista.', 'erro');
+  const ult = comprasConcluidas()[0]; const pend = ult ? itensDa(ult.id).filter((i) => !i.comprado) : [];
+  const lista = { id: novoIdLocal(), nome: 'Compra', criadaEm: agoraDT() };
+  const agora = Date.now();
+  const itens = pend.map((i, k) => ({ id: novoIdLocal(), listaId: lista.id, nome: i.nome, qtd: i.qtd, unidade: i.unidade, preco: '', comprado: false, compradoEm: '', ordem: String(agora + k), criadoPor: (S.usuario && S.usuario.email) || '' }));
+  ocupado('Criando lista…');
+  try {
+    const j = await api('criarListaMercado', { lista, itens });
+    upsertLista(S.mListas, j.lista); (j.itens || []).forEach((x) => upsertLista(S.mItens, x));
+    await salvarCache(); ocupado(false); renderTudo();
+    toast(pend.length ? `Lista criada com ${plural(pend.length, 'item pendente', 'itens pendentes')} da última compra.` : 'Lista criada.', 'ok');
+  } catch (e) { ocupado(false); if (e.codigo !== 'AUTH') toast(e.message, 'erro'); }
+}
+
+function abrirConcluirM() {
+  const L = listaAberta(); if (!L) return;
+  const its = itensDa(L.id); const comp = its.filter((i) => i.comprado), pend = its.filter((i) => !i.comprado);
+  const soma = comp.reduce((s, i) => s + (subtotalM(i) || 0), 0);
+  const mercados = {}; comprasConcluidas().forEach((c) => { if (c.mercado) mercados[norm(c.mercado)] = c.mercado; });
+  const ultMerc = (comprasConcluidas()[0] || {}).mercado || '';
+  let cupom = null;
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  const desenhar = () => {
+    f.innerHTML = `<div class="modal folha"><h3>Concluir compra</h3>
+      <label class="rot" style="margin-top:8px">Mercado</label><input class="inp" id="mc-merc" list="mc-mercs" value="${esc(f._merc != null ? f._merc : ultMerc)}"><datalist id="mc-mercs">${Object.values(mercados).map((m) => `<option value="${esc(m)}">`).join('')}</datalist>
+      <div class="duas"><div><label class="rot">Data</label><input class="inp" type="date" id="mc-data" value="${esc(f._data || hojeISO())}"></div>
+      <div><label class="rot">Valor total (R$)</label><input class="inp" id="mc-total" inputmode="decimal" value="${esc(f._total != null ? f._total : (soma ? valorParaCampo(soma.toFixed(2)) : ''))}"></div></div>
+      <p class="hint">O total já vem com a soma dos preços informados. Ajuste para o valor do cupom, se for diferente.</p>
+      <label class="rot">Cupom fiscal (opcional)</label>
+      ${cupom ? `<div class="doc-novo"><span class="mini">${cupom.img ? `<img src="${cupom.url}" alt="">` : ic('file', 22)}</span><span class="m-cupom-nome">${esc(cupom.nome)}</span><button type="button" class="btn-ic" data-mc="rm">${ic('close', 18)}</button></div>`
+        : `<button type="button" class="btn-arq" data-mc="foto" style="width:100%">${ic('camera', 24)}Foto ou arquivo do cupom</button>`}
+      <input type="file" id="mc-arq" accept="image/*,application/pdf" hidden>
+      ${pend.length ? `<p class="hint" style="margin-top:12px">${ic('clock', 14)} ${plural(pend.length, 'item não comprado vai', 'itens não comprados vão')} para a próxima lista.</p>` : ''}
+      <div class="modal-bt" style="margin-top:14px"><button class="btn btn-sec" data-r="0">Cancelar</button><button class="btn btn-pri" data-r="1">Concluir</button></div></div>`;
+    $('#mc-arq', f).addEventListener('change', async (ev) => {
+      const fl = (ev.target.files || [])[0]; ev.target.value = ''; if (!fl) return;
+      if (/^image\//.test(fl.type)) { const c = await comprimir(fl); cupom = { img: true, blob: c.blob, mime: 'image/jpeg', nome: 'Cupom.jpg', url: URL.createObjectURL(c.blob) }; }
+      else cupom = { img: false, blob: fl, mime: fl.type || 'application/pdf', nome: fl.name };
+      guardar(); desenhar();
+    });
+  };
+  const guardar = () => { f._merc = $('#mc-merc', f).value; f._data = $('#mc-data', f).value; f._total = $('#mc-total', f).value; };
+  f.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    const mc = t.closest('[data-mc]');
+    if (mc) { if (mc.dataset.mc === 'foto') $('#mc-arq', f).click(); else { cupom = null; guardar(); desenhar(); } return; }
+    const r = t.closest('[data-r]');
+    if (!r) { if (t === f) f.remove(); return; }
+    if (r.dataset.r === '0') { f.remove(); return; }
+    guardar();
+    if (!ehISO(f._data)) return toast('Informe a data.', 'erro');
+    if (!navigator.onLine) return toast('Sem internet. Conclua quando tiver conexão; os itens marcados continuam salvos no celular.', 'erro');
+    ocupado('Salvando…');
+    await enviarFila();
+    if (S.fila.length) { ocupado(false); return toast('Ainda há itens aguardando envio. Tente de novo em instantes.', 'erro'); }
+    let enviado = null;
+    try {
+      const arquivos = [];
+      if (cupom) {
+        ocupado('Enviando cupom…');
+        const j = await api('enviarArquivo', { nome: `Cupom ${fmtData(f._data).replace(/\//g, '-')}${f._merc ? ' ' + f._merc : ''}.${cupom.img ? 'jpg' : ext(cupom.nome).toLowerCase()}`.replace(/[\\/:*?"<>|#%]+/g, ' '), mime: cupom.mime, dados: await blobParaBase64(cupom.blob), pessoaId: '', modulo: 'mercado' });
+        enviado = Object.assign({}, j.arquivo, { rotulo: 'Cupom fiscal' }); arquivos.push(enviado);
+        try { await DB.put('arquivos', enviado.id, { blob: cupom.blob, nome: enviado.nome, ts: Date.now() }); } catch (e) { }
+      }
+      ocupado('Concluindo…');
+      const j = await api('salvarListaMercado', { lista: Object.assign({}, L, { status: 'concluida', concluidaEm: f._data, mercado: String(f._merc || '').trim(), valorTotal: parseValor(f._total), arquivos }) });
+      upsertLista(S.mListas, j.lista); await salvarCache();
+      f.remove(); ocupado(false); renderTudo();
+      toast('Compra concluída!', 'ok');
+    } catch (e) {
+      ocupado(false);
+      if (e.codigo === 'AUTH') return;
+      if (enviado) { try { await api('excluirArquivo', { fileId: enviado.id }); } catch (x) { } }
+      toast(e.message, 'erro');
+    }
+  });
+  desenhar();
+  document.body.appendChild(f);
+}
+
+async function excluirListaM(id) {
+  const l = S.mListas.find((x) => x.id === id); if (!l) return;
+  const n = itensDa(id).length;
+  if (!(await confirmar(l.status === 'concluida' ? 'Excluir esta compra?' : 'Excluir esta lista?', `${plural(n, 'item será apagado', 'itens serão apagados')}${(l.arquivos || []).length ? ' e o cupom vai para a lixeira do Google Drive' : ''}. Os preços dela saem do histórico.`, 'Excluir', true))) return;
+  if (!navigator.onLine) return toast('Sem internet. Conecte-se para excluir.', 'erro');
+  ocupado('Excluindo…');
+  try {
+    await api('excluirListaMercado', { id });
+    S.mListas = S.mListas.filter((x) => x.id !== id); S.mItens = S.mItens.filter((x) => x.listaId !== id);
+    S.fila = S.fila.filter((op) => !(op.acao === 'salvarItensMercado' && op.dados.itens.every((i) => i.listaId === id))); await salvarFila();
+    await salvarCache(); ocupado(false);
+    if (l.status === 'concluida') fecharOverlay();
+    renderTudo(); toast('Excluído.');
+  } catch (e) { ocupado(false); if (e.codigo !== 'AUTH') toast(e.message, 'erro'); }
+}
+
+function abrirCompraM(id) {
+  const el = abrirOverlay('compra');
+  el._render = () => {
+    const c = S.mListas.find((x) => x.id === id);
+    if (!c) { el.innerHTML = `<div class="ov-topo"><button class="btn-ic" data-acao="voltar">${ic('back')}</button></div>`; return; }
+    const its = itensDa(id); const comp = its.filter((i) => i.comprado), pend = its.filter((i) => !i.comprado);
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Compra</span><span style="width:44px"></span></div>
+    <div class="ov-corpo"><div class="ov-in">
+      <div class="det-cab" style="--c:${COR_MERC}"><span class="det-ic">${ic('cart', 28)}</span><div><h1>${fmtValor(c.valorTotal) || 'Sem valor'}</h1><p>${fmtData(c.concluidaEm)}${c.mercado ? ' · ' + esc(c.mercado) : ''}</p></div></div>
+      ${(c.arquivos || []).length ? `<div class="ev-docs" style="margin-bottom:12px">${c.arquivos.map((a) => `<button class="ev-doc" data-acao="abrir-arq" data-fid="${esc(a.id)}">${ic('receipt', 16)} ${esc(a.rotulo || a.nome)}</button>`).join('')}</div>` : ''}
+      <h2 class="sec">Comprados (${comp.length})</h2>
+      ${comp.length ? `<div class="card m-tab">${comp.map((i) => { const s = subtotalM(i); return `<div class="m-tab-l"><span><b>${esc(i.nome)}</b><small>${fmtQtd(i)}${parseNum(i.preco) != null ? ' × ' + fmtValor(i.preco) : ''}</small></span><b>${s != null ? fmtValor(s) : ''}</b></div>`; }).join('')}</div>` : '<div class="vazio-mini">Nenhum item marcado.</div>'}
+      ${pend.length ? `<h2 class="sec">Não comprados (${pend.length})</h2><div class="card m-tab">${pend.map((i) => `<div class="m-tab-l"><span><b>${esc(i.nome)}</b><small>${fmtQtd(i)}</small></span></div>`).join('')}</div>` : ''}
+      <button class="btn btn-perigo-txt" data-acao="m-excluir-lista" data-id="${esc(c.id)}">${ic('trash', 18)} Excluir compra</button>
+    </div></div>`;
+  };
+  el._render();
+}
+
+function abrirProdutoM(chave) {
+  const el = abrirOverlay('produto');
+  el._render = () => {
+    const p = historicoPrecos()[chave];
+    if (!p) { el.innerHTML = `<div class="ov-topo"><button class="btn-ic" data-acao="voltar">${ic('back')}</button></div><div class="ov-corpo"><div class="ov-in"><div class="vazio">Sem preços registrados.</div></div></div>`; return; }
+    const un = p.ult.unidade; const regs = p.regs.filter((r) => r.unidade === un);
+    const precos = regs.map((r) => r.preco);
+    const menor = regs.reduce((a, b) => (b.preco < a.preco ? b : a)), maior = regs.reduce((a, b) => (b.preco > a.preco ? b : a));
+    const media = precos.reduce((s, v) => s + v, 0) / precos.length;
+    const porMerc = {}; regs.forEach((r) => { const k = r.mercado || 'Sem mercado'; (porMerc[k] = porMerc[k] || []).push(r.preco); });
+    const mercs = Object.entries(porMerc).map(([m, l]) => ({ m, med: l.reduce((s, v) => s + v, 0) / l.length, n: l.length })).sort((a, b) => a.med - b.med);
+    const pts = regs.map((r) => ({ x: msLocal(r.data), y: r.preco, rot: `${fmtData(r.data)}${r.mercado ? '<br>' + esc(r.mercado) : ''}<br><b>${fmtValor(r.preco)}/${esc(un)}</b>` }));
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Histórico de preço</span><span style="width:44px"></span></div>
+    <div class="ov-corpo"><div class="ov-in">
+      <div class="det-cab" style="--c:${COR_MERC}"><span class="det-ic">${ic('growth', 28)}</span><div><h1>${esc(p.nome)}</h1><p>Preço por ${esc(un)} · ${plural(regs.length, 'compra')}</p></div></div>
+      <div class="tiles">
+        <div class="tile"><span class="tile-rot">Último</span><b>${fmtValor(p.ult.preco)}</b><small>${fmtData(p.ult.data)}${p.var != null ? ' · ' + (p.var >= 0 ? '+' : '-') + Math.abs(Math.round(p.var * 100)) + '%' : ''}</small></div>
+        <div class="tile"><span class="tile-rot">Média</span><b>${fmtValor(media)}</b><small>${plural(regs.length, 'registro')}</small></div>
+        <div class="tile"><span class="tile-rot">Menor</span><b>${fmtValor(menor.preco)}</b><small>${fmtData(menor.data)}${menor.mercado ? ' · ' + esc(menor.mercado) : ''}</small></div>
+        <div class="tile"><span class="tile-rot">Maior</span><b>${fmtValor(maior.preco)}</b><small>${fmtData(maior.data)}${maior.mercado ? ' · ' + esc(maior.mercado) : ''}</small></div>
+      </div>
+      <h2 class="sec">Evolução do preço</h2>
+      ${graficoLinha(pts, { unid: '', dec: 2, fmtV: (v) => fmtValor(v), cor: COR_MERC, xFmt: 'data', titulo: 'Preço de ' + p.nome })}
+      <p class="g-nota">Toque no gráfico para ver cada compra.</p>
+      ${mercs.length > 1 ? `<h2 class="sec">Média por mercado</h2><div class="card m-tab">${mercs.map((m) => `<div class="m-tab-l"><span><b>${esc(m.m)}</b><small>${plural(m.n, 'compra')}</small></span><b>${fmtValor(m.med)}</b></div>`).join('')}</div>` : ''}
+      <h2 class="sec">Registros</h2>
+      <div class="card m-tab">${regs.slice().reverse().map((r) => `<div class="m-tab-l"><span><b>${fmtData(r.data)}</b><small>${r.mercado ? esc(r.mercado) + ' · ' : ''}${fmtMed(r.qtd, 3)} ${esc(un)}</small></span><b>${fmtValor(r.preco)}</b></div>`).join('')}</div>
+      ${p.regs.length > regs.length ? `<p class="g-nota">${plural(p.regs.length - regs.length, 'registro', 'registros')} em outra unidade não ${p.regs.length - regs.length === 1 ? 'entrou' : 'entraram'} no gráfico.</p>` : ''}
+    </div></div>`;
+    ligarGraficos(el);
+  };
+  el._render();
 }
 
 /* =================== Login =================== */
@@ -2100,9 +2679,10 @@ async function aoLogar(resp) {
   }
 }
 async function sair(forcado, msg) {
-  S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.episodios = []; S.medicoes = []; S.links = {};
+  S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.episodios = []; S.medicoes = []; S.mListas = []; S.mItens = []; S.fila = []; S.links = {};
   LS.del('sessao'); LS.del('usuario');
   try { await DB.limpar('kv'); await DB.limpar('arquivos'); } catch (e) { }
+  try { await DB.put('kv', 'fila', []); } catch (e) { }
   try { window.google && google.accounts.id.disableAutoSelect(); } catch (e) { }
   fecharTodos();
   renderLogin(forcado ? (msg || 'Sua sessão terminou. Entre de novo.') : '');
@@ -2131,6 +2711,16 @@ document.addEventListener('click', async (e) => {
     case 'editar-med': abrirFormMedicao(id); break;
     case 'ver-cresc': abrirCrescimento(id); break;
     case 'saude-pessoa': abrirSaude(id); break;
+    case 'mercado': abrirMercado('lista'); break;
+    case 'm-toggle': toggleItemM(id); break;
+    case 'm-editar': abrirItemM(id, false); break;
+    case 'm-nova': novaListaM(); break;
+    case 'm-padrao': abrirPicker('padrao'); break;
+    case 'm-anteriores': abrirPicker('anteriores'); break;
+    case 'm-concluir': abrirConcluirM(); break;
+    case 'm-excluir-lista': excluirListaM(id); break;
+    case 'm-compra': abrirCompraM(id); break;
+    case 'm-produto': abrirProdutoM(id); break;
     case 'docs-saude': fecharTodos(); Object.assign(S.filtro, { modulo: 'saude', pessoa: id || '', busca: '', essencial: false }); trocarTab('lista'); break;
     case 'ver': abrirDetalhe(id); break;
     case 'editar': abrirForm(id); break;
@@ -2167,7 +2757,7 @@ document.addEventListener('click', async (e) => {
 });
 
 /* =================== Início =================== */
-window.addEventListener('online', () => { avisoOffline(); sincronizar(true); });
+window.addEventListener('online', () => { avisoOffline(); enviarFila().then(() => sincronizar(true)); });
 window.addEventListener('offline', avisoOffline);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && S.sessao && Date.now() - S.ultimaSync > 5 * 60000) sincronizar(true);
@@ -2177,7 +2767,7 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prom
 async function iniciar() {
   history.replaceState({ ov: 0 }, '');
   S.sessao = LS.get('sessao'); S.usuario = LS.get('usuario');
-  if (S.sessao) { await carregarCache(); renderView(); sincronizar(true); }
+  if (S.sessao) { await carregarCache(); await carregarFila(); S.fila.forEach(aplicarOpLocal); renderView(); enviarFila().then(() => sincronizar(true)); }
   else renderLogin();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 }

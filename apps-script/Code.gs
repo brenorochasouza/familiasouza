@@ -20,19 +20,27 @@ const COLS_REGISTROS = ['id', 'modulo', 'pessoaId', 'tipo', 'titulo', 'numero', 
 const COLS_EPISODIOS = ['id', 'pessoaId', 'sintoma', 'inicio', 'fim', 'status', 'obs', 'diagnostico', 'eventos',
   'criadoPor', 'criadoEm', 'atualizadoEm'];
 const COLS_CRESC = ['id', 'pessoaId', 'data', 'peso', 'altura', 'cabeca', 'imc', 'obs', 'criadoPor', 'criadoEm', 'atualizadoEm'];
+const ABA_M_LISTAS = 'MercadoListas';
+const ABA_M_ITENS = 'MercadoItens';
+const COLS_M_LISTAS = ['id', 'nome', 'status', 'criadaEm', 'concluidaEm', 'mercado', 'valorTotal', 'arquivos', 'obs', 'criadoPor', 'atualizadoEm'];
+const COLS_M_ITENS = ['id', 'listaId', 'nome', 'qtd', 'unidade', 'preco', 'comprado', 'compradoEm', 'ordem', 'criadoPor', 'criadoEm', 'atualizadoEm'];
 const COLS_JSON = ['emergencia', 'arquivos', 'eventos'];
+const COLS_BOOL = ['essencial', 'comprado'];
 const ESTRUTURA = {};
 ESTRUTURA[ABA_PESSOAS] = COLS_PESSOAS;
 ESTRUTURA[ABA_REGISTROS] = COLS_REGISTROS;
 ESTRUTURA[ABA_EPISODIOS] = COLS_EPISODIOS;
 ESTRUTURA[ABA_CRESC] = COLS_CRESC;
+ESTRUTURA[ABA_M_LISTAS] = COLS_M_LISTAS;
+ESTRUTURA[ABA_M_ITENS] = COLS_M_ITENS;
 
 const MODULOS = {
   documentos: 'Documentos',
   saude: 'Saúde',
   notas: 'Notas e garantias',
   casa: 'Casa',
-  carro: 'Carro'
+  carro: 'Carro',
+  mercado: 'Mercado'
 };
 const ROTULO_VENC = {
   documentos: 'Validade',
@@ -158,6 +166,11 @@ function rotear_(req) {
     case 'excluirEvento': return excluirEvento_(req.episodioId, req.eventoId);
     case 'salvarMedicao': return salvarMedicao_(req.medicao, usuario);
     case 'excluirMedicao': return excluirMedicao_(req.id);
+    case 'salvarItensMercado': return salvarItensMercado_(req.itens, usuario);
+    case 'excluirItensMercado': return excluirItensMercado_(req.ids);
+    case 'criarListaMercado': return criarListaMercado_(req.lista, req.itens, usuario);
+    case 'salvarListaMercado': return salvarListaMercado_(req.lista, usuario);
+    case 'excluirListaMercado': return excluirListaMercado_(req.id);
     default: throw erro_('Ação inválida.');
   }
 }
@@ -256,7 +269,7 @@ function objetoDe_(cab, l) {
     if (COLS_JSON.indexOf(c) >= 0) {
       const vazio = c === 'emergencia' ? {} : [];
       try { v = v ? JSON.parse(v) : vazio; } catch (e) { v = vazio; }
-    } else if (c === 'essencial') {
+    } else if (COLS_BOOL.indexOf(c) >= 0) {
       v = (v === true || String(v).toLowerCase() === 'true');
     } else {
       v = (v === null || v === undefined) ? '' : String(v);
@@ -281,15 +294,16 @@ function lerLinha_(sh, linha) {
   return objetoDe_(cab, sh.getRange(linha, 1, 1, cab.length).getValues()[0]);
 }
 
+function celula_(v) {
+  if (v === undefined || v === null) return '';
+  if (typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+
 // Grava sem pegar a trava (quem chama já está dentro de uma)
 function escreverLinha_(sh, obj) {
   const cab = cabecalho_(sh);
-  const linha = cab.map(function (c) {
-    let v = obj[c];
-    if (v === undefined || v === null) v = '';
-    if (typeof v === 'object') v = JSON.stringify(v);
-    return String(v);
-  });
+  const linha = cab.map(function (c) { return celula_(obj[c]); });
   let n = acharLinha_(sh, obj.id);
   if (n < 0) {
     n = sh.getLastRow() + 1;
@@ -337,6 +351,8 @@ function carregar_(u) {
     registros: lerTabela_(ss.getSheetByName(ABA_REGISTROS)),
     episodios: lerTabela_(ss.getSheetByName(ABA_EPISODIOS)),
     medicoes: lerTabela_(ss.getSheetByName(ABA_CRESC)),
+    mercadoListas: lerTabela_(ss.getSheetByName(ABA_M_LISTAS)),
+    mercadoItens: lerTabela_(ss.getSheetByName(ABA_M_ITENS)),
     links: { pasta: pastaRaiz_().getUrl(), planilha: ss.getUrl() },
     servidor: new Date().toISOString()
   };
@@ -645,6 +661,130 @@ function salvarMedicao_(m, u) {
 
 function excluirMedicao_(id) {
   removerLinha_(aba_(ABA_CRESC), id);
+  return { ok: true };
+}
+
+/* ============================ MERCADO ============================ */
+
+function idsDaAba_(sh) {
+  const ult = sh.getLastRow();
+  return ult > 1 ? sh.getRange(2, 1, ult - 1, 1).getValues().map(function (r) { return String(r[0]); }) : [];
+}
+
+function limparItemM_(it, u, agora) {
+  it = it || {};
+  return {
+    id: txt_(it.id, 40) || novoId_(),
+    listaId: txt_(it.listaId, 40),
+    nome: txt_(it.nome, 80),
+    qtd: num_(it.qtd) || '1',
+    unidade: txt_(it.unidade, 6) || 'un',
+    preco: num_(it.preco),
+    comprado: it.comprado === true || String(it.comprado) === 'true',
+    compradoEm: txt_(it.compradoEm, 16),
+    ordem: txt_(it.ordem, 20),
+    criadoPor: txt_(it.criadoPor, 120) || u.email,
+    criadoEm: txt_(it.criadoEm, 30) || agora,
+    atualizadoEm: agora
+  };
+}
+
+function salvarItensMercado_(itens, u) {
+  if (!Array.isArray(itens) || !itens.length) return { ok: true, itens: [] };
+  const sh = aba_(ABA_M_ITENS);
+  const listas = idsDaAba_(aba_(ABA_M_LISTAS));
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const cab = cabecalho_(sh);
+    const ids = idsDaAba_(sh);
+    const agora = new Date().toISOString();
+    const novos = [], saida = [];
+    itens.forEach(function (bruto) {
+      const o = limparItemM_(bruto, u, agora);
+      if (!o.nome) return;
+      if (o.listaId !== 'padrao' && listas.indexOf(o.listaId) < 0) return; // lista apagada
+      const linha = cab.map(function (c) { return celula_(o[c]); });
+      const i = ids.indexOf(o.id);
+      if (i >= 0) {
+        const rg = sh.getRange(i + 2, 1, 1, linha.length); rg.setNumberFormat('@'); rg.setValues([linha]);
+      } else {
+        novos.push(linha);
+      }
+      saida.push(o);
+    });
+    if (novos.length) {
+      const ini = sh.getLastRow() + 1;
+      const falta = ini + novos.length - 1 - sh.getMaxRows();
+      if (falta > 0) sh.insertRowsAfter(sh.getMaxRows(), falta + 50);
+      const rg = sh.getRange(ini, 1, novos.length, cab.length); rg.setNumberFormat('@'); rg.setValues(novos);
+    }
+    return { ok: true, itens: saida };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function excluirLinhasOnde_(sh, teste) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const vals = sh.getDataRange().getValues();
+    if (vals.length < 2) return 0;
+    const cab = vals[0].map(String);
+    let n = 0;
+    for (let i = vals.length - 1; i >= 1; i--) {
+      if (teste(objetoDe_(cab, vals[i]))) { sh.deleteRow(i + 1); n++; }
+    }
+    return n;
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function excluirItensMercado_(ids) {
+  ids = (ids || []).map(String);
+  if (ids.length) excluirLinhasOnde_(aba_(ABA_M_ITENS), function (o) { return ids.indexOf(o.id) >= 0; });
+  return { ok: true };
+}
+
+function criarListaMercado_(lista, itens, u) {
+  lista = lista || {};
+  const agora = new Date().toISOString();
+  const l = {
+    id: txt_(lista.id, 40) || novoId_(), nome: txt_(lista.nome, 60) || 'Compra', status: 'aberta',
+    criadaEm: txt_(lista.criadaEm, 16), concluidaEm: '', mercado: '', valorTotal: '', arquivos: [], obs: '',
+    criadoPor: u.email, atualizadoEm: agora
+  };
+  upsert_(aba_(ABA_M_LISTAS), l);
+  const r = salvarItensMercado_((itens || []).map(function (i) { i.listaId = l.id; return i; }), u);
+  return { ok: true, lista: l, itens: r.itens };
+}
+
+function salvarListaMercado_(lista, u) {
+  if (!lista || !lista.id) throw erro_('Lista inválida.');
+  const sh = aba_(ABA_M_LISTAS);
+  const l0 = acharLinha_(sh, lista.id);
+  if (l0 < 0) throw erro_('Lista não encontrada. Sincronize o app.');
+  const atual = lerLinha_(sh, l0);
+  const arquivos = moverArquivos_(Array.isArray(lista.arquivos) ? lista.arquivos : [], '', 'mercado');
+  lixeira_((atual.arquivos || []).filter(function (a) { return !arquivos.some(function (b) { return b.id === a.id; }); }));
+  const l = {
+    id: atual.id, nome: txt_(lista.nome, 60) || atual.nome, status: lista.status === 'concluida' ? 'concluida' : 'aberta',
+    criadaEm: atual.criadaEm, concluidaEm: lista.status === 'concluida' ? txt_(lista.concluidaEm, 10) : '',
+    mercado: txt_(lista.mercado, 80), valorTotal: num_(lista.valorTotal), arquivos: arquivos, obs: txt_(lista.obs, 500),
+    criadoPor: atual.criadoPor, atualizadoEm: new Date().toISOString()
+  };
+  upsert_(sh, l);
+  return { ok: true, lista: l };
+}
+
+function excluirListaMercado_(id) {
+  const sh = aba_(ABA_M_LISTAS);
+  const l = acharLinha_(sh, id);
+  if (l > 0) lixeira_(lerLinha_(sh, l).arquivos);
+  excluirLinhasOnde_(aba_(ABA_M_ITENS), function (o) { return o.listaId === id; });
+  removerLinha_(sh, id);
   return { ok: true };
 }
 
