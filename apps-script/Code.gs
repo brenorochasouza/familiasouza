@@ -24,8 +24,11 @@ const ABA_M_LISTAS = 'MercadoListas';
 const ABA_M_ITENS = 'MercadoItens';
 const COLS_M_LISTAS = ['id', 'nome', 'status', 'criadaEm', 'concluidaEm', 'mercado', 'valorTotal', 'arquivos', 'obs', 'criadoPor', 'atualizadoEm'];
 const COLS_M_ITENS = ['id', 'listaId', 'nome', 'qtd', 'unidade', 'preco', 'comprado', 'compradoEm', 'ordem', 'criadoPor', 'criadoEm', 'atualizadoEm'];
+const ABA_CONTAS = 'Contas';
+const COLS_CONTAS = ['id', 'nome', 'vencimento', 'dia', 'repetir', 'valor', 'pago', 'pagoEm', 'serieId', 'proximaId', 'obs',
+  'criadoPor', 'criadoEm', 'atualizadoEm'];
 const COLS_JSON = ['emergencia', 'arquivos', 'eventos'];
-const COLS_BOOL = ['essencial', 'comprado'];
+const COLS_BOOL = ['essencial', 'comprado', 'pago'];
 const ESTRUTURA = {};
 ESTRUTURA[ABA_PESSOAS] = COLS_PESSOAS;
 ESTRUTURA[ABA_REGISTROS] = COLS_REGISTROS;
@@ -33,6 +36,7 @@ ESTRUTURA[ABA_EPISODIOS] = COLS_EPISODIOS;
 ESTRUTURA[ABA_CRESC] = COLS_CRESC;
 ESTRUTURA[ABA_M_LISTAS] = COLS_M_LISTAS;
 ESTRUTURA[ABA_M_ITENS] = COLS_M_ITENS;
+ESTRUTURA[ABA_CONTAS] = COLS_CONTAS;
 
 const MODULOS = {
   documentos: 'Documentos',
@@ -171,6 +175,8 @@ function rotear_(req) {
     case 'criarListaMercado': return criarListaMercado_(req.lista, req.itens, usuario);
     case 'salvarListaMercado': return salvarListaMercado_(req.lista, usuario);
     case 'excluirListaMercado': return excluirListaMercado_(req.id);
+    case 'salvarContas': return salvarContas_(req.contas, usuario);
+    case 'excluirContas': return excluirContas_(req.ids);
     default: throw erro_('Ação inválida.');
   }
 }
@@ -353,6 +359,7 @@ function carregar_(u) {
     medicoes: lerTabela_(ss.getSheetByName(ABA_CRESC)),
     mercadoListas: lerTabela_(ss.getSheetByName(ABA_M_LISTAS)),
     mercadoItens: lerTabela_(ss.getSheetByName(ABA_M_ITENS)),
+    contas: lerTabela_(ss.getSheetByName(ABA_CONTAS)),
     links: { pasta: pastaRaiz_().getUrl(), planilha: ss.getUrl() },
     servidor: new Date().toISOString()
   };
@@ -785,6 +792,61 @@ function excluirListaMercado_(id) {
   if (l > 0) lixeira_(lerLinha_(sh, l).arquivos);
   excluirLinhasOnde_(aba_(ABA_M_ITENS), function (o) { return o.listaId === id; });
   removerLinha_(sh, id);
+  return { ok: true };
+}
+
+/* ============================ CONTAS A PAGAR ============================ */
+
+// Grava vários registros de uma vez (atualiza os existentes e acrescenta os novos)
+function gravarLote_(sh, objs) {
+  const cab = cabecalho_(sh);
+  const ids = idsDaAba_(sh);
+  const novos = [];
+  objs.forEach(function (o) {
+    const linha = cab.map(function (c) { return celula_(o[c]); });
+    const i = ids.indexOf(String(o.id));
+    if (i >= 0) { const rg = sh.getRange(i + 2, 1, 1, linha.length); rg.setNumberFormat('@'); rg.setValues([linha]); }
+    else { novos.push(linha); ids.push(String(o.id)); }
+  });
+  if (novos.length) {
+    const ini = sh.getLastRow() + 1;
+    const falta = ini + novos.length - 1 - sh.getMaxRows();
+    if (falta > 0) sh.insertRowsAfter(sh.getMaxRows(), falta + 50);
+    const rg = sh.getRange(ini, 1, novos.length, cab.length); rg.setNumberFormat('@'); rg.setValues(novos);
+  }
+}
+
+function salvarContas_(contas, u) {
+  if (!Array.isArray(contas) || !contas.length) return { ok: true, contas: [] };
+  const agora = new Date().toISOString();
+  const limpas = contas.map(function (c) {
+    c = c || {};
+    return {
+      id: txt_(c.id, 40) || novoId_(),
+      nome: txt_(c.nome, 80),
+      vencimento: /^\d{4}-\d{2}-\d{2}$/.test(String(c.vencimento || '')) ? c.vencimento : '',
+      dia: txt_(c.dia, 2),
+      repetir: c.repetir === 'mensal' ? 'mensal' : '',
+      valor: num_(c.valor),
+      pago: c.pago === true || String(c.pago) === 'true',
+      pagoEm: txt_(c.pagoEm, 16),
+      serieId: txt_(c.serieId, 40),
+      proximaId: txt_(c.proximaId, 40),
+      obs: txt_(c.obs, 300),
+      criadoPor: txt_(c.criadoPor, 120) || u.email,
+      criadoEm: txt_(c.criadoEm, 30) || agora,
+      atualizadoEm: agora
+    };
+  }).filter(function (c) { return c.nome && c.vencimento; });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try { gravarLote_(aba_(ABA_CONTAS), limpas); } finally { lock.releaseLock(); }
+  return { ok: true, contas: limpas };
+}
+
+function excluirContas_(ids) {
+  ids = (ids || []).map(String);
+  if (ids.length) excluirLinhasOnde_(aba_(ABA_CONTAS), function (o) { return ids.indexOf(o.id) >= 0; });
   return { ok: true };
 }
 

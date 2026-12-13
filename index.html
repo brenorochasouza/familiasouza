@@ -441,6 +441,33 @@ input[type=datetime-local].inp{min-height:50px}
 .m-tab-l small{font-size:12.5px;color:var(--muted)}
 .m-cupom-nome{flex:1;min-width:0;font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn:disabled{opacity:.5}
+
+/* Contas a pagar */
+.ct-lista{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden}
+.ct-item{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.ct-item:last-child{border:0}
+.ct-check{width:54px;height:60px;flex:none;display:grid;place-items:center;position:relative;color:#fff}
+.ct-check::before{content:'';position:absolute;width:24px;height:24px;border-radius:50%;border:2px solid #98A3B3;background:#fff;transition:background .15s,border-color .15s}
+.ct-check .i{position:relative;z-index:1}
+.ct-item.ok .ct-check::before{background:var(--olive);border-color:var(--olive)}
+.ct-info{flex:1;min-width:0;text-align:left;padding:10px 14px 10px 0;display:flex;flex-direction:column;gap:3px}
+.ct-info b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ct-item.ok .ct-info b{text-decoration:line-through;color:var(--muted)}
+.ct-venc{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.ct-venc.atr{color:var(--bord);font-weight:800}
+.ct-venc.hoje{color:#9C6A12;font-weight:800}
+.ct-venc.sem{color:var(--navy);font-weight:700}
+.sec-atr{color:var(--bord)}
+.ct-pagas-bt{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--muted);margin:22px 2px 10px;font-size:14px}
+.ct-pagas-bt .i{transition:transform .15s}
+.ct-pagas-bt.aberto .i{transform:rotate(90deg)}
+.ct-hist{display:flex;flex-wrap:wrap;gap:6px}
+.ct-hist span{display:inline-flex;align-items:center;gap:4px;background:#EDF0E1;color:#4F5E33;font-weight:800;font-size:13px;border-radius:9px;padding:4px 9px}
+.ct-hist small{font-weight:600;color:var(--muted)}
+#toast-acao{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%) translateY(16px);opacity:0;pointer-events:none;transition:.25s;z-index:91;background:var(--ink);color:#fff;padding:8px 8px 8px 16px;border-radius:14px;font-weight:700;font-size:14.5px;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
+#toast-acao.vis{opacity:1;transform:translateX(-50%);pointer-events:auto}
+#toast-acao span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast-acao button{background:rgba(255,255,255,.14);color:#F3D9A0;font-weight:900;border-radius:10px;padding:8px 12px;flex:none}
 @keyframes aparece{from{opacity:0}}
 @media (min-width:760px){.modal-fundo{align-items:center}.grid-mod{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:360px){.pc-acoes button{font-size:11px}.acoes2 .btn{font-size:14px}}
@@ -455,7 +482,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.2.0';
+const VERSAO = '1.3.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -537,7 +564,9 @@ const ICONES = {
   car: '<path d="M3.5 17v-4.6l2.2-5.4h12.6l2.2 5.4V17"/><path d="M3.5 12.4h17"/><circle cx="7.5" cy="17" r="1.9"/><circle cx="16.5" cy="17" r="1.9"/>',
   hospital: '<rect x="4" y="3.5" width="16" height="17" rx="1.5"/><path d="M12 7v6M9 10h6"/><path d="M9.5 20.5V17h5v3.5"/>',
   cart: '<path d="M3 4h2.2l2.1 10.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
-  minus: '<path d="M5 12h14"/>'
+  minus: '<path d="M5 12h14"/>',
+  repeat: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
+  wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V8H6.5A2.5 2.5 0 0 1 4 5.5"/><circle cx="16" cy="14" r="1.3"/>'
 };
 function ic(nome, tam) {
   return `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"${tam ? ` style="--s:${tam}px"` : ''}>${ICONES[nome] || ''}</svg>`;
@@ -587,7 +616,7 @@ function parseValor(s) {
   s = String(s || '').trim().replace(/[R$\s]/g, '');
   if (!s) return '';
   if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
-  else if ((s.match(/\./g) || []).length > 1) s = s.replace(/\./g, '');
+  else if ((s.match(/\./g) || []).length > 1 || /^\d{1,3}\.\d{3}$/.test(s)) s = s.replace(/\./g, '');
   const n = parseFloat(s); return isNaN(n) ? '' : n.toFixed(2);
 }
 function fmtValor(v) { const n = parseFloat(v); return (v === '' || isNaN(n)) ? '' : n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
@@ -659,7 +688,7 @@ const DB = {
 
 /* =================== Estado =================== */
 const S = {
-  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], mListas: [], mItens: [], fila: [], links: {}, ultimaSync: 0,
+  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], mListas: [], mItens: [], contas: [], fila: [], links: {}, ultimaSync: 0,
   tab: 'home', sincronizando: false,
   filtro: { modulo: '', pessoa: '', busca: '', essencial: false, ordem: 'recentes' }
 };
@@ -677,9 +706,9 @@ function arqPorId(fid) {
   return { arq: null, reg: null };
 }
 function ordenarPessoas(l) { return (l || []).slice().sort((a, b) => String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')) || String(a.nome).localeCompare(String(b.nome))); }
-async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, mListas: S.mListas, mItens: S.mItens, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
+async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, mListas: S.mListas, mItens: S.mItens, contas: S.contas, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
 async function carregarCache() {
-  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.mListas = d.mListas || []; S.mItens = d.mItens || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
+  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.mListas = d.mListas || []; S.mItens = d.mItens || []; S.contas = d.contas || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
 }
 
 /* =================== Comunicação com o Apps Script =================== */
@@ -708,7 +737,7 @@ async function sincronizar(silencioso) {
     S.usuario = j.usuario; LS.set('usuario', j.usuario);
     S.pessoas = ordenarPessoas(j.pessoas); S.registros = j.registros || []; S.links = j.links || {};
     S.episodios = j.episodios || []; S.medicoes = j.medicoes || [];
-    S.mListas = j.mercadoListas || []; S.mItens = j.mercadoItens || [];
+    S.mListas = j.mercadoListas || []; S.mItens = j.mercadoItens || []; S.contas = j.contas || [];
     S.fila.forEach(aplicarOpLocal);
     S.ultimaSync = Date.now();
     await salvarCache();
@@ -908,6 +937,7 @@ function viewHome() {
   const qtd = (k) => S.registros.filter((r) => r.modulo === k).length;
   const vazioTotal = !S.pessoas.length && !S.registros.length;
   const abertos = S.episodios.filter(epAberto).sort((a, b) => String(b.inicio).localeCompare(String(a.inicio)));
+  const contasHome = contasAlerta(3);
   return `
   <header class="topo">
     <img class="topo-foto" src="familia.jpg" alt="">
@@ -915,6 +945,7 @@ function viewHome() {
     <button class="btn-ic ${S.sincronizando ? 'girando' : ''}" data-acao="sync" aria-label="Sincronizar">${ic('refresh')}</button>
   </header>
   <button class="busca-falsa" data-acao="ir-busca">${ic('search', 20)}<span>Buscar documento, exame, nota…</span></button>
+  ${contasHome.length ? `<h2 class="sec sec-atr">Contas a pagar <span class="pill">${contasHome.length}</span><button class="link" data-acao="contas">Ver todas</button></h2><div class="ct-lista">${contasHome.slice(0, 5).map(htmlConta).join('')}</div>` : ''}
   ${abertos.length ? `<h2 class="sec">Em andamento <span class="pill">${abertos.length}</span></h2><div class="lista">${abertos.map((e) => cardEpisodio(e, true)).join('')}</div>` : ''}
   ${vazioTotal ? `
     <div class="boas-vindas">
@@ -933,6 +964,8 @@ function viewHome() {
   <section class="grid-mod">
     <button class="mod-card largo" data-acao="abrir-mod" data-mod="saude" style="--c:${MOD.saude.cor}">
       <span class="mod-ic">${ic('heart', 25)}</span><span class="mod-txt"><span class="mod-nome">Saúde</span><span class="mod-qtd">Diário de sintomas, crescimento e documentos</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
+    <button class="mod-card largo" data-acao="contas" style="--c:${COR_CONTAS}">
+      <span class="mod-ic">${ic('wallet', 25)}</span><span class="mod-txt"><span class="mod-nome">Contas a pagar</span><span class="mod-qtd">${(() => { const ab = contasAbertas(); if (!S.contas.length) return 'Cadastre as contas do mês'; const atr = ab.filter((c) => diasAte(c.vencimento) < 0).length; const sem = ab.filter((c) => { const d = diasAte(c.vencimento); return d >= 0 && d <= 7; }).length; if (!atr && !sem) return 'Tudo em dia'; return [atr ? plural(atr, 'atrasada', 'atrasadas') : '', sem ? `${sem} nos próximos 7 dias` : ''].filter(Boolean).join(' · '); })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     <button class="mod-card largo" data-acao="mercado" style="--c:${COR_MERC}">
       <span class="mod-ic">${ic('cart', 25)}</span><span class="mod-txt"><span class="mod-nome">Mercado</span><span class="mod-qtd">${(() => { const L = listaAberta(); if (!L) return 'Nenhuma lista aberta'; const its = itensDa(L.id); const c = its.filter((i) => i.comprado).length; return `Próxima compra: ${plural(its.length, 'item', 'itens')}${c ? ` · ${c} no carrinho` : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     ${Object.entries(MOD).filter(([k]) => k !== 'saude').map(([k, m]) => `<button class="mod-card" data-acao="abrir-mod" data-mod="${k}" style="--c:${m.cor}">
@@ -2125,6 +2158,7 @@ function abrirMenuNovo() {
   const op = (o, icone, cor, tit, sub, id) => `<button class="op" data-op="${o}" ${id ? `data-id="${esc(id)}"` : ''}><span class="op-ic" style="--c:${cor}">${ic(icone, 22)}</span><span><b>${tit}</b><small>${sub}</small></span></button>`;
   f.innerHTML = `<div class="modal folha"><h3>Adicionar</h3>
     ${abertos.map((ep) => { const p = pessoaPorId(ep.pessoaId); return op('ev', 'thermo', COR_SAUDE, `Registro: ${esc(ep.sintoma)}`, `${esc(p ? primeiroNome(p.nome) : '')} · em andamento`, ep.id); }).join('')}
+    ${op('conta', 'wallet', COR_CONTAS, 'Conta a pagar', 'Luz, água, escola, cartão…')}
     ${op('merc', 'cart', COR_MERC, 'Lista do mercado', 'Adicionar itens à próxima compra')}
     ${op('doc', 'doc', '#24364F', 'Documento ou arquivo', 'RG, exame, nota fiscal, OS do carro…')}
     ${op('ep', 'thermo', COR_SAUDE, 'Sintoma ou doença', 'Febre, tosse, vômito…')}
@@ -2143,6 +2177,7 @@ function abrirMenuNovo() {
     } else if (o === 'ep') abrirFormEpisodio(null, {});
     else if (o === 'med') abrirFormMedicao(null, {});
     else if (o === 'merc') abrirMercado('lista', true);
+    else if (o === 'conta') abrirFormConta(null, '');
   });
   document.body.appendChild(f);
 }
@@ -2160,6 +2195,8 @@ async function carregarFila() { try { S.fila = (await DB.get('kv', 'fila')) || [
 function aplicarOpLocal(op) {
   if (op.acao === 'salvarItensMercado') op.dados.itens.forEach((it) => upsertLista(S.mItens, it));
   else if (op.acao === 'excluirItensMercado') S.mItens = S.mItens.filter((x) => !op.dados.ids.includes(x.id));
+  else if (op.acao === 'salvarContas') op.dados.contas.forEach((c) => upsertLista(S.contas, c));
+  else if (op.acao === 'excluirContas') S.contas = S.contas.filter((x) => !op.dados.ids.includes(x.id));
 }
 async function enfileirar(acao, dados) {
   const op = { id: novoIdLocal(), acao, dados };
@@ -2177,7 +2214,7 @@ async function enviarFila() {
       try { await api(op.acao, op.dados); }
       catch (e) {
         if (e.rede || e.codigo === 'AUTH') break;
-        toast('Um item do mercado não foi salvo: ' + e.message, 'erro');
+        toast('Uma alteração não foi salva: ' + e.message, 'erro');
       }
       S.fila.shift(); await salvarFila();
     }
@@ -2638,6 +2675,166 @@ function abrirProdutoM(chave) {
   el._render();
 }
 
+/* =================== Contas a pagar =================== */
+const COR_CONTAS = '#6B4C7A';
+const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const DIAS_SEM = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+function proximoVenc(c) {
+  const [y, m] = c.vencimento.split('-').map(Number);
+  const dia = parseInt(c.dia, 10) || Number(c.vencimento.slice(8, 10));
+  const ny = m === 12 ? y + 1 : y, nm = m === 12 ? 1 : m + 1;
+  return `${ny}-${pad2(nm)}-${pad2(Math.min(dia, new Date(ny, nm, 0).getDate()))}`;
+}
+function proximoDia(dia) {
+  const h = new Date(); let y = h.getFullYear(), m = h.getMonth() + 1;
+  if (dia < h.getDate()) { m++; if (m > 12) { m = 1; y++; } }
+  return `${y}-${pad2(m)}-${pad2(Math.min(dia, new Date(y, m, 0).getDate()))}`;
+}
+function contasAbertas() { return S.contas.filter((c) => !c.pago && ehISO(c.vencimento)).sort((a, b) => a.vencimento.localeCompare(b.vencimento) || a.nome.localeCompare(b.nome, 'pt-BR')); }
+function contasAlerta(dias) { return contasAbertas().filter((c) => diasAte(c.vencimento) <= dias); }
+function infoVenc(c) {
+  if (c.pago) return { cls: '', t: `Paga${ehDT(c.pagoEm) ? ' em ' + fmtDT(c.pagoEm, true).slice(0, 5) : ''}` };
+  const d = diasAte(c.vencimento);
+  if (d < 0) return { cls: 'atr', t: `Atrasada há ${plural(-d, 'dia')}` };
+  if (d === 0) return { cls: 'hoje', t: 'Vence hoje' };
+  if (d === 1) return { cls: 'hoje', t: 'Vence amanhã' };
+  if (d <= 7) return { cls: 'sem', t: `Vence ${DIAS_SEM[new Date(msLocal(c.vencimento)).getDay()]}, ${fmtData(c.vencimento).slice(0, 5)}` };
+  return { cls: '', t: `Vence ${fmtData(c.vencimento).slice(0, 5)}` };
+}
+function htmlConta(c) {
+  const v = infoVenc(c);
+  return `<div class="ct-item ${c.pago ? 'ok' : ''}">
+    <button class="ct-check" data-acao="ct-toggle" data-id="${esc(c.id)}" aria-label="${c.pago ? 'Desmarcar' : 'Marcar como paga'}">${c.pago ? ic('check', 15) : ''}</button>
+    <button class="ct-info" data-acao="ct-editar" data-id="${esc(c.id)}"><b>${esc(c.nome)}</b>
+      <span class="ct-venc ${v.cls}">${ic(v.cls === 'atr' ? 'alert' : 'calendar', 13)} ${v.t}${c.repetir === 'mensal' ? ` · ${ic('repeat', 13)} mensal` : ''}${parseFloat(c.valor) > 0 ? ` · ${fmtValor(c.valor)}` : ''}</span></button>
+  </div>`;
+}
+
+let toastAcaoT;
+function toastAcao(msg, botao, fn) {
+  let t = $('#toast-acao');
+  if (!t) { t = document.createElement('div'); t.id = 'toast-acao'; document.body.appendChild(t); }
+  t.innerHTML = `<span>${esc(msg)}</span><button>${esc(botao)}</button>`;
+  t.className = 'vis';
+  $('button', t).onclick = () => { t.className = ''; clearTimeout(toastAcaoT); fn(); };
+  clearTimeout(toastAcaoT); toastAcaoT = setTimeout(() => { t.className = ''; }, 5000);
+}
+
+async function toggleConta(id) {
+  const c = S.contas.find((x) => x.id === id); if (!c) return;
+  if (!c.pago) {
+    const pago = Object.assign({}, c, { pago: true, pagoEm: agoraDT() });
+    const lote = [pago];
+    if (c.repetir === 'mensal') {
+      const serie = c.serieId || c.id; pago.serieId = serie;
+      const ja = S.contas.find((x) => (x.serieId || x.id) === serie && x.id !== c.id && x.vencimento > c.vencimento);
+      if (!ja) {
+        const prox = { id: novoIdLocal(), nome: c.nome, vencimento: proximoVenc(c), dia: c.dia || c.vencimento.slice(8, 10), repetir: 'mensal', valor: c.valor, pago: false, pagoEm: '', serieId: serie, proximaId: '', obs: c.obs || '', criadoPor: (S.usuario && S.usuario.email) || '' };
+        pago.proximaId = prox.id; lote.push(prox);
+      }
+    }
+    await enfileirar('salvarContas', { contas: lote });
+    renderTudo();
+    toastAcao(`${c.nome}: paga`, 'Desfazer', () => toggleConta(id));
+  } else {
+    const prox = c.proximaId && S.contas.find((x) => x.id === c.proximaId);
+    await enfileirar('salvarContas', { contas: [Object.assign({}, c, { pago: false, pagoEm: '', proximaId: '' })] });
+    if (prox && !prox.pago) await enfileirar('excluirContas', { ids: [prox.id] });
+    renderTudo();
+  }
+}
+
+function abrirContas() {
+  const el = abrirOverlay('contas'); el._verPagas = false;
+  el._render = () => {
+    const ab = contasAbertas();
+    const atr = ab.filter((c) => diasAte(c.vencimento) < 0);
+    const sem = ab.filter((c) => { const d = diasAte(c.vencimento); return d >= 0 && d <= 7; });
+    const dep = ab.filter((c) => diasAte(c.vencimento) > 7);
+    const pagas = S.contas.filter((c) => c.pago && ehDT(c.pagoEm) && Date.now() - dtParaDate(c.pagoEm) < 45 * 864e5).sort((a, b) => String(b.pagoEm).localeCompare(String(a.pagoEm)));
+    const mes = hojeISO().slice(0, 7); const [ay, am] = mes.split('-').map(Number);
+    const doMes = S.contas.filter((c) => String(c.vencimento).slice(0, 7) === mes);
+    const nPagas = doMes.filter((c) => c.pago).length;
+    const pct = doMes.length ? Math.round(nPagas / doMes.length * 100) : 0;
+    const somaPago = doMes.filter((c) => c.pago).reduce((s, c) => s + (parseFloat(c.valor) || 0), 0);
+    const somaFalta = ab.filter((c) => c.vencimento.slice(0, 7) <= mes).reduce((s, c) => s + (parseFloat(c.valor) || 0), 0);
+    const grupo = (tit, l, cls) => l.length ? `<h2 class="sec ${cls || ''}">${tit} <span class="pill" style="${cls ? '' : 'background:var(--navy)'}">${l.length}</span></h2><div class="ct-lista">${l.map(htmlConta).join('')}</div>` : '';
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Contas a pagar</span><button class="btn-ic ${S.sincronizando ? 'girando' : ''}" data-acao="sync" aria-label="Atualizar">${ic('refresh')}</button></div>
+    <div class="ov-corpo"><div class="ov-in">
+      ${doMes.length ? `<div class="card m-resumo">
+        <div class="m-res-top"><b>${capitalizar(MESES[am - 1])} de ${ay}</b><span>${nPagas} de ${doMes.length} pagas</span></div>
+        <div class="m-barra"><i style="width:${pct}%;background:var(--olive)"></i></div>
+        ${somaPago || somaFalta ? `<div class="m-res-num"><span>${somaFalta ? `A pagar: <b>${fmtValor(somaFalta)}</b>` : ''}</span><span>${somaPago ? `Pago: <b>${fmtValor(somaPago)}</b>` : ''}</span></div>` : ''}
+      </div>` : ''}
+      <div class="aviso-fila" ${S.fila.length ? '' : 'hidden'}>${plural(S.fila.length, 'alteração', 'alterações')} aguardando internet</div>
+      <form class="m-add" id="ct-form" autocomplete="off"><input class="inp" id="ct-novo" placeholder="Adicionar conta…" enterkeyhint="next" autocomplete="off"><button class="btn btn-pri" type="submit" aria-label="Adicionar">${ic('plus', 22)}</button></form>
+      ${!S.contas.length ? `<div class="vazio" style="margin-top:12px">${ic('repeat')}<b>Nenhuma conta cadastrada</b>Adicione as contas do mês (luz, água, internet, escola, cartão...). Marque "Repetir todo mês" e, quando pagar, a do mês seguinte aparece sozinha.</div>` : ''}
+      ${grupo('Atrasadas', atr, 'sec-atr')}
+      ${grupo('Próximos 7 dias', sem)}
+      ${grupo('Mais tarde', dep)}
+      ${S.contas.length && !ab.length ? `<div class="vazio-mini" style="margin-top:14px">${ic('check')} Tudo pago por enquanto!</div>` : ''}
+      ${pagas.length ? `<button class="ct-pagas-bt ${el._verPagas ? 'aberto' : ''}" data-ct="pagas">${ic('chev', 16)} Pagas recentemente (${pagas.length})</button>${el._verPagas ? `<div class="ct-lista">${pagas.map(htmlConta).join('')}</div>` : ''}` : ''}
+    </div></div>`;
+    const f = $('#ct-form', el);
+    f.addEventListener('submit', (ev) => { ev.preventDefault(); const i = $('#ct-novo', el); const v = i.value.trim(); i.value = ''; abrirFormConta(null, v); });
+  };
+  el.addEventListener('click', (ev) => { if (ev.target.closest('[data-ct="pagas"]')) { el._verPagas = !el._verPagas; el._render(); } });
+  el._render();
+  enviarFila(); sincronizar(true);
+}
+
+function abrirFormConta(id, nomeIni) {
+  const orig = id ? S.contas.find((x) => x.id === id) : null;
+  const c = orig ? Object.assign({}, orig) : { id: '', nome: capitalizar(String(nomeIni || '')), vencimento: '', dia: '', repetir: 'mensal', valor: '', pago: false, pagoEm: '', serieId: '', proximaId: '', obs: '' };
+  const serie = orig ? (orig.serieId || orig.id) : '';
+  const anteriores = orig ? S.contas.filter((x) => (x.serieId || x.id) === serie && x.pago && x.id !== orig.id).sort((a, b) => String(b.vencimento).localeCompare(String(a.vencimento))).slice(0, 12) : [];
+  const nomes = {}; S.contas.forEach((x) => { nomes[norm(x.nome)] = x.nome; });
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  f.innerHTML = `<div class="modal folha">
+    <h3>${orig ? 'Editar conta' : 'Nova conta'}</h3>
+    <label class="rot" style="margin-top:8px">Nome</label>
+    <input class="inp" id="cf-nome" value="${esc(c.nome)}" placeholder="Ex.: Conta de luz" list="cf-nomes" autocomplete="off">
+    <datalist id="cf-nomes">${Object.values(nomes).map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
+    <label class="rot">Vencimento</label>
+    <input class="inp" type="date" id="cf-venc" value="${esc(c.vencimento)}">
+    <div class="atalhos">${ic('calendar', 15)} Próximo dia: ${[5, 10, 15, 20, 25].map((d) => `<button type="button" class="chip mini" data-dia="${d}">${d}</button>`).join('')}</div>
+    <label class="switch-linha"><span><b style="color:var(--navy)">${ic('repeat', 16)} Repetir todo mês</b><small>Quando marcar como paga, a do mês seguinte aparece sozinha.</small></span><input type="checkbox" id="cf-rep" ${c.repetir === 'mensal' ? 'checked' : ''}><i class="switch"></i></label>
+    <div class="duas">
+      <div><label class="rot">Valor (opcional)</label><input class="inp" id="cf-valor" inputmode="decimal" placeholder="0,00" value="${esc(valorParaCampo(c.valor))}"></div>
+      <div><label class="rot">Observação</label><input class="inp" id="cf-obs" placeholder="Ex.: débito automático" value="${esc(c.obs)}"></div>
+    </div>
+    ${anteriores.length ? `<label class="rot">Pagamentos anteriores</label><div class="ct-hist">${anteriores.map((x) => `<span>${ic('check', 13)} ${fmtData(x.vencimento).slice(3)}${ehDT(x.pagoEm) ? ` <small>pago ${fmtDT(x.pagoEm, true).slice(0, 5)}</small>` : ''}</span>`).join('')}</div>` : ''}
+    <div class="modal-bt" style="margin-top:16px">${orig ? `<button class="btn btn-sec" data-r="del">${ic('trash', 18)} Excluir</button>` : `<button class="btn btn-sec" data-r="0">Cancelar</button>`}<button class="btn btn-pri" data-r="1">Salvar</button></div>
+  </div>`;
+  f.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    const bd = t.closest('[data-dia]'); if (bd) { $('#cf-venc', f).value = proximoDia(+bd.dataset.dia); return; }
+    const r = t.closest('[data-r]');
+    if (!r) { if (t === f) f.remove(); return; }
+    if (r.dataset.r === '0') { f.remove(); return; }
+    if (r.dataset.r === 'del') {
+      f.remove();
+      const ok = await confirmar('Excluir conta?', c.repetir === 'mensal' ? `"${c.nome}" sai da lista e para de repetir. Os pagamentos anteriores continuam no histórico.` : `"${c.nome}" sai da lista.`, 'Excluir', true);
+      if (!ok) return;
+      await enfileirar('excluirContas', { ids: [c.id] }); renderTudo(); toast('Conta excluída.'); return;
+    }
+    const nome = String($('#cf-nome', f).value || '').trim().replace(/\s+/g, ' ');
+    const venc = $('#cf-venc', f).value;
+    if (!nome) return toast('Informe o nome da conta.', 'erro');
+    if (!ehISO(venc)) return toast('Informe o vencimento.', 'erro');
+    c.nome = capitalizar(nome); c.vencimento = venc; c.dia = venc.slice(8, 10);
+    c.repetir = $('#cf-rep', f).checked ? 'mensal' : '';
+    c.valor = parseValor($('#cf-valor', f).value); c.obs = String($('#cf-obs', f).value || '').trim();
+    if (!c.id) { c.id = novoIdLocal(); c.serieId = c.id; c.criadoPor = (S.usuario && S.usuario.email) || ''; }
+    f.remove();
+    await enfileirar('salvarContas', { contas: [c] });
+    renderTudo(); toast(orig ? 'Conta atualizada.' : 'Conta adicionada.', 'ok');
+  });
+  document.body.appendChild(f);
+  if (!orig) setTimeout(() => { const i = $(c.nome ? '#cf-venc' : '#cf-nome', f); if (i) i.focus(); }, 80);
+}
+
 /* =================== Login =================== */
 function configurado() {
   return !!(CFG.API_URL && CFG.GOOGLE_CLIENT_ID && !/COLE_AQUI/.test(CFG.API_URL) && !/COLE_AQUI/.test(CFG.GOOGLE_CLIENT_ID));
@@ -2679,7 +2876,7 @@ async function aoLogar(resp) {
   }
 }
 async function sair(forcado, msg) {
-  S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.episodios = []; S.medicoes = []; S.mListas = []; S.mItens = []; S.fila = []; S.links = {};
+  S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.episodios = []; S.medicoes = []; S.mListas = []; S.mItens = []; S.contas = []; S.fila = []; S.links = {};
   LS.del('sessao'); LS.del('usuario');
   try { await DB.limpar('kv'); await DB.limpar('arquivos'); } catch (e) { }
   try { await DB.put('kv', 'fila', []); } catch (e) { }
@@ -2712,6 +2909,9 @@ document.addEventListener('click', async (e) => {
     case 'ver-cresc': abrirCrescimento(id); break;
     case 'saude-pessoa': abrirSaude(id); break;
     case 'mercado': abrirMercado('lista'); break;
+    case 'contas': abrirContas(); break;
+    case 'ct-toggle': toggleConta(id); break;
+    case 'ct-editar': abrirFormConta(id); break;
     case 'm-toggle': toggleItemM(id); break;
     case 'm-editar': abrirItemM(id, false); break;
     case 'm-nova': novaListaM(); break;
