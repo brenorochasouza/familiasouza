@@ -482,7 +482,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.3.0';
+const VERSAO = '1.4.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -1072,9 +1072,11 @@ function viewMais() {
     ${S.links.pasta ? `<a href="${esc(S.links.pasta)}" target="_blank" rel="noopener">${ic('folder')}<span>Abrir pasta no Google Drive<small>Todos os arquivos, por pessoa e categoria</small></span></a>` : ''}
     ${S.links.planilha ? `<a href="${esc(S.links.planilha)}" target="_blank" rel="noopener">${ic('sheet')}<span>Abrir planilha<small>Base de dados do app</small></span></a>` : ''}
     <button data-acao="instalar" id="btn-instalar" ${promptInstalar ? '' : 'hidden'}>${ic('install')}<span>Instalar no celular<small>Ícone na tela inicial, como um app</small></span></button>
+    <button data-acao="importar">${ic('download')}<span>Importar pacote de documentos<small>Arquivo .zip preparado pelo Claude</small></span></button>
     <button data-acao="limpar-cache">${ic('trash')}<span>Limpar arquivos salvos no celular<small id="tam-cache">Calculando…</small></span></button>
     <button data-acao="sair" class="perigo">${ic('logout')}<span>Sair deste celular</span></button>
   </div>
+  <input type="file" id="in-pacote" accept=".zip,application/zip,application/x-zip-compressed" hidden>
   <div class="rodape"><img src="logo.webp" alt="Família Souza"><small>versão ${VERSAO}</small></div>`;
 }
 
@@ -1124,6 +1126,8 @@ function posRender() {
     $('#ordem').addEventListener('change', (e) => { S.filtro.ordem = e.target.value; atualizarResultados(); });
   }
   if (S.tab === 'mais') {
+    const ip = $('#in-pacote');
+    if (ip) ip.addEventListener('change', (e) => { const fl = (e.target.files || [])[0]; e.target.value = ''; importarPacote(fl); });
     DB.todos('arquivos').then((l) => {
       const t = (l || []).reduce((s, x) => s + ((x && x.blob && x.blob.size) || 0), 0);
       const el = $('#tam-cache'); if (el) el.textContent = `${plural((l || []).length, 'arquivo')} · ${fmtTam(t)}`;
@@ -2835,6 +2839,119 @@ function abrirFormConta(id, nomeIni) {
   if (!orig) setTimeout(() => { const i = $(c.nome ? '#cf-venc' : '#cf-nome', f); if (i) i.focus(); }, 80);
 }
 
+/* =================== Importar pacote (.zip com manifest.json) =================== */
+let jszipPromessa = null;
+function carregarJSZip() {
+  if (window.JSZip) return Promise.resolve(window.JSZip);
+  if (!jszipPromessa) {
+    jszipPromessa = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+      s.onload = () => res(window.JSZip);
+      s.onerror = () => { jszipPromessa = null; rej(new Error('Não consegui carregar o leitor de ZIP. Verifique a internet.')); };
+      document.head.appendChild(s);
+    });
+  }
+  return jszipPromessa;
+}
+function mimeDe(nome) {
+  const e = ext(nome).toLowerCase();
+  return { pdf: 'application/pdf', jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[e] || 'application/octet-stream';
+}
+async function importarPacote(file) {
+  if (!file) return;
+  if (!navigator.onLine) return toast('Sem internet. Conecte-se para importar.', 'erro');
+  let zip, man;
+  ocupado('Lendo o pacote…');
+  try {
+    const JSZip = await carregarJSZip();
+    zip = await JSZip.loadAsync(file);
+    const mf = zip.file('manifest.json');
+    if (!mf) throw new Error('Este arquivo não é um pacote de importação (falta o manifest.json).');
+    man = JSON.parse(await mf.async('string'));
+  } catch (e) { ocupado(false); return toast(e.message, 'erro'); }
+  ocupado(false);
+  const itens = (man.itens || []).filter((i) => MOD[i.modulo] && i.titulo && Array.isArray(i.arquivos));
+  if (!itens.length) return toast('O pacote não tem itens para importar.', 'erro');
+  const totalArq = itens.reduce((s, i) => s + i.arquivos.length, 0);
+  const alvo = norm(man.pessoa || '').trim();
+  let pid = '';
+  if (alvo) {
+    const p = S.pessoas.find((x) => norm(x.nome).trim() === alvo) || S.pessoas.find((x) => norm(primeiroNome(x.nome)) === norm(primeiroNome(man.pessoa))) || S.pessoas.find((x) => norm(x.nome).includes(alvo));
+    if (p) pid = p.id;
+  }
+  const mods = [...new Set(itens.map((i) => MOD[i.modulo].nome))].join(', ');
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  f.innerHTML = `<div class="modal folha">
+    <h3>Importar documentos</h3>
+    <p style="margin-bottom:8px">${plural(itens.length, 'item', 'itens')} com ${plural(totalArq, 'arquivo')} em <b>${esc(mods)}</b>.</p>
+    <label class="rot">De quem</label>
+    ${S.pessoas.length ? `<div class="chips wrap">${chipsPessoas(pid, 'data-ip', true)}</div>${!pid && alvo ? `<p class="hint">Não encontrei "${esc(man.pessoa)}" na família. Escolha a pessoa acima.</p>` : ''}` : `<p class="hint">Cadastre a pessoa na aba Família antes de importar.</p>`}
+    <div class="m-pick-lista" style="margin-top:12px">${itens.map((i) => `<div class="m-pick"><label style="cursor:default"><span><b>${esc(i.titulo)}</b><small>${ehISO(i.data) ? fmtData(i.data) + ' · ' : ''}${plural(i.arquivos.length, 'arquivo')}</small></span></label></div>`).join('')}</div>
+    <p class="hint" style="margin-top:10px">Mantenha o app aberto até terminar. Itens que já existirem não são duplicados.</p>
+    <div class="modal-bt" style="margin-top:14px"><button class="btn btn-sec" data-r="0">Cancelar</button><button class="btn btn-pri" data-r="1" ${pid || !alvo ? '' : 'disabled'}>Importar</button></div>
+  </div>`;
+  let escolhido = pid || (alvo ? null : '');
+  f.addEventListener('click', async (ev) => {
+    const c = ev.target.closest('[data-ip]');
+    if (c) { escolhido = c.dataset.ip; $$('[data-ip]', f).forEach((x) => x.classList.toggle('sel', x === c)); $('[data-r="1"]', f).disabled = false; return; }
+    const r = ev.target.closest('[data-r]');
+    if (!r) { if (ev.target === f) f.remove(); return; }
+    f.remove();
+    if (r.dataset.r !== '1' || escolhido === null) return;
+    await executarImportacao(zip, itens, escolhido, totalArq);
+  });
+  document.body.appendChild(f);
+}
+async function executarImportacao(zip, itens, pid, totalArq) {
+  let trava = null;
+  try { if (navigator.wakeLock) trava = await navigator.wakeLock.request('screen'); } catch (e) { }
+  let feitos = 0, pulados = 0, n = 0;
+  try {
+    for (const it of itens) {
+      const dup = S.registros.find((r) => r.modulo === it.modulo && (r.pessoaId || '') === pid && norm(r.titulo) === norm(it.titulo) && (r.data || '') === (it.data || ''));
+      if (dup) { pulados++; n += it.arquivos.length; continue; }
+      const enviados = [];
+      try {
+        for (const nome of it.arquivos) {
+          n++;
+          ocupado(`Enviando arquivo ${n} de ${totalArq}…`);
+          const zf = zip.file(nome);
+          if (!zf) throw new Error(`Arquivo não encontrado no pacote: ${nome}`);
+          const mime = mimeDe(nome);
+          const blob = new Blob([await zf.async('arraybuffer')], { type: mime });
+          const j = await api('enviarArquivo', { nome, mime, dados: await blobParaBase64(blob), pessoaId: pid, modulo: it.modulo });
+          enviados.push(j.arquivo);
+          if (blob.size < 3 * 1048576) { try { await DB.put('arquivos', j.arquivo.id, { blob, nome: j.arquivo.nome, ts: Date.now() }); } catch (e) { } }
+        }
+        ocupado(`Salvando "${it.titulo}"…`);
+        const reg = {
+          id: '', modulo: it.modulo, pessoaId: pid, tipo: String(it.tipo || ''), titulo: String(it.titulo), numero: String(it.numero || ''),
+          data: ehISO(it.data) ? it.data : '', vencimento: ehISO(it.vencimento) ? it.vencimento : '', valor: '', local: String(it.local || ''),
+          obs: String(it.obs || ''), essencial: !!it.essencial, arquivos: enviados, capa: '', capaId: '', km: ''
+        };
+        const j = await api('salvarRegistro', { registro: reg });
+        upsertLista(S.registros, j.registro); await salvarCache();
+        feitos++;
+      } catch (e) {
+        for (const a of enviados) { try { await api('excluirArquivo', { fileId: a.id }); } catch (x) { } }
+        throw e;
+      }
+    }
+    ocupado(false);
+    toast(`${plural(feitos, 'item importado', 'itens importados')}${pulados ? `, ${pulados} já existia${pulados > 1 ? 'm' : ''}` : ''}.`, 'ok');
+    fecharTodos();
+    Object.assign(S.filtro, { modulo: itens[0].modulo, pessoa: pid || '_fam', busca: '', essencial: false, ordem: 'data' });
+    trocarTab('lista');
+  } catch (e) {
+    ocupado(false);
+    if (e.codigo !== 'AUTH') toast(`Importação interrompida: ${e.message} Tente de novo; o que já foi importado não se repete.`, 'erro');
+    renderTudo();
+  } finally {
+    try { if (trava) trava.release(); } catch (e) { }
+  }
+}
+
 /* =================== Login =================== */
 function configurado() {
   return !!(CFG.API_URL && CFG.GOOGLE_CLIENT_ID && !/COLE_AQUI/.test(CFG.API_URL) && !/COLE_AQUI/.test(CFG.GOOGLE_CLIENT_ID));
@@ -2910,6 +3027,7 @@ document.addEventListener('click', async (e) => {
     case 'saude-pessoa': abrirSaude(id); break;
     case 'mercado': abrirMercado('lista'); break;
     case 'contas': abrirContas(); break;
+    case 'importar': { const ip = $('#in-pacote'); if (ip) ip.click(); break; }
     case 'ct-toggle': toggleConta(id); break;
     case 'ct-editar': abrirFormConta(id); break;
     case 'm-toggle': toggleItemM(id); break;
