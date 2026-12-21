@@ -175,6 +175,8 @@ select.inp{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 5
 input[type=date].inp{min-height:50px}
 textarea.inp{resize:vertical;min-height:70px}
 .duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duas>*{min-width:0}
+input[type=date].inp{min-width:0}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .seg button{display:flex;flex-direction:column;align-items:center;gap:5px;padding:11px 4px;border-radius:14px;border:1.5px solid var(--line);background:var(--paper);font-size:12.5px;font-weight:800;color:var(--muted)}
 .seg button.sel{border-color:var(--c);color:var(--c);background:color-mix(in srgb,var(--c) 9%,#fff);box-shadow:inset 0 0 0 1px var(--c)}
@@ -458,6 +460,24 @@ input[type=datetime-local].inp{min-height:50px}
 .ct-venc.hoje{color:#9C6A12;font-weight:800}
 .ct-venc.sem{color:var(--navy);font-weight:700}
 .sec-atr{color:var(--bord)}
+
+/* Casa de praia */
+.p-larga{width:100%;margin-top:14px}
+.p-link{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;color:var(--gold-d);flex:none}
+.p-datas{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--muted);margin-top:6px;flex-wrap:wrap}
+.p-sec .av{box-shadow:none;font-size:10px;letter-spacing:0;font-family:var(--sans)}
+.p-geral{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:color-mix(in srgb,#2A7FA8 14%,#fff);color:#2A7FA8;flex:none}
+.p-qtd{flex:none;margin-right:14px;min-width:34px;text-align:center;font-weight:900;font-size:15px;color:#2A7FA8;background:color-mix(in srgb,#2A7FA8 10%,#fff);border-radius:10px;padding:4px 8px}
+.m-item.ok .p-qtd{color:var(--muted);background:var(--bg2)}
+.p-add{display:flex;align-items:center;gap:8px;width:100%;padding:13px 16px;font-size:14.5px;font-weight:800;color:#2A7FA8;text-align:left}
+.p-add+.p-add{border-top:1px solid var(--line)}
+.p-tudo{display:flex;align-items:center;gap:8px;padding:13px 16px;color:var(--olive);font-weight:800;font-size:14px;border-bottom:1px solid var(--line)}
+.p-mod{display:flex;align-items:center;gap:10px;width:100%;padding:11px 14px;border-bottom:1px solid var(--line);text-align:left;color:var(--muted)}
+.p-mod span{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.p-mod b{font-size:15.5px;color:var(--ink)}
+.p-mod small{font-size:13px}
+.p-cont .btn-ic{width:44px;height:48px}
+.p-cont .inp{padding:12px 4px}
 .ct-pagas-bt{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--muted);margin:22px 2px 10px;font-size:14px}
 .ct-pagas-bt .i{transition:transform .15s}
 .ct-pagas-bt.aberto .i{transform:rotate(90deg)}
@@ -482,7 +502,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.4.0';
+const VERSAO = '1.5.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -566,6 +586,7 @@ const ICONES = {
   cart: '<path d="M3 4h2.2l2.1 10.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
   minus: '<path d="M5 12h14"/>',
   repeat: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
+  praia: '<path d="M3.5 12a8.5 8.5 0 0 1 17 0Z"/><path d="M12 12v6.5"/><path d="M2.5 20.5c1.6 0 1.6-1.2 3.2-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.1-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.1 1.2"/>',
   wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V8H6.5A2.5 2.5 0 0 1 4 5.5"/><circle cx="16" cy="14" r="1.3"/>'
 };
 function ic(nome, tam) {
@@ -688,7 +709,7 @@ const DB = {
 
 /* =================== Estado =================== */
 const S = {
-  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], mListas: [], mItens: [], contas: [], fila: [], links: {}, ultimaSync: 0,
+  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], mListas: [], mItens: [], contas: [], pModelo: [], pViagens: [], pItens: [], semPraia: false, fila: [], links: {}, ultimaSync: 0,
   tab: 'home', sincronizando: false,
   filtro: { modulo: '', pessoa: '', busca: '', essencial: false, ordem: 'recentes' }
 };
@@ -706,9 +727,9 @@ function arqPorId(fid) {
   return { arq: null, reg: null };
 }
 function ordenarPessoas(l) { return (l || []).slice().sort((a, b) => String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')) || String(a.nome).localeCompare(String(b.nome))); }
-async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, mListas: S.mListas, mItens: S.mItens, contas: S.contas, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
+async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, mListas: S.mListas, mItens: S.mItens, contas: S.contas, pModelo: S.pModelo, pViagens: S.pViagens, pItens: S.pItens, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
 async function carregarCache() {
-  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.mListas = d.mListas || []; S.mItens = d.mItens || []; S.contas = d.contas || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
+  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.mListas = d.mListas || []; S.mItens = d.mItens || []; S.contas = d.contas || []; S.pModelo = d.pModelo || []; S.pViagens = d.pViagens || []; S.pItens = d.pItens || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
 }
 
 /* =================== Comunicação com o Apps Script =================== */
@@ -738,6 +759,7 @@ async function sincronizar(silencioso) {
     S.pessoas = ordenarPessoas(j.pessoas); S.registros = j.registros || []; S.links = j.links || {};
     S.episodios = j.episodios || []; S.medicoes = j.medicoes || [];
     S.mListas = j.mercadoListas || []; S.mItens = j.mercadoItens || []; S.contas = j.contas || [];
+    S.semPraia = !('praiaModelo' in j); S.pModelo = j.praiaModelo || []; S.pViagens = j.praiaViagens || []; S.pItens = j.praiaItens || [];
     S.fila.forEach(aplicarOpLocal);
     S.ultimaSync = Date.now();
     await salvarCache();
@@ -968,6 +990,8 @@ function viewHome() {
       <span class="mod-ic">${ic('wallet', 25)}</span><span class="mod-txt"><span class="mod-nome">Contas a pagar</span><span class="mod-qtd">${(() => { const ab = contasAbertas(); if (!S.contas.length) return 'Cadastre as contas do mês'; const atr = ab.filter((c) => diasAte(c.vencimento) < 0).length; const sem = ab.filter((c) => { const d = diasAte(c.vencimento); return d >= 0 && d <= 7; }).length; if (!atr && !sem) return 'Tudo em dia'; return [atr ? plural(atr, 'atrasada', 'atrasadas') : '', sem ? `${sem} nos próximos 7 dias` : ''].filter(Boolean).join(' · '); })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     <button class="mod-card largo" data-acao="mercado" style="--c:${COR_MERC}">
       <span class="mod-ic">${ic('cart', 25)}</span><span class="mod-txt"><span class="mod-nome">Mercado</span><span class="mod-qtd">${(() => { const L = listaAberta(); if (!L) return 'Nenhuma lista aberta'; const its = itensDa(L.id); const c = its.filter((i) => i.comprado).length; return `Próxima compra: ${plural(its.length, 'item', 'itens')}${c ? ` · ${c} no carrinho` : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
+    <button class="mod-card largo" data-acao="praia" style="--c:${COR_PRAIA}">
+      <span class="mod-ic">${ic('praia', 25)}</span><span class="mod-txt"><span class="mod-nome">Casa de praia</span><span class="mod-qtd">${(() => { const v = viagemAberta(); if (!v) return 'Monte o checklist do que levar'; const its = itensP(v.id); const ok = its.filter((x) => x.marcado).length; return `${ehISO(v.ida) ? 'Ida ' + fmtData(v.ida).slice(0, 5) + ' · ' : ''}${ok} de ${its.length} na mala`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     ${Object.entries(MOD).filter(([k]) => k !== 'saude').map(([k, m]) => `<button class="mod-card" data-acao="abrir-mod" data-mod="${k}" style="--c:${m.cor}">
       <span class="mod-ic">${ic(m.icone, 25)}</span><span class="mod-nome">${m.nome}</span><span class="mod-qtd">${plural(qtd(k), 'item', 'itens')}</span></button>`).join('')}
   </section>
@@ -2201,6 +2225,11 @@ function aplicarOpLocal(op) {
   else if (op.acao === 'excluirItensMercado') S.mItens = S.mItens.filter((x) => !op.dados.ids.includes(x.id));
   else if (op.acao === 'salvarContas') op.dados.contas.forEach((c) => upsertLista(S.contas, c));
   else if (op.acao === 'excluirContas') S.contas = S.contas.filter((x) => !op.dados.ids.includes(x.id));
+  else if (op.acao === 'salvarPraia') op.dados.lista.forEach((o) => upsertLista(listaP(op.dados.tipo), o));
+  else if (op.acao === 'excluirPraia') {
+    const t = op.dados.tipo, ids = op.dados.ids; setListaP(t, listaP(t).filter((x) => !ids.includes(x.id)));
+    if (t === 'viagens') S.pItens = S.pItens.filter((x) => !ids.includes(x.viagemId));
+  }
 }
 async function enfileirar(acao, dados) {
   const op = { id: novoIdLocal(), acao, dados };
@@ -2839,6 +2868,446 @@ function abrirFormConta(id, nomeIni) {
   if (!orig) setTimeout(() => { const i = $(c.nome ? '#cf-venc' : '#cf-nome', f); if (i) i.focus(); }, 80);
 }
 
+/* =================== Casa de praia (checklist da mala) =================== */
+const COR_PRAIA = '#2A7FA8';
+const REGRAS_P = [['dia', 'Por dia'], ['noite', 'Por noite'], ['cada2', 'A cada 2 dias'], ['viagem', 'Na viagem toda'], ['domingo', 'Por domingo'], ['sedomingo', 'Se tiver domingo']];
+const FEMININOS = ['ariane', 'alice', 'beatriz', 'isabel', 'isabelle', 'raquel', 'ester', 'esther', 'rute', 'ruth', 'miriam', 'nicole', 'yasmin', 'ingrid', 'helen', 'ellen', 'ines', 'lais', 'thais', 'sophie', 'denise', 'simone', 'elaine', 'michele', 'jaqueline', 'liz', 'isis'];
+const emailEu = () => (S.usuario && S.usuario.email) || '';
+const listaP = (t) => ({ modelo: S.pModelo, viagens: S.pViagens, itens: S.pItens }[t]);
+function setListaP(t, l) { if (t === 'modelo') S.pModelo = l; else if (t === 'viagens') S.pViagens = l; else S.pItens = l; }
+const ordemNum = (x) => parseFloat(x.ordem) || 0;
+const quemDe = (v) => String((v && v.quem) || '').split(',').map((s) => s.trim()).filter(Boolean);
+const diaSemCurto = (iso) => capitalizar(DIAS_SEM[new Date(msLocal(iso)).getDay()].slice(0, 3));
+
+function viagemAberta() { return S.pViagens.filter((v) => v.status !== 'concluida').sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))[0] || null; }
+function itensP(vid) { return S.pItens.filter((i) => i.viagemId === vid && parseNum(i.qtd) !== 0).sort((a, b) => ordemNum(a) - ordemNum(b) || String(a.nome).localeCompare(String(b.nome), 'pt-BR')); }
+function contarDiasP(ida, volta) {
+  if (!ehISO(ida) || !ehISO(volta) || volta < ida) return null;
+  const dias = Math.round((utc(volta) - utc(ida)) / 864e5) + 1;
+  let domingos = 0;
+  for (let i = 0; i < dias; i++) if (new Date(utc(ida) + i * 864e5).getUTCDay() === 0) domingos++;
+  return { dias, domingos };
+}
+function proximaSexta() { const h = hojeISO(); const d = new Date(msLocal(h)).getDay(); return addPeriodo(h, { d: (5 - d + 7) % 7 }); }
+function qtdPelaRegra(m, v) {
+  const q = parseNum(m.qtd) || 1, d = Math.max(1, parseInt(v.dias, 10) || 1), dom = Math.max(0, parseInt(v.domingos, 10) || 0);
+  switch (m.regra) {
+    case 'dia': return Math.ceil(q * d);
+    case 'noite': return Math.ceil(q * (d - 1));
+    case 'cada2': return Math.ceil(q * Math.ceil(d / 2));
+    case 'domingo': return Math.ceil(q * dom);
+    case 'sedomingo': return dom > 0 ? Math.ceil(q) : 0;
+    default: return Math.ceil(q);
+  }
+}
+function rotuloRegra(m) {
+  const q = fmtMed(parseNum(m.qtd) || 1, 2);
+  return { dia: `${q} por dia`, noite: `${q} por noite`, cada2: `${q} a cada 2 dias`, viagem: `${q} na viagem`, domingo: `${q} por domingo`, sedomingo: `${q} se tiver domingo` }[m.regra] || `${q} na viagem`;
+}
+function periodoP(v) {
+  const d = parseInt(v.dias, 10) || 1, dom = parseInt(v.domingos, 10) || 0;
+  const datas = ehISO(v.ida) ? `${diaSemCurto(v.ida)}, ${fmtData(v.ida).slice(0, 5)}${ehISO(v.volta) && v.volta !== v.ida ? ` a ${diaSemCurto(v.volta)}, ${fmtData(v.volta).slice(0, 5)}` : ''}` : '';
+  return [datas, plural(d, 'dia'), dom ? plural(dom, 'domingo') : 'sem domingo'].filter(Boolean).join(' · ');
+}
+
+/* lista padrão sugerida (dá para mudar tudo depois) */
+function perfilP(p) {
+  const anos = ehISO(p.nascimento) ? (utc(hojeISO()) - utc(p.nascimento)) / (365.25 * 864e5) : null;
+  const n = norm(primeiroNome(p.nome));
+  return { crianca: anos != null && anos < 12, fralda: anos != null && anos < 3, mamadeira: anos != null && anos < 2, fem: /a$/.test(n) || FEMININOS.includes(n) };
+}
+function sugestoesP(quem) {
+  const L = []; const add = (nome, regra, qtd) => L.push({ nome, regra, qtd: String(qtd) });
+  if (quem === 'geral') {
+    const perf = S.pessoas.map(perfilP); const cri = perf.some((f) => f.crianca), fr = perf.some((f) => f.fralda);
+    add('Protetor solar', 'viagem', 1);
+    if (cri) add('Protetor solar infantil', 'viagem', 1);
+    add('Repelente', 'viagem', 1);
+    add('Farmacinha (antitérmico, antialérgico e termômetro)', 'viagem', 1);
+    add('Documentos e carteirinhas do plano de saúde', 'viagem', 1);
+    add('Carregadores de celular', 'viagem', 1);
+    add('Escovas de dente e pasta', 'viagem', 1);
+    if (fr) { add('Lenço umedecido', 'viagem', 2); add('Pomada para assadura', 'viagem', 1); }
+    if (cri) add('Brinquedos de praia (balde e pá)', 'viagem', 1);
+    add('Sacola para roupa suja', 'viagem', 1);
+    add('Lanche e água para a estrada', 'viagem', 1);
+    return L;
+  }
+  const p = pessoaPorId(quem); if (!p) return L;
+  const f = perfilP(p);
+  if (f.crianca) {
+    add('Roupa do dia', 'dia', 2);
+    if (f.fralda) { add('Fraldas', 'dia', 6); add('Fralda de água', 'dia', 2); } else add(f.fem ? 'Calcinha' : 'Cueca', 'dia', 2);
+    add('Roupa de dormir', 'noite', 1);
+    add(f.fem ? 'Maiô ou biquíni' : 'Sunga', 'viagem', 2);
+    add('Chapéu ou boné', 'viagem', 1);
+    add('Sandália ou chinelo', 'viagem', 1);
+    add('Casaquinho', 'viagem', 1);
+    add('Toalha', 'viagem', 1);
+    if (f.mamadeira) add('Mamadeira e leite', 'viagem', 1);
+    add('Roupa de domingo', 'domingo', 1);
+    add('Meia', 'domingo', 1);
+    add('Sapato de domingo', 'sedomingo', 1);
+  } else if (f.fem) {
+    add('Roupa de ficar de boa', 'dia', 1);
+    add('Calcinha', 'dia', 1);
+    add('Sutiã', 'cada2', 1);
+    add('Roupa de dormir', 'cada2', 1);
+    add('Biquíni ou maiô', 'viagem', 2);
+    add('Saída de praia', 'viagem', 1);
+    add('Chinelo', 'viagem', 1);
+    add('Óculos de sol', 'viagem', 1);
+    add('Nécessaire', 'viagem', 1);
+    add('Toalha de banho', 'viagem', 1);
+    add('Toalha de praia', 'viagem', 1);
+    add('Roupa de domingo', 'domingo', 1);
+    add('Sapato de domingo', 'sedomingo', 1);
+  } else {
+    add('Roupa de ficar de boa', 'dia', 1);
+    add('Cueca', 'dia', 1);
+    add('Roupa de dormir', 'cada2', 1);
+    add('Bermuda ou sunga de praia', 'viagem', 2);
+    add('Chinelo', 'viagem', 1);
+    add('Óculos de sol', 'viagem', 1);
+    add('Nécessaire', 'viagem', 1);
+    add('Toalha de banho', 'viagem', 1);
+    add('Toalha de praia', 'viagem', 1);
+    add('Camisa de domingo', 'domingo', 1);
+    add('Calça de domingo', 'domingo', 1);
+    add('Gravata', 'sedomingo', 1);
+    add('Cinto', 'sedomingo', 1);
+    add('Meia', 'domingo', 1);
+    add('Sapato de domingo', 'sedomingo', 1);
+  }
+  return L;
+}
+async function criarSugestoesP(quens) {
+  const base = S.pModelo.reduce((mx, m) => Math.max(mx, ordemNum(m) < 1e9 ? ordemNum(m) : 0), 0);
+  const lista = []; let n = base;
+  quens.forEach((q) => sugestoesP(q).forEach((s) => { n++; lista.push(Object.assign({ id: novoIdLocal(), quem: q, ordem: String(n), criadoPor: emailEu() }, s)); }));
+  if (lista.length) await enfileirar('salvarPraia', { tipo: 'modelo', lista });
+  return lista.length;
+}
+
+/* aplica a lista padrão na viagem: cria, atualiza e tira itens conforme dias, domingos e quem vai */
+function planoViagemP(v) {
+  const quem = quemDe(v); const atuais = S.pItens.filter((i) => i.viagemId === v.id);
+  const salvar = [], excluir = [];
+  S.pModelo.forEach((m) => {
+    if (atuais.some((i) => i.modeloId === 'x:' + m.id)) return; // ajustado à mão nesta viagem
+    const q = (m.quem === 'geral' || quem.includes(m.quem)) ? qtdPelaRegra(m, v) : 0;
+    const ex = atuais.find((i) => i.modeloId === m.id);
+    if (ex) {
+      if (q <= 0) excluir.push(ex.id);
+      else if (String(q) !== String(ex.qtd) || ex.nome !== m.nome || ex.quem !== m.quem || String(ex.ordem) !== String(m.ordem)) salvar.push(Object.assign({}, ex, { qtd: String(q), nome: m.nome, quem: m.quem, ordem: m.ordem }));
+    } else if (q > 0) salvar.push({ id: novoIdLocal(), viagemId: v.id, nome: m.nome, quem: m.quem, qtd: String(q), marcado: false, ordem: m.ordem, modeloId: m.id, criadoPor: emailEu() });
+  });
+  atuais.forEach((i) => { if (i.modeloId && !i.modeloId.startsWith('x:') && !S.pModelo.some((m) => m.id === i.modeloId)) excluir.push(i.id); });
+  return { salvar, excluir };
+}
+async function aplicarPlanoP(v) {
+  if (!v) return;
+  const p = planoViagemP(v);
+  if (p.salvar.length) await enfileirar('salvarPraia', { tipo: 'itens', lista: p.salvar });
+  if (p.excluir.length) await enfileirar('excluirPraia', { tipo: 'itens', ids: p.excluir });
+}
+
+function gruposP(quemIds, itens) {
+  const ids = ordenarPessoas(S.pessoas).map((p) => p.id).filter((id) => quemIds.includes(id) || itens.some((i) => i.quem === id));
+  const g = ids.map((id) => ({ quem: id, pessoa: pessoaPorId(id), nome: primeiroNome(pessoaPorId(id).nome), itens: itens.filter((i) => i.quem === id) }));
+  g.push({ quem: 'geral', pessoa: null, nome: 'Geral', itens: itens.filter((i) => !ids.includes(i.quem)) });
+  return g;
+}
+const cabGrupoP = (g, extra) => `<h2 class="sec p-sec">${g.pessoa ? avatar(g.pessoa, 26) : `<span class="p-geral">${ic('praia', 16)}</span>`} ${esc(g.nome)} ${extra || ''}</h2>`;
+function htmlItemP(i) {
+  const q = parseNum(i.qtd) || 1;
+  return `<div class="m-item ${i.marcado ? 'ok' : ''}">
+    <button class="m-check" data-acao="p-toggle" data-id="${esc(i.id)}" aria-label="${i.marcado ? 'Desmarcar' : 'Marcar como na mala'}">${i.marcado ? ic('check', 18) : ''}</button>
+    <button class="m-info" data-acao="p-item" data-id="${esc(i.id)}"><b>${esc(i.nome)}</b></button>
+    ${q > 1 ? `<span class="p-qtd">${fmtMed(q, 1)}</span>` : ''}
+  </div>`;
+}
+
+function htmlPraiaViagem(el) {
+  const v = viagemAberta();
+  if (!v) return `<div class="vazio">${ic('praia')}<b>Nenhuma viagem montada</b>Informe a ida, a volta e se vai ter domingo. O app monta o checklist do que levar para cada um.</div>
+    <button class="btn btn-pri p-larga" data-acao="p-nova">${ic('plus')} Montar checklist da viagem</button>`;
+  const its = itensP(v.id); const ok = its.filter((i) => i.marcado).length;
+  const pct = its.length ? Math.round(ok / its.length * 100) : 0;
+  const grupos = gruposP(quemDe(v), its);
+  return `<div class="card m-resumo">
+      <div class="m-res-top"><b>${esc(v.titulo || 'Casa de praia')}</b><button class="p-link" data-acao="p-editar-viagem" data-id="${esc(v.id)}">${ic('edit', 15)} Editar</button></div>
+      <div class="p-datas">${ic('calendar', 15)} ${periodoP(v)}</div>
+      <div class="m-barra"><i style="width:${pct}%;background:${COR_PRAIA}"></i></div>
+      <div class="m-res-num"><span>Na mala: <b>${ok} de ${its.length}</b></span><span>${ok === its.length && its.length ? 'Tudo pronto!' : pct + '%'}</span></div>
+    </div>
+    <label class="check-linha"><input type="checkbox" id="p-ocultar" ${el._ocultar ? 'checked' : ''}> Esconder o que já está na mala</label>
+    ${grupos.map((g) => {
+      const vis = el._ocultar ? g.itens.filter((i) => !i.marcado) : g.itens; const n = g.itens.filter((i) => i.marcado).length;
+      return `${cabGrupoP(g, g.itens.length ? `<span class="pill" style="background:${n === g.itens.length ? 'var(--olive)' : COR_PRAIA}">${n}/${g.itens.length}</span>` : '')}
+      <div class="m-lista">${vis.map(htmlItemP).join('')}${g.itens.length && !vis.length ? `<div class="p-tudo">${ic('check', 16)} Tudo na mala</div>` : ''}
+      <button class="p-add" data-acao="p-add" data-quem="${esc(g.quem)}">${ic('plus', 18)} Adicionar ${g.pessoa ? 'para ' + esc(g.nome) : 'item geral'}</button></div>`;
+    }).join('')}
+    <button class="btn btn-sec p-larga" data-acao="p-concluir" data-id="${esc(v.id)}">${ic('check')} Concluir viagem</button>`;
+}
+
+function htmlPraiaModelo() {
+  if (!S.pModelo.length) return `<div class="vazio">${ic('note')}<b>Lista padrão vazia</b>É a lista de tudo que costumam levar. O app calcula as quantidades pelos dias e domingos de cada viagem.</div>
+    <button class="btn btn-pri p-larga" data-acao="p-sugerir" data-quem="todos">${ic('star')} Criar lista sugerida</button>`;
+  const mods = S.pModelo.slice().sort((a, b) => ordemNum(a) - ordemNum(b));
+  const grupos = gruposP(S.pessoas.map((p) => p.id), mods);
+  return `<p class="dica-linha" style="margin-bottom:4px">O que entra em toda viagem. Mudanças aqui já valem para a viagem aberta.</p>
+    ${grupos.map((g) => `${cabGrupoP(g, g.itens.length ? `<span class="pill" style="background:${COR_PRAIA}">${g.itens.length}</span>` : '')}
+      <div class="m-lista">${g.itens.map((m) => `<button class="p-mod" data-acao="p-mod" data-id="${esc(m.id)}"><span><b>${esc(m.nome)}</b><small>${rotuloRegra(m)}</small></span>${ic('chev', 16)}</button>`).join('')}
+      ${!g.itens.length ? `<button class="p-add" data-acao="p-sugerir" data-quem="${esc(g.quem)}">${ic('star', 18)} Sugerir itens ${g.pessoa ? 'para ' + esc(g.nome) : 'gerais'}</button>` : ''}
+      <button class="p-add" data-acao="p-mod-novo" data-quem="${esc(g.quem)}">${ic('plus', 18)} Adicionar item</button></div>`).join('')}`;
+}
+
+function htmlPraiaAnteriores() {
+  const l = S.pViagens.filter((v) => v.status === 'concluida').sort((a, b) => String(b.ida).localeCompare(String(a.ida)));
+  if (!l.length) return `<div class="vazio-mini">${ic('clock')} As viagens concluídas aparecem aqui.</div>`;
+  return `<div class="card m-tab">${l.map((v) => { const its = itensP(v.id); const ok = its.filter((i) => i.marcado).length;
+    return `<button class="m-tab-l" data-acao="p-ver" data-id="${esc(v.id)}" style="width:100%;text-align:left"><span><b>${esc(v.titulo || 'Casa de praia')}</b><small>${periodoP(v)}</small></span><small>${ok}/${its.length}</small></button>`; }).join('')}</div>`;
+}
+
+function abrirPraia(aba) {
+  const el = abrirOverlay('praia'); el._aba = aba || 'viagem'; el._ocultar = false;
+  el._render = () => {
+    const corpo = el._aba === 'viagem' ? htmlPraiaViagem(el) : el._aba === 'modelo' ? htmlPraiaModelo() : htmlPraiaAnteriores();
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Casa de praia</span><button class="btn-ic ${S.sincronizando ? 'girando' : ''}" data-acao="sync" aria-label="Atualizar">${ic('refresh')}</button></div>
+    <div class="ov-corpo"><div class="ov-in">
+      ${S.semPraia ? `<div class="aviso-fila">O servidor ainda não tem a Casa de praia. Atualize o Code.gs no Apps Script e publique uma nova versão.</div>` : ''}
+      <div class="seg-mini">${[['viagem', 'Viagem'], ['modelo', 'Lista padrão'], ['anteriores', 'Anteriores']].map(([k, t]) => `<button data-pt="${k}" class="${el._aba === k ? 'sel' : ''}">${t}</button>`).join('')}</div>
+      <div class="aviso-fila" ${S.fila.length ? '' : 'hidden'}>${plural(S.fila.length, 'alteração', 'alterações')} aguardando internet</div>
+      ${corpo}
+    </div></div>`;
+    const oc = $('#p-ocultar', el);
+    if (oc) oc.addEventListener('change', () => { el._ocultar = oc.checked; el._render(); });
+  };
+  el.addEventListener('click', (ev) => { const t = ev.target.closest('[data-pt]'); if (t) { el._aba = t.dataset.pt; el._render(); $('.ov-corpo', el).scrollTop = 0; } });
+  el._timer = setInterval(() => { if (document.visibilityState === 'visible' && !$('.modal-fundo')) { enviarFila(); sincronizar(true); } }, 30000);
+  el._aoFechar = () => clearInterval(el._timer);
+  el._render();
+  enviarFila(); sincronizar(true);
+}
+
+async function toggleItemP(id) {
+  const i = S.pItens.find((x) => x.id === id); if (!i) return;
+  await enfileirar('salvarPraia', { tipo: 'itens', lista: [Object.assign({}, i, { marcado: !i.marcado })] });
+  renderTudo();
+}
+
+/* pedaços de formulário reaproveitados */
+const stepperP = (id, val, rot) => `<div><label class="rot">${rot}</label><div class="m-qtd p-cont"><button type="button" class="btn-ic" data-st="${id}" data-d="-1" aria-label="Menos">${ic('minus')}</button><input class="inp" id="${id}" inputmode="decimal" value="${esc(val)}"><button type="button" class="btn-ic" data-st="${id}" data-d="1" aria-label="Mais">${ic('plus')}</button></div></div>`;
+function passoStepper(f, t) {
+  const b = t.closest('[data-st]'); if (!b) return null;
+  const inp = $('#' + b.dataset.st, f); const min = inp.id === 'pv-dias' ? 1 : (inp.id === 'pv-dom' ? 0 : 1);
+  inp.value = String(Math.max(min, Math.round((parseNum(inp.value) || 0) + Number(b.dataset.d))));
+  return inp;
+}
+const chipsQuemP = (sel, comGeral, multi) => `<div class="chips wrap">${ordenarPessoas(S.pessoas).map((p) => `<button type="button" class="chip ${(multi ? sel.includes(p.id) : sel === p.id) ? 'sel' : ''}" data-quem="${esc(p.id)}"><span class="dot" style="--c:${esc(p.cor || CORES[0])}"></span>${esc(primeiroNome(p.nome))}</button>`).join('')}${comGeral ? `<button type="button" class="chip ${sel === 'geral' ? 'sel' : ''}" data-quem="geral">Geral</button>` : ''}</div>`;
+
+function abrirFormViagemP(id) {
+  const orig = id ? S.pViagens.find((x) => x.id === id) : null;
+  const ult = S.pViagens.slice().sort((a, b) => String(b.criadoEm).localeCompare(String(a.criadoEm)))[0];
+  const ida0 = proximaSexta(), volta0 = addPeriodo(ida0, { d: 2 });
+  const st = orig ? { titulo: orig.titulo, ida: orig.ida, volta: orig.volta, dias: parseInt(orig.dias, 10) || 1, domingos: parseInt(orig.domingos, 10) || 0, quem: quemDe(orig) }
+    : Object.assign({ titulo: (ult && ult.titulo) || 'Casa de praia', ida: ida0, volta: volta0, quem: ult ? quemDe(ult).filter((x) => pessoaPorId(x)) : [] }, contarDiasP(ida0, volta0));
+  if (!st.quem.length) st.quem = S.pessoas.map((p) => p.id);
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  f.innerHTML = `<div class="modal folha">
+    <h3>${orig ? 'Editar viagem' : 'Nova viagem'}</h3>
+    <label class="rot" style="margin-top:8px">Para onde</label><input class="inp" id="pv-tit" value="${esc(st.titulo)}" placeholder="Casa de praia">
+    <div class="duas">
+      <div><label class="rot">Ida</label><input class="inp" type="date" id="pv-ida" value="${esc(st.ida)}"></div>
+      <div><label class="rot">Volta</label><input class="inp" type="date" id="pv-volta" value="${esc(st.volta)}"></div>
+    </div>
+    <div class="duas">${stepperP('pv-dias', st.dias, 'Dias lá')}${stepperP('pv-dom', st.domingos, 'Domingos')}</div>
+    <p class="m-sub" id="pv-info"></p>
+    <label class="rot">Quem vai</label>
+    <div id="pv-quem">${chipsQuemP(st.quem, false, true)}</div>
+    <div class="modal-bt" style="margin-top:18px">${orig ? `<button class="btn btn-sec" data-r="del">${ic('trash', 18)} Excluir</button>` : `<button class="btn btn-sec" data-r="0">Cancelar</button>`}<button class="btn btn-pri" data-r="1">${orig ? 'Salvar' : 'Montar checklist'}</button></div>
+  </div>`;
+  const info = () => {
+    const d = Math.max(1, parseInt($('#pv-dias', f).value, 10) || 1), dom = Math.max(0, parseInt($('#pv-dom', f).value, 10) || 0);
+    $('#pv-info', f).innerHTML = `${plural(d - 1, 'noite')} · ${dom ? `<b>${plural(dom, 'domingo')}</b>: entra a roupa de domingo` : 'sem roupa de domingo'}`;
+  };
+  const datas = () => { const c = contarDiasP($('#pv-ida', f).value, $('#pv-volta', f).value); if (c) { $('#pv-dias', f).value = c.dias; $('#pv-dom', f).value = c.domingos; } info(); };
+  $('#pv-ida', f).addEventListener('change', () => { const i = $('#pv-ida', f).value, vv = $('#pv-volta', f); if (ehISO(i) && (!ehISO(vv.value) || vv.value < i)) vv.value = i; datas(); });
+  $('#pv-volta', f).addEventListener('change', datas);
+  ['pv-dias', 'pv-dom'].forEach((x) => $('#' + x, f).addEventListener('input', info));
+  f.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    if (passoStepper(f, t)) { info(); return; }
+    const q = t.closest('[data-quem]'); if (q) { const k = q.dataset.quem; st.quem = st.quem.includes(k) ? st.quem.filter((x) => x !== k) : st.quem.concat(k); q.classList.toggle('sel', st.quem.includes(k)); return; }
+    const r = t.closest('[data-r]');
+    if (!r) { if (t === f) f.remove(); return; }
+    if (r.dataset.r === '0') { f.remove(); return; }
+    if (r.dataset.r === 'del') {
+      f.remove();
+      if (!(await confirmar('Excluir viagem?', 'O checklist desta viagem será apagado. A lista padrão continua.', 'Excluir', true))) return;
+      await enfileirar('excluirPraia', { tipo: 'viagens', ids: [orig.id] }); renderTudo(); toast('Viagem excluída.'); return;
+    }
+    const ida = $('#pv-ida', f).value, volta = $('#pv-volta', f).value || ida;
+    if (!ehISO(ida)) return toast('Informe a data de ida.', 'erro');
+    if (volta < ida) return toast('A volta precisa ser depois da ida.', 'erro');
+    if (!st.quem.length) return toast('Escolha quem vai.', 'erro');
+    const v = Object.assign({}, orig || { id: novoIdLocal(), status: 'aberta', concluidaEm: '', obs: '', criadoPor: emailEu(), criadoEm: new Date().toISOString() }, {
+      titulo: String($('#pv-tit', f).value || '').trim() || 'Casa de praia', ida, volta,
+      dias: String(Math.max(1, parseInt($('#pv-dias', f).value, 10) || 1)), domingos: String(Math.max(0, parseInt($('#pv-dom', f).value, 10) || 0)),
+      quem: ordenarPessoas(S.pessoas).map((p) => p.id).filter((x) => st.quem.includes(x)).join(',')
+    });
+    f.remove();
+    await enfileirar('salvarPraia', { tipo: 'viagens', lista: [v] });
+    let novos = 0;
+    if (!S.pModelo.length) novos = await criarSugestoesP(['geral'].concat(S.pessoas.map((p) => p.id)));
+    else { const faltam = quemDe(v).filter((x) => !S.pModelo.some((m) => m.quem === x)); if (faltam.length) novos = await criarSugestoesP(faltam); }
+    await aplicarPlanoP(S.pViagens.find((x) => x.id === v.id));
+    renderTudo();
+    toast(orig ? 'Viagem atualizada.' : (novos ? 'Checklist pronto. Ajuste a lista padrão quando quiser.' : 'Checklist pronto.'), 'ok');
+  });
+  document.body.appendChild(f); info();
+}
+
+function abrirItemP(id) {
+  const i = S.pItens.find((x) => x.id === id); if (!i) return;
+  const ligado = i.modeloId && !i.modeloId.startsWith('x:');
+  let quem = i.quem;
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  f.innerHTML = `<div class="modal folha">
+    <h3>Item da viagem</h3>
+    <label class="rot" style="margin-top:6px">Item</label><input class="inp" id="pi-nome" value="${esc(i.nome)}">
+    ${stepperP('pi-qtd', numParaCampo(i.qtd) || '1', 'Quantidade')}
+    <label class="rot">De quem</label><div>${chipsQuemP(quem, true, false)}</div>
+    ${ligado ? `<p class="dica-linha" style="margin-top:10px">Vem da lista padrão (${rotuloRegra(S.pModelo.find((m) => m.id === i.modeloId) || {})}). O que mudar aqui vale só para esta viagem.</p>` : ''}
+    <div class="modal-bt" style="margin-top:16px"><button class="btn btn-sec" data-r="del">${ic('trash', 18)} Tirar</button><button class="btn btn-pri" data-r="1">Salvar</button></div>
+  </div>`;
+  f.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    if (passoStepper(f, t)) return;
+    const q = t.closest('[data-quem]'); if (q) { quem = q.dataset.quem; $$('[data-quem]', f).forEach((c) => c.classList.toggle('sel', c === q)); return; }
+    const r = t.closest('[data-r]');
+    if (!r) { if (t === f) f.remove(); return; }
+    if (r.dataset.r === 'del') {
+      f.remove();
+      if (i.modeloId) await enfileirar('salvarPraia', { tipo: 'itens', lista: [Object.assign({}, i, { qtd: '0', modeloId: ligado ? 'x:' + i.modeloId : i.modeloId })] });
+      else await enfileirar('excluirPraia', { tipo: 'itens', ids: [i.id] });
+      renderTudo(); toast(i.modeloId ? 'Tirado desta viagem. Para não vir mais, tire da lista padrão.' : 'Item tirado.'); return;
+    }
+    const nome = capitalizar(String($('#pi-nome', f).value || '').trim().replace(/\s+/g, ' '));
+    if (!nome) return toast('Informe o item.', 'erro');
+    const qtd = String(Math.max(1, Math.round(parseNum($('#pi-qtd', f).value) || 1)));
+    f.remove();
+    if (nome === i.nome && qtd === String(i.qtd) && quem === i.quem) return;
+    await enfileirar('salvarPraia', { tipo: 'itens', lista: [Object.assign({}, i, { nome, qtd, quem, modeloId: ligado ? 'x:' + i.modeloId : i.modeloId })] });
+    renderTudo();
+  });
+  document.body.appendChild(f);
+}
+
+/* item da lista padrão (novo ou editar); deViagem = aberto pelo checklist, com opção de ficar só nesta viagem */
+function abrirModeloP(id, quemIni, deViagem) {
+  const orig = id ? S.pModelo.find((x) => x.id === id) : null;
+  const st = orig ? { nome: orig.nome, quem: orig.quem, regra: orig.regra, qtd: numParaCampo(orig.qtd) || '1', sempre: true }
+    : { nome: '', quem: quemIni || 'geral', regra: 'viagem', qtd: '1', sempre: !deViagem };
+  const v = viagemAberta();
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  f.innerHTML = `<div class="modal folha">
+    <h3>${orig ? 'Item da lista padrão' : 'Adicionar item'}</h3>
+    <label class="rot" style="margin-top:6px">Item</label><input class="inp" id="pm-nome" value="${esc(st.nome)}" placeholder="Ex.: Boia" autocomplete="off">
+    <label class="rot">De quem</label><div>${chipsQuemP(st.quem, true, false)}</div>
+    ${deViagem && !orig ? `<label class="switch-linha"><span><b style="color:var(--navy)">${ic('repeat', 16)} Levar sempre</b><small>Entra na lista padrão das próximas viagens.</small></span><input type="checkbox" id="pm-sempre" ${st.sempre ? 'checked' : ''}><i class="switch"></i></label>` : ''}
+    <div id="pm-regra-box" ${st.sempre ? '' : 'hidden'}><label class="rot">Quantidade</label><div class="chips wrap">${REGRAS_P.map(([k, t]) => `<button type="button" class="chip mini ${st.regra === k ? 'sel' : ''}" data-regra="${k}">${t}</button>`).join('')}</div></div>
+    ${stepperP('pm-qtd', st.qtd, st.sempre ? 'Quantos' : 'Quantidade')}
+    <p class="m-sub" id="pm-prev"></p>
+    <div class="modal-bt" style="margin-top:16px">${orig ? `<button class="btn btn-sec" data-r="del">${ic('trash', 18)} Excluir</button>` : `<button class="btn btn-sec" data-r="0">Cancelar</button>`}<button class="btn btn-pri" data-r="1">${orig ? 'Salvar' : 'Adicionar'}</button></div>
+  </div>`;
+  const prev = () => {
+    const el = $('#pm-prev', f); if (!st.sempre) { el.textContent = ''; return; }
+    const m = { regra: st.regra, qtd: $('#pm-qtd', f).value };
+    const base = v || { dias: 3, domingos: 1 };
+    el.innerHTML = `${esc(rotuloRegra(m))} · ${v ? 'nesta viagem' : 'em 3 dias com 1 domingo'}: <b>${qtdPelaRegra(m, base)}</b>`;
+  };
+  $('#pm-qtd', f).addEventListener('input', prev);
+  const sw = $('#pm-sempre', f);
+  if (sw) sw.addEventListener('change', () => { st.sempre = sw.checked; $('#pm-regra-box', f).hidden = !st.sempre; $('#pm-qtd', f).closest('div').previousElementSibling.textContent = st.sempre ? 'Quantos' : 'Quantidade'; prev(); });
+  f.addEventListener('click', async (ev) => {
+    const t = ev.target;
+    if (passoStepper(f, t)) { prev(); return; }
+    const q = t.closest('[data-quem]'); if (q) { st.quem = q.dataset.quem; $$('[data-quem]', f).forEach((c) => c.classList.toggle('sel', c === q)); return; }
+    const rg = t.closest('[data-regra]'); if (rg) { st.regra = rg.dataset.regra; $$('[data-regra]', f).forEach((c) => c.classList.toggle('sel', c === rg)); prev(); return; }
+    const r = t.closest('[data-r]');
+    if (!r) { if (t === f) f.remove(); return; }
+    if (r.dataset.r === '0') { f.remove(); return; }
+    if (r.dataset.r === 'del') {
+      f.remove();
+      if (!(await confirmar('Excluir da lista padrão?', `"${orig.nome}" não entra mais nas próximas viagens${v ? ' e sai da viagem aberta' : ''}.`, 'Excluir', true))) return;
+      await enfileirar('excluirPraia', { tipo: 'modelo', ids: [orig.id] });
+      await aplicarPlanoP(v); renderTudo(); toast('Item excluído da lista padrão.'); return;
+    }
+    const nome = capitalizar(String($('#pm-nome', f).value || '').trim().replace(/\s+/g, ' '));
+    if (!nome) return toast('Informe o item.', 'erro');
+    const qtd = String(Math.max(1, parseNum($('#pm-qtd', f).value) || 1));
+    f.remove();
+    if (!st.sempre) {
+      if (!v) return;
+      await enfileirar('salvarPraia', { tipo: 'itens', lista: [{ id: novoIdLocal(), viagemId: v.id, nome, quem: st.quem, qtd: String(Math.round(+qtd)), marcado: false, ordem: String(Date.now()), modeloId: '', criadoPor: emailEu() }] });
+      renderTudo(); toast('Item adicionado só nesta viagem.', 'ok'); return;
+    }
+    const m = Object.assign({}, orig || { id: novoIdLocal(), ordem: String(Date.now()), criadoPor: emailEu() }, { nome, quem: st.quem, regra: st.regra, qtd });
+    await enfileirar('salvarPraia', { tipo: 'modelo', lista: [m] });
+    await aplicarPlanoP(v);
+    renderTudo(); toast(orig ? 'Lista padrão atualizada.' : (deViagem ? 'Adicionado na viagem e na lista padrão.' : 'Adicionado na lista padrão.'), 'ok');
+  });
+  document.body.appendChild(f); prev();
+  if (!orig) setTimeout(() => { const i = $('#pm-nome', f); if (i) i.focus(); }, 80);
+}
+
+async function sugerirP(quem) {
+  const quens = quem === 'todos' ? ['geral'].concat(ordenarPessoas(S.pessoas).map((p) => p.id)) : [quem];
+  const n = await criarSugestoesP(quens);
+  await aplicarPlanoP(viagemAberta());
+  renderTudo();
+  toast(n ? `${plural(n, 'item sugerido', 'itens sugeridos')}. Toque em um item para mudar.` : 'Nada para sugerir.', 'ok');
+}
+
+async function concluirViagemP(id) {
+  const v = S.pViagens.find((x) => x.id === id); if (!v) return;
+  const falta = itensP(id).filter((i) => !i.marcado).length;
+  if (!(await confirmar('Concluir viagem?', falta ? `Ainda ${falta === 1 ? 'tem 1 item' : `tem ${falta} itens`} sem marcar. A viagem vai para Anteriores.` : 'A viagem vai para Anteriores. Na próxima, é só montar outro checklist.', 'Concluir'))) return;
+  await enfileirar('salvarPraia', { tipo: 'viagens', lista: [Object.assign({}, v, { status: 'concluida', concluidaEm: hojeISO() })] });
+  renderTudo(); toast('Viagem concluída. Boa praia!', 'ok');
+}
+
+function verViagemP(id) {
+  const v = S.pViagens.find((x) => x.id === id); if (!v) return;
+  const its = itensP(id); const falta = its.filter((i) => !i.marcado);
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  f.innerHTML = `<div class="modal folha">
+    <h3>${esc(v.titulo || 'Casa de praia')}</h3>
+    <p class="m-sub" style="margin-top:2px">${periodoP(v)}</p>
+    <p class="m-sub">${its.length - falta.length} de ${plural(its.length, 'item', 'itens')} marcados</p>
+    ${falta.length ? `<label class="rot">Ficaram sem marcar</label><div class="ct-hist">${falta.map((i) => `<span>${esc(i.nome)}${(parseNum(i.qtd) || 1) > 1 ? ` <small>${fmtMed(parseNum(i.qtd), 1)}</small>` : ''}</span>`).join('')}</div>` : ''}
+    <div class="modal-bt" style="margin-top:16px"><button class="btn btn-sec" data-r="del">${ic('trash', 18)} Excluir</button>${viagemAberta() ? `<button class="btn btn-pri" data-r="0">Fechar</button>` : `<button class="btn btn-pri" data-r="abrir">Reabrir</button>`}</div>
+  </div>`;
+  f.addEventListener('click', async (ev) => {
+    const r = ev.target.closest('[data-r]');
+    if (!r) { if (ev.target === f) f.remove(); return; }
+    f.remove();
+    if (r.dataset.r === 'del') {
+      if (!(await confirmar('Excluir viagem?', 'O checklist desta viagem será apagado.', 'Excluir', true))) return;
+      await enfileirar('excluirPraia', { tipo: 'viagens', ids: [v.id] }); renderTudo(); return;
+    }
+    if (r.dataset.r === 'abrir') {
+      await enfileirar('salvarPraia', { tipo: 'viagens', lista: [Object.assign({}, v, { status: 'aberta', concluidaEm: '' })] });
+      const ov = pilha.find((x) => x.classList.contains('ov-praia')); if (ov) ov._aba = 'viagem';
+      renderTudo();
+    }
+  });
+  document.body.appendChild(f);
+}
+
 /* =================== Importar pacote (.zip com manifest.json) =================== */
 let jszipPromessa = null;
 function carregarJSZip() {
@@ -3027,6 +3496,17 @@ document.addEventListener('click', async (e) => {
     case 'saude-pessoa': abrirSaude(id); break;
     case 'mercado': abrirMercado('lista'); break;
     case 'contas': abrirContas(); break;
+    case 'praia': abrirPraia('viagem'); break;
+    case 'p-nova': abrirFormViagemP(null); break;
+    case 'p-editar-viagem': abrirFormViagemP(id); break;
+    case 'p-toggle': toggleItemP(id); break;
+    case 'p-item': abrirItemP(id); break;
+    case 'p-add': abrirModeloP(null, t.dataset.quem, true); break;
+    case 'p-mod': abrirModeloP(id, null, false); break;
+    case 'p-mod-novo': abrirModeloP(null, t.dataset.quem, false); break;
+    case 'p-sugerir': sugerirP(t.dataset.quem); break;
+    case 'p-concluir': concluirViagemP(id); break;
+    case 'p-ver': verViagemP(id); break;
     case 'importar': { const ip = $('#in-pacote'); if (ip) ip.click(); break; }
     case 'ct-toggle': toggleConta(id); break;
     case 'ct-editar': abrirFormConta(id); break;

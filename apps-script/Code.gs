@@ -27,8 +27,15 @@ const COLS_M_ITENS = ['id', 'listaId', 'nome', 'qtd', 'unidade', 'preco', 'compr
 const ABA_CONTAS = 'Contas';
 const COLS_CONTAS = ['id', 'nome', 'vencimento', 'dia', 'repetir', 'valor', 'pago', 'pagoEm', 'serieId', 'proximaId', 'obs',
   'criadoPor', 'criadoEm', 'atualizadoEm'];
+const ABA_P_MODELO = 'PraiaModelo';
+const ABA_P_VIAGENS = 'PraiaViagens';
+const ABA_P_ITENS = 'PraiaItens';
+const COLS_P_MODELO = ['id', 'nome', 'quem', 'regra', 'qtd', 'ordem', 'criadoPor', 'criadoEm', 'atualizadoEm'];
+const COLS_P_VIAGENS = ['id', 'titulo', 'ida', 'volta', 'dias', 'domingos', 'quem', 'status', 'concluidaEm', 'obs',
+  'criadoPor', 'criadoEm', 'atualizadoEm'];
+const COLS_P_ITENS = ['id', 'viagemId', 'nome', 'quem', 'qtd', 'marcado', 'ordem', 'modeloId', 'criadoPor', 'criadoEm', 'atualizadoEm'];
 const COLS_JSON = ['emergencia', 'arquivos', 'eventos'];
-const COLS_BOOL = ['essencial', 'comprado', 'pago'];
+const COLS_BOOL = ['essencial', 'comprado', 'pago', 'marcado'];
 const ESTRUTURA = {};
 ESTRUTURA[ABA_PESSOAS] = COLS_PESSOAS;
 ESTRUTURA[ABA_REGISTROS] = COLS_REGISTROS;
@@ -37,6 +44,9 @@ ESTRUTURA[ABA_CRESC] = COLS_CRESC;
 ESTRUTURA[ABA_M_LISTAS] = COLS_M_LISTAS;
 ESTRUTURA[ABA_M_ITENS] = COLS_M_ITENS;
 ESTRUTURA[ABA_CONTAS] = COLS_CONTAS;
+ESTRUTURA[ABA_P_MODELO] = COLS_P_MODELO;
+ESTRUTURA[ABA_P_VIAGENS] = COLS_P_VIAGENS;
+ESTRUTURA[ABA_P_ITENS] = COLS_P_ITENS;
 
 const MODULOS = {
   documentos: 'Documentos',
@@ -177,6 +187,8 @@ function rotear_(req) {
     case 'excluirListaMercado': return excluirListaMercado_(req.id);
     case 'salvarContas': return salvarContas_(req.contas, usuario);
     case 'excluirContas': return excluirContas_(req.ids);
+    case 'salvarPraia': return salvarPraia_(req.tipo, req.lista, usuario);
+    case 'excluirPraia': return excluirPraia_(req.tipo, req.ids);
     default: throw erro_('Ação inválida.');
   }
 }
@@ -360,6 +372,9 @@ function carregar_(u) {
     mercadoListas: lerTabela_(ss.getSheetByName(ABA_M_LISTAS)),
     mercadoItens: lerTabela_(ss.getSheetByName(ABA_M_ITENS)),
     contas: lerTabela_(ss.getSheetByName(ABA_CONTAS)),
+    praiaModelo: lerTabela_(ss.getSheetByName(ABA_P_MODELO)),
+    praiaViagens: lerTabela_(ss.getSheetByName(ABA_P_VIAGENS)),
+    praiaItens: lerTabela_(ss.getSheetByName(ABA_P_ITENS)),
     links: { pasta: pastaRaiz_().getUrl(), planilha: ss.getUrl() },
     servidor: new Date().toISOString()
   };
@@ -847,6 +862,67 @@ function salvarContas_(contas, u) {
 function excluirContas_(ids) {
   ids = (ids || []).map(String);
   if (ids.length) excluirLinhasOnde_(aba_(ABA_CONTAS), function (o) { return ids.indexOf(o.id) >= 0; });
+  return { ok: true };
+}
+
+/* ============================ CASA DE PRAIA ============================ */
+
+const REGRAS_PRAIA = ['viagem', 'dia', 'noite', 'cada2', 'domingo', 'sedomingo'];
+const ISO_ = function (v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? String(v) : ''; };
+const PRAIA = {
+  modelo: {
+    aba: ABA_P_MODELO,
+    limpar: function (o) {
+      return { nome: txt_(o.nome, 80), quem: txt_(o.quem, 40) || 'geral', regra: REGRAS_PRAIA.indexOf(o.regra) >= 0 ? o.regra : 'viagem',
+        qtd: num_(o.qtd) || '1', ordem: txt_(o.ordem, 20) };
+    },
+    valido: function (o) { return !!o.nome; }
+  },
+  viagens: {
+    aba: ABA_P_VIAGENS,
+    limpar: function (o) {
+      return { titulo: txt_(o.titulo, 80), ida: ISO_(o.ida), volta: ISO_(o.volta), dias: num_(o.dias), domingos: num_(o.domingos),
+        quem: txt_(o.quem, 500), status: o.status === 'concluida' ? 'concluida' : 'aberta', concluidaEm: ISO_(o.concluidaEm), obs: txt_(o.obs, 500) };
+    },
+    valido: function (o) { return !!o.ida; }
+  },
+  itens: {
+    aba: ABA_P_ITENS,
+    limpar: function (o) {
+      return { viagemId: txt_(o.viagemId, 40), nome: txt_(o.nome, 80), quem: txt_(o.quem, 40) || 'geral', qtd: num_(o.qtd) || '1',
+        marcado: o.marcado === true || String(o.marcado) === 'true', ordem: txt_(o.ordem, 20), modeloId: txt_(o.modeloId, 44) };
+    },
+    valido: function (o) { return !!(o.nome && o.viagemId); }
+  }
+};
+
+function salvarPraia_(tipo, lista, u) {
+  const t = PRAIA[tipo];
+  if (!t) throw erro_('Tipo inválido.');
+  if (!Array.isArray(lista) || !lista.length) return { ok: true, lista: [] };
+  const agora = new Date().toISOString();
+  const limpas = lista.map(function (o) {
+    o = o || {};
+    const l = t.limpar(o);
+    l.id = txt_(o.id, 40) || novoId_();
+    l.criadoPor = txt_(o.criadoPor, 120) || u.email;
+    l.criadoEm = txt_(o.criadoEm, 30) || agora;
+    l.atualizadoEm = agora;
+    return l;
+  }).filter(t.valido);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try { gravarLote_(aba_(t.aba), limpas); } finally { lock.releaseLock(); }
+  return { ok: true, lista: limpas };
+}
+
+function excluirPraia_(tipo, ids) {
+  const t = PRAIA[tipo];
+  if (!t) throw erro_('Tipo inválido.');
+  ids = (ids || []).map(String);
+  if (!ids.length) return { ok: true };
+  excluirLinhasOnde_(aba_(t.aba), function (o) { return ids.indexOf(o.id) >= 0; });
+  if (tipo === 'viagens') excluirLinhasOnde_(aba_(ABA_P_ITENS), function (o) { return ids.indexOf(o.viagemId) >= 0; });
   return { ok: true };
 }
 
