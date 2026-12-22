@@ -502,7 +502,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.5.0';
+const VERSAO = '1.5.1';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -2916,7 +2916,29 @@ function perfilP(p) {
   const n = norm(primeiroNome(p.nome));
   return { crianca: anos != null && anos < 12, fralda: anos != null && anos < 3, mamadeira: anos != null && anos < 2, fem: /a$/.test(n) || FEMININOS.includes(n) };
 }
+/* lista da família Souza (do grupo "Não esquecer", com alguns itens a mais) */
+const FAMILIA_P = {
+  breno: [['Garment (pares)', 'dia', 1], ['Roupa de boa', 'dia', 1], ['Roupa de piscina', 'viagem', 1], ['Chinelo', 'viagem', 1], ['Nécessaire', 'viagem', 1],
+    ['Camisa de domingo', 'domingo', 1], ['Calça de domingo', 'domingo', 1], ['Meia', 'domingo', 1], ['Sapato de domingo', 'sedomingo', 1]],
+  barbara: [['Garment (pares)', 'dia', 1], ['Camiseta', 'dia', 1], ['Short de boa', 'viagem', 1], ['Short bege de sair', 'viagem', 1], ['Maiô', 'viagem', 1],
+    ['Short de piscina', 'viagem', 1], ['Coletor e bomba de leite com pote de vidro', 'viagem', 1], ['Nécessaire', 'viagem', 1],
+    ['Roupa de domingo', 'domingo', 1], ['Sapato de domingo', 'sedomingo', 1]],
+  ariane: [['Roupa de boa', 'dia', 1], ['Roupa de boa (reserva)', 'viagem', 1], ['Pijama', 'cada2', 1], ['Fralda (pacote)', 'viagem', 1], ['Roupa de piscina', 'viagem', 1],
+    ['Chinelo', 'viagem', 1], ['Manta', 'viagem', 1], ['Chapéu ou boné', 'viagem', 1], ['Roupa de domingo', 'domingo', 1], ['Sapato de domingo', 'sedomingo', 1]],
+  eduardo: [['Roupa de boa', 'dia', 1], ['Roupa de boa (reserva)', 'viagem', 1], ['Pijama', 'cada2', 1], ['Fralda (pacote, fica embaixo da cama)', 'viagem', 1],
+    ['Roupa de piscina', 'viagem', 1], ['Cueiro', 'viagem', 1], ['Manta', 'viagem', 1], ['Protetor solar do Dudu', 'viagem', 1], ['Comidinhas', 'viagem', 1],
+    ['Farinha de aveia', 'viagem', 1], ['Chapéu ou boné', 'viagem', 1], ['Roupa de domingo', 'domingo', 1]],
+  geral: [['Toalhas de praia', 'viagem', 3], ['Lenço umedecido', 'viagem', 1], ['Remédios', 'viagem', 1], ['Termômetro', 'viagem', 1], ['Frutas da geladeira', 'viagem', 1],
+    ['Protetor solar', 'viagem', 1], ['Repelente', 'viagem', 1], ['Escovas de dente e pasta', 'viagem', 1], ['Carregadores de celular', 'viagem', 1],
+    ['Documentos e carteirinhas do plano de saúde', 'viagem', 1], ['Pomada para assadura', 'viagem', 1], ['Sacola para roupa suja', 'viagem', 1],
+    ['Brinquedos de praia (balde e pá)', 'viagem', 1]]
+};
 function sugestoesP(quem) {
+  const chave = quem === 'geral' ? 'geral' : norm(primeiroNome((pessoaPorId(quem) || {}).nome));
+  if (FAMILIA_P[chave] && (quem === 'geral' ? S.pessoas.some((p) => FAMILIA_P[norm(primeiroNome(p.nome))]) : true)) return FAMILIA_P[chave].map(([nome, regra, qtd]) => ({ nome, regra, qtd: String(qtd) }));
+  return sugestoesGenericasP(quem);
+}
+function sugestoesGenericasP(quem) {
   const L = []; const add = (nome, regra, qtd) => L.push({ nome, regra, qtd: String(qtd) });
   if (quem === 'geral') {
     const perf = S.pessoas.map(perfilP); const cri = perf.some((f) => f.crianca), fr = perf.some((f) => f.fralda);
@@ -3060,7 +3082,8 @@ function htmlPraiaModelo() {
     ${grupos.map((g) => `${cabGrupoP(g, g.itens.length ? `<span class="pill" style="background:${COR_PRAIA}">${g.itens.length}</span>` : '')}
       <div class="m-lista">${g.itens.map((m) => `<button class="p-mod" data-acao="p-mod" data-id="${esc(m.id)}"><span><b>${esc(m.nome)}</b><small>${rotuloRegra(m)}</small></span>${ic('chev', 16)}</button>`).join('')}
       ${!g.itens.length ? `<button class="p-add" data-acao="p-sugerir" data-quem="${esc(g.quem)}">${ic('star', 18)} Sugerir itens ${g.pessoa ? 'para ' + esc(g.nome) : 'gerais'}</button>` : ''}
-      <button class="p-add" data-acao="p-mod-novo" data-quem="${esc(g.quem)}">${ic('plus', 18)} Adicionar item</button></div>`).join('')}`;
+      <button class="p-add" data-acao="p-mod-novo" data-quem="${esc(g.quem)}">${ic('plus', 18)} Adicionar item</button></div>`).join('')}
+    <button class="btn btn-sec p-larga" data-acao="p-recomecar">${ic('refresh', 18)} Recomeçar com a lista sugerida</button>`;
 }
 
 function htmlPraiaAnteriores() {
@@ -3264,6 +3287,14 @@ function abrirModeloP(id, quemIni, deViagem) {
   if (!orig) setTimeout(() => { const i = $('#pm-nome', f); if (i) i.focus(); }, 80);
 }
 
+async function recomecarP() {
+  if (!(await confirmar('Recomeçar a lista padrão?', 'A lista padrão atual é apagada e volta a lista sugerida da família. Itens que você ajustou na viagem aberta continuam.', 'Recomeçar', true))) return;
+  const ids = S.pModelo.map((m) => m.id);
+  if (ids.length) await enfileirar('excluirPraia', { tipo: 'modelo', ids });
+  await criarSugestoesP(['geral'].concat(ordenarPessoas(S.pessoas).map((p) => p.id)));
+  await aplicarPlanoP(viagemAberta());
+  renderTudo(); toast('Lista padrão recomeçada.', 'ok');
+}
 async function sugerirP(quem) {
   const quens = quem === 'todos' ? ['geral'].concat(ordenarPessoas(S.pessoas).map((p) => p.id)) : [quem];
   const n = await criarSugestoesP(quens);
@@ -3505,6 +3536,7 @@ document.addEventListener('click', async (e) => {
     case 'p-mod': abrirModeloP(id, null, false); break;
     case 'p-mod-novo': abrirModeloP(null, t.dataset.quem, false); break;
     case 'p-sugerir': sugerirP(t.dataset.quem); break;
+    case 'p-recomecar': recomecarP(); break;
     case 'p-concluir': concluirViagemP(id); break;
     case 'p-ver': verViagemP(id); break;
     case 'importar': { const ip = $('#in-pacote'); if (ip) ip.click(); break; }
