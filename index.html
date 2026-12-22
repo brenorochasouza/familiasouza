@@ -545,7 +545,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.6.0';
+const VERSAO = '1.6.1';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -805,6 +805,7 @@ async function sincronizar(silencioso) {
     S.mListas = j.mercadoListas || []; S.mItens = j.mercadoItens || []; S.contas = j.contas || [];
     S.semPraia = !('praiaModelo' in j); S.pModelo = j.praiaModelo || []; S.pViagens = j.praiaViagens || []; S.pItens = j.praiaItens || [];
     S.semMomentos = !('momentos' in j); S.momentos = j.momentos || [];
+    limparLevesAntigas();
     S.fila.forEach(aplicarOpLocal);
     S.ultimaSync = Date.now();
     await salvarCache();
@@ -3400,14 +3401,17 @@ const pessoasDe = (m) => ordenarPessoas(S.pessoas).filter((p) => (m.pessoas || [
 function momentosOrd() { return S.momentos.slice().sort((a, b) => String(b.data).localeCompare(String(a.data)) || String(b.criadoEm).localeCompare(String(a.criadoEm))); }
 function dataExtenso(iso) { if (!ehISO(iso)) return ''; const [y, m, d] = iso.split('-').map(Number); return `${d === 1 ? '1º' : d} de ${MESES[m - 1]} de ${y}`; }
 
-/* versões leves: vêm em grupos do servidor e ficam guardadas no celular */
+/* versões leves: vêm em grupos do servidor e só ficam na memória enquanto o app está aberto (nada é gravado no celular) */
 const levesUrl = new Map();
+async function limparLevesAntigas() { // a versão 1.6.0 gravava as fotos no celular
+  if (LS.get('levesLimpas') || !S.momentos.length) return;
+  for (const m of S.momentos) for (const f of fotosDe(m)) { try { await DB.del('arquivos', f.leveId); } catch (e) { } }
+  LS.set('levesLimpas', 1);
+}
 let levesFila = [], levesAtivos = 0, levesTimer = null;
 function guardarLeve(id, blob) { if (!levesUrl.has(id)) levesUrl.set(id, URL.createObjectURL(blob)); return levesUrl.get(id); }
 async function pedirLeve(id) {
   if (levesUrl.has(id)) return levesUrl.get(id);
-  const c = await DB.get('arquivos', id).catch(() => null);
-  if (c && c.blob) return guardarLeve(id, c.blob);
   if (!navigator.onLine) throw new Error('offline');
   return new Promise((res, rej) => {
     levesFila.push({ id, res, rej });
@@ -3424,8 +3428,7 @@ async function rodarLeves() {
         const b64 = (j.fotos || {})[x.id];
         if (!b64) { x.rej(new Error('Foto não encontrada.')); continue; }
         if (!levesUrl.has(x.id)) {
-          const blob = base64ParaBlob(b64, 'image/jpeg'); guardarLeve(x.id, blob);
-          try { await DB.put('arquivos', x.id, { blob, nome: 'foto.jpg', ts: Date.now() }); } catch (e) { }
+          guardarLeve(x.id, base64ParaBlob(b64, 'image/jpeg'));
         }
         x.res(levesUrl.get(x.id));
       }
@@ -3444,7 +3447,7 @@ function ligarLeves(el) {
     pedirLeve(ph.dataset.leve).then((u) => {
       if (!ph.isConnected) return;
       const im = document.createElement('img'); im.src = u; im.alt = ph.dataset.alt || ''; ph.replaceWith(im);
-    }).catch(() => ph.classList.add('falhou'));
+    }).catch(() => { ph.classList.add('falhou'); if (!navigator.onLine) ph.innerHTML = ic('wifi', 24); });
   }), { rootMargin: '400px' });
   $$('[data-leve]', el).forEach((x) => el._obs.observe(x));
 }
@@ -3583,13 +3586,13 @@ function abrirFormMomento(id) {
   <div class="ov-corpo"><div class="ov-in"><form onsubmit="return false" autocomplete="off">
     ${avisoSemMom()}
     ${rasc ? `<div class="mo-rasc"><span>Recuperei o texto que você não tinha salvado.</span><button type="button" data-f="descartar">Descartar</button></div>` : ''}
-    <label class="rot" style="margin-top:4px">Fotos</label>
+    <label class="rot" style="margin-top:4px">Fotos (opcional)</label>
     <div class="novos" id="mo-fotos"></div>
     <div class="botoes-arq">
       <button type="button" class="btn-arq" data-f="galeria">${ic('image', 26)}Escolher fotos</button>
       <button type="button" class="btn-arq" data-f="camera">${ic('camera', 26)}Tirar foto</button>
     </div>
-    <p class="hint">A foto original vai para o Google Drive. No app fica uma versão leve.</p>
+    <p class="hint">A foto original vai para o Google Drive. O app mostra uma versão leve, sem ocupar espaço no celular.</p>
     <input type="file" id="mo-gal" accept="image/*" multiple hidden><input type="file" id="mo-cam" accept="image/*" capture="environment" hidden>
     <label class="rot">Título</label><input class="inp" name="titulo" maxlength="120" placeholder="Ex.: Primeiros passos do Dudu" value="${esc(st.titulo)}">
     <label class="rot">Data</label><input class="inp" type="date" name="data" value="${esc(st.data)}">
@@ -3639,7 +3642,6 @@ function abrirFormMomento(id) {
         const j = await api('enviarFoto', { nome: `${st.data} ${st.titulo.slice(0, 70)} ${String(fotos.indexOf(f) + 1).padStart(2, '0')}${ex}`, mime: f.file.type || 'image/jpeg', dados: await blobParaBase64(f.file), leve: await blobParaBase64(f.leve), w: f.w, h: f.h, data: st.data });
         f.env = j.foto; f.nova = true; f.file = null;
         guardarLeve(j.foto.leveId, f.leve);
-        try { await DB.put('arquivos', j.foto.leveId, { blob: f.leve, nome: 'foto.jpg', ts: Date.now() }); } catch (e) { }
       }
       ocupado('Salvando o momento…');
       const j = await api('salvarMomento', { momento: Object.assign({}, st, { id: orig ? orig.id : '', fotos: fotos.map((f) => f.env) }), removidas });
@@ -3682,7 +3684,7 @@ async function excluirMomento(id) {
   try {
     await api('excluirMomento', { id });
     S.momentos = S.momentos.filter((x) => x.id !== id); await salvarCache();
-    for (const f of fotosDe(m)) { try { await DB.del('arquivos', f.leveId); } catch (e) { } }
+    fotosDe(m).forEach((f) => { const u = levesUrl.get(f.leveId); if (u) { URL.revokeObjectURL(u); levesUrl.delete(f.leveId); } });
     ocupado(false); fecharOverlay(); setTimeout(renderTudo, 320); toast('Momento excluído.');
   } catch (e) { ocupado(false); toast(e.message, 'erro'); }
 }
