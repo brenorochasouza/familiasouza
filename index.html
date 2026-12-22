@@ -461,6 +461,49 @@ input[type=datetime-local].inp{min-height:50px}
 .ct-venc.sem{color:var(--navy);font-weight:700}
 .sec-atr{color:var(--bord)}
 
+/* Momentos */
+.mo-card{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
+.mo-capa{display:grid;gap:2px;height:230px}
+.mo-capa.n2{grid-template-columns:1fr 1fr}
+.mo-capa.n3{grid-template-columns:2fr 1fr;grid-template-rows:1fr 1fr}
+.mo-capa.n3 .mo-q:first-child{grid-row:1/-1}
+.mo-q{position:relative;overflow:hidden;min-width:0;min-height:0;display:block}
+.mo-q img,.mo-foto img,.novo .mo-ph,.mo-q .mo-ph,.mo-foto .mo-ph{width:100%;height:100%;object-fit:cover;display:block}
+.mo-q em{position:absolute;inset:0;display:grid;place-items:center;background:rgba(30,25,15,.5);color:#fff;font-style:normal;font-weight:800;font-size:22px}
+.mo-ph,.novo .mo-ph,.mo-q .mo-ph,.mo-foto .mo-ph{display:grid;place-items:center;background:var(--bg2);color:var(--gold)}
+.mo-ph.falhou{opacity:.55}
+.mo-txt{display:flex;flex-direction:column;gap:3px;padding:13px 16px 15px}
+.mo-txt small,.mo-cab small{font-size:13px;color:var(--muted);font-weight:700}
+.mo-txt b{font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.mo-res{color:var(--muted);font-size:15px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.mo-ps{display:flex;gap:6px;margin-top:7px}
+.mo-ps .av,.mo-quem .av{box-shadow:none}
+.mo-cab h1{font-size:25px;line-height:1.2;margin:4px 0 0;color:var(--navy);overflow-wrap:anywhere}
+.mo-quem{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px}
+.mo-quem>span{display:flex;align-items:center;gap:8px}
+.mo-quem>span>span:last-child{display:flex;flex-direction:column;line-height:1.2;font-size:14.5px}
+.mo-quem small{color:var(--muted);font-size:12.5px}
+.mo-hist{white-space:pre-wrap;font-size:17px;line-height:1.6;margin:18px 0 0;overflow-wrap:anywhere}
+.mo-fotos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:20px}
+.mo-fotos>div{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mo-uma{margin-top:20px}
+.mo-foto{display:block;width:100%;border-radius:12px;overflow:hidden;background:var(--bg2)}
+.mo-trilho{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.mo-trilho::-webkit-scrollbar{display:none}
+.mo-slide{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;min-width:0;height:100%}
+.mo-slide img{max-width:100%;max-height:100%;object-fit:contain}
+.mo-slide .mo-ph{background:none;width:100%;height:100%}
+.mo-pe{flex:none;padding:8px 16px calc(10px + var(--sb));display:flex;justify-content:center}
+.mo-pe .btn{color:#fff;font-size:14.5px;border:1px solid rgba(255,255,255,.35);background:none}
+#mo-fotos{grid-template-columns:repeat(3,1fr)}
+#mo-fotos:empty{display:none}
+.mo-tag{position:absolute;left:0;right:0;bottom:0;padding:7px 2px;font-size:11.5px;font-weight:800;text-align:center;color:#fff;background:rgba(36,54,79,.88)}
+.mo-tc{background:rgba(30,25,15,.55)}
+.mo-lendo{display:grid;place-items:center;background:var(--bg2)}
+.mo-lendo .spin{width:28px;height:28px;border-width:3px}
+.mo-rasc{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
+.mo-rasc span{flex:1}.mo-rasc button{font-weight:800;color:var(--gold-d);padding:6px 0}
+
 /* Casa de praia */
 .p-larga{width:100%;margin-top:14px}
 .p-link{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;font-weight:800;color:var(--gold-d);flex:none}
@@ -502,7 +545,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.5.2';
+const VERSAO = '1.6.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -587,6 +630,7 @@ const ICONES = {
   minus: '<path d="M5 12h14"/>',
   repeat: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
   praia: '<path d="M3.5 12a8.5 8.5 0 0 1 17 0Z"/><path d="M12 12v6.5"/><path d="M2.5 20.5c1.6 0 1.6-1.2 3.2-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.1-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.1 1.2"/>',
+  album: '<rect x="3" y="7" width="15" height="13.5" rx="2"/><path d="M7 3.5h12A2.5 2.5 0 0 1 21.5 6v10.5"/><path d="M10.5 16.8s-3.3-1.9-3.3-4.1a1.75 1.75 0 0 1 3.3-.9 1.75 1.75 0 0 1 3.3.9c0 2.2-3.3 4.1-3.3 4.1Z"/>',
   wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V8H6.5A2.5 2.5 0 0 1 4 5.5"/><circle cx="16" cy="14" r="1.3"/>'
 };
 function ic(nome, tam) {
@@ -709,7 +753,7 @@ const DB = {
 
 /* =================== Estado =================== */
 const S = {
-  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], mListas: [], mItens: [], contas: [], pModelo: [], pViagens: [], pItens: [], semPraia: false, fila: [], links: {}, ultimaSync: 0,
+  sessao: null, usuario: null, pessoas: [], registros: [], episodios: [], medicoes: [], mListas: [], mItens: [], contas: [], pModelo: [], pViagens: [], pItens: [], semPraia: false, momentos: [], semMomentos: false, fila: [], links: {}, ultimaSync: 0,
   tab: 'home', sincronizando: false,
   filtro: { modulo: '', pessoa: '', busca: '', essencial: false, ordem: 'recentes' }
 };
@@ -727,9 +771,9 @@ function arqPorId(fid) {
   return { arq: null, reg: null };
 }
 function ordenarPessoas(l) { return (l || []).slice().sort((a, b) => String(a.criadoEm || '').localeCompare(String(b.criadoEm || '')) || String(a.nome).localeCompare(String(b.nome))); }
-async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, mListas: S.mListas, mItens: S.mItens, contas: S.contas, pModelo: S.pModelo, pViagens: S.pViagens, pItens: S.pItens, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
+async function salvarCache() { try { await DB.put('kv', 'dados', { pessoas: S.pessoas, registros: S.registros, episodios: S.episodios, medicoes: S.medicoes, mListas: S.mListas, mItens: S.mItens, contas: S.contas, pModelo: S.pModelo, pViagens: S.pViagens, pItens: S.pItens, momentos: S.momentos, links: S.links, ts: S.ultimaSync }); } catch (e) { } }
 async function carregarCache() {
-  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.mListas = d.mListas || []; S.mItens = d.mItens || []; S.contas = d.contas || []; S.pModelo = d.pModelo || []; S.pViagens = d.pViagens || []; S.pItens = d.pItens || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
+  try { const d = await DB.get('kv', 'dados'); if (d) { S.pessoas = d.pessoas || []; S.registros = d.registros || []; S.episodios = d.episodios || []; S.medicoes = d.medicoes || []; S.mListas = d.mListas || []; S.mItens = d.mItens || []; S.contas = d.contas || []; S.pModelo = d.pModelo || []; S.pViagens = d.pViagens || []; S.pItens = d.pItens || []; S.momentos = d.momentos || []; S.links = d.links || {}; S.ultimaSync = d.ts || 0; } } catch (e) { }
 }
 
 /* =================== Comunicação com o Apps Script =================== */
@@ -760,6 +804,7 @@ async function sincronizar(silencioso) {
     S.episodios = j.episodios || []; S.medicoes = j.medicoes || [];
     S.mListas = j.mercadoListas || []; S.mItens = j.mercadoItens || []; S.contas = j.contas || [];
     S.semPraia = !('praiaModelo' in j); S.pModelo = j.praiaModelo || []; S.pViagens = j.praiaViagens || []; S.pItens = j.praiaItens || [];
+    S.semMomentos = !('momentos' in j); S.momentos = j.momentos || [];
     S.fila.forEach(aplicarOpLocal);
     S.ultimaSync = Date.now();
     await salvarCache();
@@ -990,6 +1035,8 @@ function viewHome() {
       <span class="mod-ic">${ic('wallet', 25)}</span><span class="mod-txt"><span class="mod-nome">Contas a pagar</span><span class="mod-qtd">${(() => { const ab = contasAbertas(); if (!S.contas.length) return 'Cadastre as contas do mês'; const atr = ab.filter((c) => diasAte(c.vencimento) < 0).length; const sem = ab.filter((c) => { const d = diasAte(c.vencimento); return d >= 0 && d <= 7; }).length; if (!atr && !sem) return 'Tudo em dia'; return [atr ? plural(atr, 'atrasada', 'atrasadas') : '', sem ? `${sem} nos próximos 7 dias` : ''].filter(Boolean).join(' · '); })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     <button class="mod-card largo" data-acao="mercado" style="--c:${COR_MERC}">
       <span class="mod-ic">${ic('cart', 25)}</span><span class="mod-txt"><span class="mod-nome">Mercado</span><span class="mod-qtd">${(() => { const L = listaAberta(); if (!L) return 'Nenhuma lista aberta'; const its = itensDa(L.id); const c = its.filter((i) => i.comprado).length; return `Próxima compra: ${plural(its.length, 'item', 'itens')}${c ? ` · ${c} no carrinho` : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
+    <button class="mod-card largo" data-acao="momentos" style="--c:${COR_MOM}">
+      <span class="mod-ic">${ic('album', 25)}</span><span class="mod-txt"><span class="mod-nome">Momentos</span><span class="mod-qtd">${(() => { const n = S.momentos.length; if (!n) return 'Histórias e fotos da família'; const f = S.momentos.reduce((t, m) => t + fotosDe(m).length, 0); return `${plural(n, 'história')}${f ? ' · ' + plural(f, 'foto') : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     <button class="mod-card largo" data-acao="praia" style="--c:${COR_PRAIA}">
       <span class="mod-ic">${ic('praia', 25)}</span><span class="mod-txt"><span class="mod-nome">Casa de praia</span><span class="mod-qtd">${(() => { const v = viagemAberta(); if (!v) return 'Monte o checklist do que levar'; const its = itensP(v.id); const ok = its.filter((x) => x.marcado).length; return `${ehISO(v.ida) ? 'Ida ' + fmtData(v.ida).slice(0, 5) + ' · ' : ''}${ok} de ${its.length} na mala`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     ${Object.entries(MOD).filter(([k]) => k !== 'saude').map(([k, m]) => `<button class="mod-card" data-acao="abrir-mod" data-mod="${k}" style="--c:${m.cor}">
@@ -1034,21 +1081,24 @@ function episodiosBusca() {
 }
 function htmlResultados(itens) {
   const eps = episodiosBusca();
+  const moms = momentosBusca();
   const mod = MOD[S.filtro.modulo];
   let topo = '';
   if (mod && mod.valor && itens.length) {
     const comValor = itens.filter((r) => parseFloat(r.valor) > 0);
     if (comValor.length) topo = `<div class="total-linha"><span>Total ${S.filtro.busca || S.filtro.pessoa ? 'filtrado' : 'em ' + mod.nome.toLowerCase()}</span><b>${fmtValor(comValor.reduce((s, r) => s + parseFloat(r.valor), 0))}</b></div>`;
   }
-  if (eps.length) topo += `<div class="grupo-rot">Diário de saúde</div>${eps.map((e) => cardEpisodio(e)).join('')}${itens.length ? '<div class="grupo-rot">Arquivos</div>' : ''}`;
-  if (itens.length || eps.length) return topo + itens.map(cardRegistro).join('');
+  if (eps.length) topo += `<div class="grupo-rot">Diário de saúde</div>${eps.map((e) => cardEpisodio(e)).join('')}`;
+  if (moms.length) topo += `<div class="grupo-rot">Momentos</div>${moms.map(cardMomentoBusca).join('')}`;
+  if (itens.length && (eps.length || moms.length)) topo += '<div class="grupo-rot">Arquivos</div>';
+  if (itens.length || eps.length || moms.length) return topo + itens.map(cardRegistro).join('');
   const temFiltro = S.filtro.busca || S.filtro.modulo || S.filtro.pessoa || S.filtro.essencial;
   return `<div class="vazio">${ic(temFiltro ? 'search' : 'folder')}<b>${temFiltro ? 'Nada encontrado' : 'Nenhum item ainda'}</b>${temFiltro ? 'Tente outra palavra ou limpe os filtros.' : 'Toque no + para adicionar o primeiro.'}</div>`;
 }
 function viewLista() {
   const f = S.filtro; const itens = filtrar();
   return `
-  <header class="topo topo-simples"><h1>Buscar</h1><span class="cont" id="cont">${itens.length + episodiosBusca().length}</span></header>
+  <header class="topo topo-simples"><h1>Buscar</h1><span class="cont" id="cont">${itens.length + episodiosBusca().length + momentosBusca().length}</span></header>
   <label class="busca-box">${ic('search', 20)}<input id="busca" type="search" placeholder="Nome, número, loja, médico…" value="${esc(f.busca)}" autocomplete="off" enterkeyhint="search"></label>
   <div class="chips">${chipFiltro('Todas', 'mod', '', !f.modulo)}${Object.entries(MOD).map(([k, m]) => chipFiltro(m.curto, 'mod', k, f.modulo === k, m.cor)).join('')}</div>
   <div class="chips">${chipFiltro('Todos', 'pes', '', !f.pessoa)}${S.pessoas.map((p) => chipFiltro(primeiroNome(p.nome), 'pes', p.id, f.pessoa === p.id, p.cor)).join('')}${chipFiltro('Família (geral)', 'pes', '_fam', f.pessoa === '_fam')}</div>
@@ -1062,7 +1112,7 @@ function viewLista() {
 }
 function atualizarResultados() {
   const itens = filtrar(); const l = $('#lista-res'); if (!l) return;
-  l.innerHTML = htmlResultados(itens); const c = $('#cont'); if (c) c.textContent = itens.length + episodiosBusca().length;
+  l.innerHTML = htmlResultados(itens); const c = $('#cont'); if (c) c.textContent = itens.length + episodiosBusca().length + momentosBusca().length;
 }
 
 function viewFamilia() {
@@ -2189,6 +2239,7 @@ function abrirMenuNovo() {
     ${op('conta', 'wallet', COR_CONTAS, 'Conta a pagar', 'Luz, água, escola, cartão…')}
     ${op('merc', 'cart', COR_MERC, 'Lista do mercado', 'Adicionar itens à próxima compra')}
     ${op('doc', 'doc', '#24364F', 'Documento ou arquivo', 'RG, exame, nota fiscal, OS do carro…')}
+    ${op('mom', 'album', COR_MOM, 'Momento', 'Uma história com fotos')}
     ${op('ep', 'thermo', COR_SAUDE, 'Sintoma ou doença', 'Febre, tosse, vômito…')}
     ${op('med', 'growth', '#5B7547', 'Peso e altura', 'Crescimento e IMC')}
     <button class="btn btn-sec bloco" data-op="x">Cancelar</button></div>`;
@@ -2204,6 +2255,7 @@ function abrirMenuNovo() {
       abrirForm(null, pre);
     } else if (o === 'ep') abrirFormEpisodio(null, {});
     else if (o === 'med') abrirFormMedicao(null, {});
+    else if (o === 'mom') abrirFormMomento(null);
     else if (o === 'merc') abrirMercado('lista', true);
     else if (o === 'conta') abrirFormConta(null, '');
   });
@@ -3339,6 +3391,302 @@ function verViagemP(id) {
   document.body.appendChild(f);
 }
 
+/* =================== Momentos (histórias com fotos) =================== */
+const COR_MOM = '#B5603A';
+const MAX_FOTO = 30 * 1048576;
+const momPorId = (id) => S.momentos.find((m) => m.id === id) || null;
+const fotosDe = (m) => (Array.isArray(m.fotos) ? m.fotos : []);
+const pessoasDe = (m) => ordenarPessoas(S.pessoas).filter((p) => (m.pessoas || []).includes(p.id));
+function momentosOrd() { return S.momentos.slice().sort((a, b) => String(b.data).localeCompare(String(a.data)) || String(b.criadoEm).localeCompare(String(a.criadoEm))); }
+function dataExtenso(iso) { if (!ehISO(iso)) return ''; const [y, m, d] = iso.split('-').map(Number); return `${d === 1 ? '1º' : d} de ${MESES[m - 1]} de ${y}`; }
+
+/* versões leves: vêm em grupos do servidor e ficam guardadas no celular */
+const levesUrl = new Map();
+let levesFila = [], levesAtivos = 0, levesTimer = null;
+function guardarLeve(id, blob) { if (!levesUrl.has(id)) levesUrl.set(id, URL.createObjectURL(blob)); return levesUrl.get(id); }
+async function pedirLeve(id) {
+  if (levesUrl.has(id)) return levesUrl.get(id);
+  const c = await DB.get('arquivos', id).catch(() => null);
+  if (c && c.blob) return guardarLeve(id, c.blob);
+  if (!navigator.onLine) throw new Error('offline');
+  return new Promise((res, rej) => {
+    levesFila.push({ id, res, rej });
+    clearTimeout(levesTimer); levesTimer = setTimeout(rodarLeves, 60);
+  });
+}
+async function rodarLeves() {
+  while (levesFila.length && levesAtivos < 2) {
+    const ids = [...new Set(levesFila.map((x) => x.id))].slice(0, 6);
+    const lote = levesFila.filter((x) => ids.includes(x.id)); levesFila = levesFila.filter((x) => !ids.includes(x.id));
+    levesAtivos++;
+    api('baixarFotos', { ids }).then(async (j) => {
+      for (const x of lote) {
+        const b64 = (j.fotos || {})[x.id];
+        if (!b64) { x.rej(new Error('Foto não encontrada.')); continue; }
+        if (!levesUrl.has(x.id)) {
+          const blob = base64ParaBlob(b64, 'image/jpeg'); guardarLeve(x.id, blob);
+          try { await DB.put('arquivos', x.id, { blob, nome: 'foto.jpg', ts: Date.now() }); } catch (e) { }
+        }
+        x.res(levesUrl.get(x.id));
+      }
+    }).catch((e) => lote.forEach((x) => x.rej(e))).finally(() => { levesAtivos--; rodarLeves(); });
+  }
+}
+function imgLeve(f, alt) {
+  const u = levesUrl.get(f.leveId);
+  return u ? `<img src="${u}" alt="${esc(alt || '')}">` : `<span class="mo-ph" data-leve="${esc(f.leveId)}" data-alt="${esc(alt || '')}">${ic('image', 26)}</span>`;
+}
+function ligarLeves(el) {
+  if (el._obs) el._obs.disconnect();
+  el._obs = new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (!en.isIntersecting) return;
+    const ph = en.target; el._obs.unobserve(ph);
+    pedirLeve(ph.dataset.leve).then((u) => {
+      if (!ph.isConnected) return;
+      const im = document.createElement('img'); im.src = u; im.alt = ph.dataset.alt || ''; ph.replaceWith(im);
+    }).catch(() => ph.classList.add('falhou'));
+  }), { rootMargin: '400px' });
+  $$('[data-leve]', el).forEach((x) => el._obs.observe(x));
+}
+
+function cardMomento(m) {
+  const fs = fotosDe(m), n = fs.length, ps = pessoasDe(m);
+  return `<button class="mo-card" data-acao="mo-ver" data-id="${esc(m.id)}">
+    ${n ? `<span class="mo-capa n${Math.min(n, 3)}">${fs.slice(0, 3).map((f, i) => `<span class="mo-q">${imgLeve(f, m.titulo)}${i === 2 && n > 3 ? `<em>+${n - 3}</em>` : ''}</span>`).join('')}</span>` : ''}
+    <span class="mo-txt"><small>${dataExtenso(m.data)}${m.local ? ' · ' + esc(m.local) : ''}</small><b>${esc(m.titulo)}</b>
+    ${m.historia ? `<span class="mo-res">${esc(m.historia)}</span>` : ''}
+    ${ps.length ? `<span class="mo-ps">${ps.map((p) => avatar(p, 26)).join('')}</span>` : ''}</span></button>`;
+}
+function momentosBusca() {
+  const f = S.filtro; const termos = norm(f.busca).trim().split(/\s+/).filter(Boolean);
+  if (!termos.length || f.modulo || f.essencial) return [];
+  return momentosOrd().filter((m) => {
+    if (f.pessoa && f.pessoa !== '_fam' && !(m.pessoas || []).includes(f.pessoa)) return false;
+    const txt = norm([m.titulo, m.historia, m.local, dataExtenso(m.data), fmtData(m.data), pessoasDe(m).map((p) => p.nome).join(' ')].join(' '));
+    return termos.every((t) => txt.includes(t));
+  });
+}
+function cardMomentoBusca(m) {
+  const n = fotosDe(m).length;
+  return `<button class="item" data-acao="mo-ver" data-id="${esc(m.id)}" style="--c:${COR_MOM}"><span class="item-th">${ic('album', 26)}</span><span class="item-txt"><span class="item-tit"><span class="t">${esc(m.titulo)}</span></span><span class="item-sub">${fmtData(m.data)}${n ? ' · ' + plural(n, 'foto') : ''}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>`;
+}
+const avisoSemMom = () => (S.semMomentos ? '<div class="aviso-fila">O servidor ainda não tem os Momentos. Atualize o Code.gs no Apps Script e publique uma nova versão.</div>' : '');
+
+function abrirMomentos() {
+  const el = abrirOverlay('momentos'); el._p = '';
+  el._render = () => {
+    const todos = momentosOrd(); const l = el._p ? todos.filter((m) => (m.pessoas || []).includes(el._p)) : todos;
+    let ano = '';
+    const usados = ordenarPessoas(S.pessoas).filter((p) => S.momentos.some((m) => (m.pessoas || []).includes(p.id)));
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Momentos</span><button class="btn-ic" data-acao="mo-novo" aria-label="Novo momento">${ic('plus')}</button></div>
+    <div class="ov-corpo"><div class="ov-in">
+      ${avisoSemMom()}
+      ${todos.length ? `
+        ${usados.length ? `<div class="chips"><button class="chip ${el._p ? '' : 'sel'}" data-mp="">Todos</button>${usados.map((p) => `<button class="chip ${el._p === p.id ? 'sel' : ''}" data-mp="${esc(p.id)}"><i class="dot" style="--c:${esc(p.cor || CORES[0])}"></i>${esc(primeiroNome(p.nome))}</button>`).join('')}</div>` : ''}
+        ${l.map((m) => { const a = String(m.data).slice(0, 4); const cab = a !== ano ? `<h2 class="sec">${esc(a)}</h2>` : ''; ano = a; return cab + cardMomento(m); }).join('')}`
+      : `<div class="vazio">${ic('album')}<b>Nenhum momento ainda</b>Guarde aqui as histórias da família, com as fotos de cada dia.</div>`}
+      <button class="btn btn-pri bloco" data-acao="mo-novo">${ic('plus')} Novo momento</button>
+    </div></div>`;
+    ligarLeves(el);
+  };
+  el.addEventListener('click', (ev) => { const b = ev.target.closest('[data-mp]'); if (b) { el._p = b.dataset.mp; el._render(); } });
+  el._aoFechar = () => el._obs && el._obs.disconnect();
+  el._render();
+}
+
+function abrirMomento(id) {
+  const el = abrirOverlay('momento');
+  el._render = () => {
+    const m = momPorId(id);
+    if (!m) { el.innerHTML = `<div class="ov-topo"><button class="btn-ic" data-acao="voltar">${ic('back')}</button><span class="ov-tit">Momento</span><span style="width:44px"></span></div><div class="ov-corpo"><div class="ov-in"><div class="vazio">Este momento foi excluído.</div></div></div>`; return; }
+    const fs = fotosDe(m), ps = pessoasDe(m);
+    const col = [[], []], alt = [0, 0];
+    fs.forEach((f, i) => { const r = f.w && f.h ? f.h / f.w : 1; const c = alt[1] < alt[0] ? 1 : 0; col[c].push([f, i, r]); alt[c] += r; });
+    const foto = ([f, i, r]) => `<button class="mo-foto" data-acao="mo-foto" data-id="${esc(m.id)}" data-i="${i}" style="aspect-ratio:${(1 / r).toFixed(3)}" aria-label="Abrir foto ${i + 1}">${imgLeve(f, m.titulo)}</button>`;
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Momento</span><button class="btn-ic" data-acao="mo-editar" data-id="${esc(m.id)}" aria-label="Editar">${ic('edit')}</button></div>
+    <div class="ov-corpo"><div class="ov-in">
+      <div class="mo-cab"><small>${dataExtenso(m.data)}${m.local ? ' · ' + esc(m.local) : ''}</small><h1>${esc(m.titulo)}</h1></div>
+      ${ps.length ? `<div class="mo-quem">${ps.map((p) => { const anos = ehISO(p.nascimento) ? (utc(m.data) - utc(p.nascimento)) / (365.25 * 864e5) : 99; const id2 = anos >= 0 && anos < 18 ? idadeTxt(p.nascimento, m.data) : ''; return `<span>${avatar(p, 30)}<span><b>${esc(primeiroNome(p.nome))}</b>${id2 ? `<small>${id2}</small>` : ''}</span></span>`; }).join('')}</div>` : ''}
+      ${m.historia ? `<p class="mo-hist">${esc(m.historia)}</p>` : ''}
+      ${fs.length === 1 ? `<div class="mo-uma">${foto(col[0][0])}</div>` : fs.length ? `<div class="mo-fotos"><div>${col[0].map(foto).join('')}</div><div>${col[1].map(foto).join('')}</div></div>` : ''}
+      <div class="det-meta">Registrado por ${esc(quem(m.criadoPor))}${m.criadoEm ? ' em ' + fmtDataHora(m.criadoEm) : ''}</div>
+      <button class="btn btn-perigo-txt" data-acao="mo-excluir" data-id="${esc(m.id)}">${ic('trash', 18)} Excluir momento</button>
+    </div></div>`;
+    ligarLeves(el);
+  };
+  el._aoFechar = () => el._obs && el._obs.disconnect();
+  el._render();
+}
+
+function abrirVisorMomento(id, ini) {
+  const m = momPorId(id); if (!m) return; const fs = fotosDe(m); if (!fs.length) return;
+  const el = abrirOverlay('visor'); el.classList.add('mo-visor'); let at = ini;
+  el.innerHTML = `<div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit"></span>
+    <button class="btn-ic" data-v="share" aria-label="Compartilhar foto">${ic('share')}</button></div>
+    <div class="mo-trilho">${fs.map((f) => `<div class="mo-slide">${imgLeve(f, m.titulo)}</div>`).join('')}</div>
+    <div class="mo-pe"><button class="btn" data-v="orig">${ic('download', 18)} <span></span></button></div>`;
+  const tr = $('.mo-trilho', el);
+  const cab = () => { $('.ov-tit', el).textContent = `${at + 1} de ${fs.length}`; $('.mo-pe span', el).textContent = `Baixar original (${fmtTam(fs[at].tam)})`; };
+  tr.addEventListener('scroll', () => { const n = Math.max(0, Math.min(fs.length - 1, Math.round(tr.scrollLeft / Math.max(1, tr.clientWidth)))); if (n !== at) { at = n; cab(); } }, { passive: true });
+  el.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('[data-v]'); if (!b) return; const f = fs[at];
+    try {
+      if (b.dataset.v === 'orig') {
+        ocupado('Baixando a foto original…');
+        const j = await api('baixarArquivo', { fileId: f.id }); ocupado(false);
+        baixarBlob(base64ParaBlob(j.dados, j.mime || f.mime), f.nome); toast('Foto original baixada.', 'ok'); return;
+      }
+      const blob = await (await fetch(await pedirLeve(f.leveId))).blob();
+      const file = new File([blob], f.nome.replace(/\.[a-z0-9]{2,5}$/i, '') + '.jpg', { type: 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else { baixarBlob(blob, file.name); toast('Este navegador não compartilha arquivos. A foto foi baixada.'); }
+    } catch (e) { ocupado(false); if (e.name !== 'AbortError') toast(e.message === 'offline' ? 'Sem internet no momento.' : e.message, 'erro'); }
+  });
+  cab(); tr.scrollLeft = at * tr.clientWidth; ligarLeves(el);
+  el._aoFechar = () => el._obs && el._obs.disconnect();
+}
+
+/* data em que a foto foi tirada (EXIF), para sugerir a data do momento */
+async function dataDaFoto(file) {
+  try {
+    const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return '';
+    let o = 2;
+    while (o + 4 < v.byteLength) {
+      const mk = v.getUint16(o), tam = v.getUint16(o + 2);
+      if ((mk & 0xFF00) !== 0xFF00) return '';
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const b = o + 10, le = v.getUint16(b) === 0x4949;
+        const ler = (dir, tag) => { const n = v.getUint16(dir, le); for (let i = 0; i < n; i++) { const e = dir + 2 + i * 12; if (v.getUint16(e, le) === tag) return v.getUint32(e + 8, le); } return 0; };
+        const sub = ler(b + v.getUint32(b + 4, le), 0x8769); if (!sub) return '';
+        const p = ler(b + sub, 0x9003); if (!p) return '';
+        let t = ''; for (let i = 0; i < 10; i++) t += String.fromCharCode(v.getUint8(b + p + i));
+        t = t.replace(/:/g, '-'); return ehISO(t) && t > '1990' && t <= hojeISO() ? t : '';
+      }
+      o += 2 + tam;
+    }
+  } catch (e) { }
+  return '';
+}
+
+function abrirFormMomento(id) {
+  const orig = id ? momPorId(id) : null; if (id && !orig) return;
+  const rasc = orig ? null : LS.get('rascMomento');
+  const st = Object.assign({ data: hojeISO(), titulo: '', historia: '', local: '', pessoas: [] }, orig ? { data: orig.data, titulo: orig.titulo, historia: orig.historia, local: orig.local, pessoas: (orig.pessoas || []).slice() } : rasc || {});
+  let dataMexida = !!(orig || rasc), salvo = false, salvando = false, lendo = 0;
+  let fotos = orig ? fotosDe(orig).map((f) => ({ env: f })) : []; const removidas = [];
+  const el = abrirOverlay('form'); el._form = true;
+  el.innerHTML = `
+  <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Cancelar">${ic('close')}</button><span class="ov-tit">${orig ? 'Editar momento' : 'Novo momento'}</span><span style="width:44px"></span></div>
+  <div class="ov-corpo"><div class="ov-in"><form onsubmit="return false" autocomplete="off">
+    ${avisoSemMom()}
+    ${rasc ? `<div class="mo-rasc"><span>Recuperei o texto que você não tinha salvado.</span><button type="button" data-f="descartar">Descartar</button></div>` : ''}
+    <label class="rot" style="margin-top:4px">Fotos</label>
+    <div class="novos" id="mo-fotos"></div>
+    <div class="botoes-arq">
+      <button type="button" class="btn-arq" data-f="galeria">${ic('image', 26)}Escolher fotos</button>
+      <button type="button" class="btn-arq" data-f="camera">${ic('camera', 26)}Tirar foto</button>
+    </div>
+    <p class="hint">A foto original vai para o Google Drive. No app fica uma versão leve.</p>
+    <input type="file" id="mo-gal" accept="image/*" multiple hidden><input type="file" id="mo-cam" accept="image/*" capture="environment" hidden>
+    <label class="rot">Título</label><input class="inp" name="titulo" maxlength="120" placeholder="Ex.: Primeiros passos do Dudu" value="${esc(st.titulo)}">
+    <label class="rot">Data</label><input class="inp" type="date" name="data" value="${esc(st.data)}">
+    <label class="rot">História</label><textarea class="inp" name="historia" rows="7" maxlength="20000" placeholder="Conte o que aconteceu">${esc(st.historia)}</textarea>
+    <label class="rot">Quem estava</label>
+    <div class="chips wrap">${ordenarPessoas(S.pessoas).map((p) => `<button type="button" class="chip ${st.pessoas.includes(p.id) ? 'sel' : ''}" data-mq="${esc(p.id)}">${avatar(p, 22)}${esc(primeiroNome(p.nome))}</button>`).join('')}</div>
+    <label class="rot">Lugar</label><input class="inp" name="local" maxlength="120" placeholder="Ex.: Casa de praia" value="${esc(st.local)}">
+  </form></div></div>
+  <div class="ov-rodape"><button class="btn btn-pri" data-f="salvar">${ic('check')} Salvar</button></div>`;
+  const grade = () => {
+    $('#mo-fotos', el).innerHTML = fotos.map((f, i) => `<div class="novo">${f.url ? `<img src="${f.url}" alt="">` : f.env ? imgLeve(f.env) : ''}${i === 0 ? '<span class="mo-tag">Capa</span>' : `<button type="button" class="mo-tag mo-tc" data-f="capa" data-i="${i}">Usar de capa</button>`}<button type="button" class="x" data-f="tirar" data-i="${i}" aria-label="Tirar foto">${ic('close', 15)}</button></div>`).join('') + (lendo ? `<div class="novo mo-lendo"><div class="spin"></div></div>` : '');
+    ligarLeves(el);
+  };
+  const rascunho = () => { if (!orig && !salvo) { if (st.titulo || st.historia || st.local) LS.set('rascMomento', st); else LS.del('rascMomento'); } };
+  el.addEventListener('input', (ev) => { const n = ev.target.name; if (n && n in st) { st[n] = ev.target.value; if (n === 'data') dataMexida = true; rascunho(); } });
+  const receber = async (lista) => {
+    const arqs = [...lista]; let ruins = 0, grandes = 0; lendo += arqs.length; grade();
+    for (const f of arqs) {
+      try {
+        if (f.size > MAX_FOTO) { grandes++; throw 0; }
+        const cv = await desenhar(f, 1400);
+        const leve = await new Promise((r) => cv.toBlob(r, 'image/jpeg', 0.74));
+        fotos.push({ file: f, leve, w: cv.width, h: cv.height, url: URL.createObjectURL(leve) }); cv.width = cv.height = 0;
+        if (!dataMexida) { const d = await dataDaFoto(f); if (d) { dataMexida = true; st.data = d; $('[name="data"]', el).value = d; toast('Usei a data em que a foto foi tirada.'); } }
+      } catch (e) { if (e !== 0) ruins++; }
+      lendo--; if (!el.isConnected) return; grade();
+    }
+    if (grandes) toast(`${plural(grandes, 'foto passa', 'fotos passam')} de 30 MB e não ${grandes > 1 ? 'entraram' : 'entrou'}.`, 'erro');
+    else if (ruins) toast(`Não consegui abrir ${plural(ruins, 'foto')}. O formato pode não ser aceito (HEIC, por exemplo).`, 'erro');
+  };
+  ['mo-gal', 'mo-cam'].forEach((x) => $('#' + x, el).addEventListener('change', (ev) => { const l = [...ev.target.files]; ev.target.value = ''; if (l.length) receber(l); }));
+
+  const salvar = async () => {
+    if (salvando) return;
+    st.titulo = st.titulo.trim();
+    if (lendo) return toast('Espere as fotos terminarem de carregar.');
+    if (!st.titulo) { $('[name="titulo"]', el).focus(); return toast('Dê um título ao momento.', 'erro'); }
+    if (!ehISO(st.data)) return toast('Informe a data.', 'erro');
+    if (!navigator.onLine) return toast('Sem internet. Deixe esta tela aberta e salve quando voltar.', 'erro');
+    salvando = true; let trava = null;
+    try { if (navigator.wakeLock) trava = await navigator.wakeLock.request('screen'); } catch (e) { }
+    const novas = fotos.filter((f) => !f.env); let n = 0;
+    try {
+      for (const f of novas) {
+        n++; ocupado(novas.length > 1 ? `Enviando foto ${n} de ${novas.length}…` : 'Enviando foto…');
+        const ex = (f.file.name.match(/\.[a-z0-9]{2,5}$/i) || ['.jpg'])[0].toLowerCase();
+        const j = await api('enviarFoto', { nome: `${st.data} ${st.titulo.slice(0, 70)} ${String(fotos.indexOf(f) + 1).padStart(2, '0')}${ex}`, mime: f.file.type || 'image/jpeg', dados: await blobParaBase64(f.file), leve: await blobParaBase64(f.leve), w: f.w, h: f.h, data: st.data });
+        f.env = j.foto; f.nova = true; f.file = null;
+        guardarLeve(j.foto.leveId, f.leve);
+        try { await DB.put('arquivos', j.foto.leveId, { blob: f.leve, nome: 'foto.jpg', ts: Date.now() }); } catch (e) { }
+      }
+      ocupado('Salvando o momento…');
+      const j = await api('salvarMomento', { momento: Object.assign({}, st, { id: orig ? orig.id : '', fotos: fotos.map((f) => f.env) }), removidas });
+      salvo = true; if (!orig) LS.del('rascMomento');
+      upsertLista(S.momentos, j.momento); await salvarCache(); ocupado(false);
+      if (pilha.includes(el)) fecharOverlay(); setTimeout(renderTudo, 320); toast(orig ? 'Momento atualizado.' : 'Momento guardado.', 'ok');
+    } catch (e) {
+      ocupado(false); const ja = fotos.filter((f) => f.nova).length;
+      if (e.codigo !== 'AUTH') toast(`${e.message}${ja && n <= novas.length ? ` ${plural(ja, 'foto já foi enviada', 'fotos já foram enviadas')}.` : ''} Toque em Salvar para continuar.`, 'erro');
+    } finally { salvando = false; try { if (trava) trava.release(); } catch (e) { } }
+  };
+  el.addEventListener('click', (ev) => {
+    const q = ev.target.closest('[data-mq]');
+    if (q) { const k = q.dataset.mq; st.pessoas = st.pessoas.includes(k) ? st.pessoas.filter((x) => x !== k) : st.pessoas.concat(k); q.classList.toggle('sel', st.pessoas.includes(k)); rascunho(); return; }
+    const b = ev.target.closest('[data-f]'); if (!b) return; const i = +b.dataset.i;
+    switch (b.dataset.f) {
+      case 'galeria': $('#mo-gal', el).click(); break;
+      case 'camera': $('#mo-cam', el).click(); break;
+      case 'capa': fotos.unshift(fotos.splice(i, 1)[0]); grade(); break;
+      case 'tirar': { const f = fotos.splice(i, 1)[0]; if (f.nova) apagarFotosEnviadas([f]); else if (f.env) removidas.push(f.env.id); if (f.url) URL.revokeObjectURL(f.url); grade(); break; }
+      case 'descartar': LS.del('rascMomento'); Object.assign(st, { data: hojeISO(), titulo: '', historia: '', local: '', pessoas: [] }); dataMexida = false;
+        ['titulo', 'historia', 'local', 'data'].forEach((k) => { $(`[name="${k}"]`, el).value = st[k]; }); $$('[data-mq]', el).forEach((c) => c.classList.remove('sel')); b.parentElement.remove(); break;
+      case 'salvar': salvar(); break;
+    }
+  });
+  el._aoFechar = () => {
+    if (el._obs) el._obs.disconnect();
+    fotos.forEach((f) => f.url && URL.revokeObjectURL(f.url));
+    if (!salvo && !salvando) apagarFotosEnviadas(fotos.filter((f) => f.nova));
+  };
+  grade();
+}
+async function apagarFotosEnviadas(l) {
+  for (const f of l) for (const fid of [f.env.id, f.env.leveId]) { try { await api('excluirArquivo', { fileId: fid }); } catch (e) { } }
+}
+async function excluirMomento(id) {
+  const m = momPorId(id); if (!m) return; const n = fotosDe(m).length;
+  if (!(await confirmar('Excluir momento?', `"${m.titulo}"${n ? ` e ${n === 1 ? 'a foto dele vai' : `as ${n} fotos dele vão`} para a lixeira do Google Drive, onde ${n === 1 ? 'fica' : 'ficam'} por 30 dias.` : ' será apagado.'}`, 'Excluir', true))) return;
+  ocupado('Excluindo…');
+  try {
+    await api('excluirMomento', { id });
+    S.momentos = S.momentos.filter((x) => x.id !== id); await salvarCache();
+    for (const f of fotosDe(m)) { try { await DB.del('arquivos', f.leveId); } catch (e) { } }
+    ocupado(false); fecharOverlay(); setTimeout(renderTudo, 320); toast('Momento excluído.');
+  } catch (e) { ocupado(false); toast(e.message, 'erro'); }
+}
+
 /* =================== Importar pacote (.zip com manifest.json) =================== */
 let jszipPromessa = null;
 function carregarJSZip() {
@@ -3511,7 +3859,8 @@ async function aoLogar(resp) {
   }
 }
 async function sair(forcado, msg) {
-  S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.episodios = []; S.medicoes = []; S.mListas = []; S.mItens = []; S.contas = []; S.fila = []; S.links = {};
+  S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.episodios = []; S.medicoes = []; S.mListas = []; S.mItens = []; S.contas = []; S.pModelo = []; S.pViagens = []; S.pItens = []; S.momentos = []; S.fila = []; S.links = {};
+  levesUrl.forEach((u) => URL.revokeObjectURL(u)); levesUrl.clear(); LS.del('rascMomento');
   LS.del('sessao'); LS.del('usuario');
   try { await DB.limpar('kv'); await DB.limpar('arquivos'); } catch (e) { }
   try { await DB.put('kv', 'fila', []); } catch (e) { }
@@ -3546,6 +3895,12 @@ document.addEventListener('click', async (e) => {
     case 'mercado': abrirMercado('lista'); break;
     case 'contas': abrirContas(); break;
     case 'praia': abrirPraia('viagem'); break;
+    case 'momentos': abrirMomentos(); break;
+    case 'mo-novo': abrirFormMomento(null); break;
+    case 'mo-ver': abrirMomento(id); break;
+    case 'mo-editar': abrirFormMomento(id); break;
+    case 'mo-foto': abrirVisorMomento(id, +t.dataset.i); break;
+    case 'mo-excluir': excluirMomento(id); break;
     case 'p-nova': abrirFormViagemP(null); break;
     case 'p-editar-viagem': abrirFormViagemP(id); break;
     case 'p-toggle': toggleItemP(id); break;

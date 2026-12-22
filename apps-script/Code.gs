@@ -34,7 +34,9 @@ const COLS_P_MODELO = ['id', 'nome', 'quem', 'regra', 'qtd', 'ordem', 'criadoPor
 const COLS_P_VIAGENS = ['id', 'titulo', 'ida', 'volta', 'dias', 'domingos', 'quem', 'status', 'concluidaEm', 'obs',
   'criadoPor', 'criadoEm', 'atualizadoEm'];
 const COLS_P_ITENS = ['id', 'viagemId', 'nome', 'quem', 'qtd', 'marcado', 'ordem', 'modeloId', 'criadoPor', 'criadoEm', 'atualizadoEm'];
-const COLS_JSON = ['emergencia', 'arquivos', 'eventos'];
+const ABA_MOMENTOS = 'Momentos';
+const COLS_MOMENTOS = ['id', 'data', 'titulo', 'historia', 'local', 'pessoas', 'fotos', 'criadoPor', 'criadoEm', 'atualizadoEm'];
+const COLS_JSON = ['emergencia', 'arquivos', 'eventos', 'pessoas', 'fotos'];
 const COLS_BOOL = ['essencial', 'comprado', 'pago', 'marcado'];
 const ESTRUTURA = {};
 ESTRUTURA[ABA_PESSOAS] = COLS_PESSOAS;
@@ -47,6 +49,7 @@ ESTRUTURA[ABA_CONTAS] = COLS_CONTAS;
 ESTRUTURA[ABA_P_MODELO] = COLS_P_MODELO;
 ESTRUTURA[ABA_P_VIAGENS] = COLS_P_VIAGENS;
 ESTRUTURA[ABA_P_ITENS] = COLS_P_ITENS;
+ESTRUTURA[ABA_MOMENTOS] = COLS_MOMENTOS;
 
 const MODULOS = {
   documentos: 'Documentos',
@@ -189,6 +192,10 @@ function rotear_(req) {
     case 'excluirContas': return excluirContas_(req.ids);
     case 'salvarPraia': return salvarPraia_(req.tipo, req.lista, usuario);
     case 'excluirPraia': return excluirPraia_(req.tipo, req.ids);
+    case 'enviarFoto': return enviarFoto_(req);
+    case 'baixarFotos': return baixarFotos_(req.ids);
+    case 'salvarMomento': return salvarMomento_(req.momento, req.removidas, usuario);
+    case 'excluirMomento': return excluirMomento_(req.id);
     default: throw erro_('Ação inválida.');
   }
 }
@@ -375,6 +382,7 @@ function carregar_(u) {
     praiaModelo: lerTabela_(ss.getSheetByName(ABA_P_MODELO)),
     praiaViagens: lerTabela_(ss.getSheetByName(ABA_P_VIAGENS)),
     praiaItens: lerTabela_(ss.getSheetByName(ABA_P_ITENS)),
+    momentos: lerTabela_(ss.getSheetByName(ABA_MOMENTOS)),
     links: { pasta: pastaRaiz_().getUrl(), planilha: ss.getUrl() },
     servidor: new Date().toISOString()
   };
@@ -923,6 +931,114 @@ function excluirPraia_(tipo, ids) {
   if (!ids.length) return { ok: true };
   excluirLinhasOnde_(aba_(t.aba), function (o) { return ids.indexOf(o.id) >= 0; });
   if (tipo === 'viagens') excluirLinhasOnde_(aba_(ABA_P_ITENS), function (o) { return ids.indexOf(o.viagemId) >= 0; });
+  return { ok: true };
+}
+
+/* ============================ MOMENTOS ============================ */
+// Foto original: App Família Souza / Momentos / ano
+// Versão leve (a que aparece no app): App Família Souza / Momentos / Versões leves (usadas pelo app)
+
+function pastaFixa_(pai, nome, chave) {
+  const props = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const id = props.getProperty(chave);
+    if (id) { try { const p = DriveApp.getFolderById(id); if (!p.isTrashed()) return p; } catch (e) { } }
+    const it = pai.getFoldersByName(nome);
+    const nova = it.hasNext() ? it.next() : pai.createFolder(nome);
+    props.setProperty(chave, nova.getId());
+    return nova;
+  } finally { lock.releaseLock(); }
+}
+function pastaMomentos_() { return pastaFixa_(pastaRaiz_(), 'Momentos', 'PASTA_MOMENTOS'); }
+function pastaLeves_() { return pastaFixa_(pastaMomentos_(), 'Versões leves (usadas pelo app)', 'PASTA_LEVES'); }
+function pastaAno_(data) {
+  const ano = ISO_(data) ? String(data).slice(0, 4) : 'Sem data';
+  return pastaFixa_(pastaMomentos_(), ano, 'PASTA_MOM_' + ano);
+}
+
+function enviarFoto_(req) {
+  if (!req.dados || !req.leve) throw erro_('Foto vazia.');
+  if (!/^image\//.test(String(req.mime || ''))) throw erro_('Só é possível enviar fotos.');
+  const nome = limparNome_(req.nome);
+  const orig = pastaAno_(req.data).createFile(Utilities.newBlob(Utilities.base64Decode(req.dados), req.mime, nome));
+  try {
+    const leve = pastaLeves_().createFile(Utilities.newBlob(Utilities.base64Decode(req.leve), 'image/jpeg', nome.replace(/\.[a-z0-9]{2,5}$/i, '') + ' (leve).jpg'));
+    return { ok: true, foto: { id: orig.getId(), leveId: leve.getId(), nome: orig.getName(), mime: req.mime, tam: orig.getSize(), w: Number(req.w) || 0, h: Number(req.h) || 0 } };
+  } catch (e) {
+    orig.setTrashed(true);
+    throw e;
+  }
+}
+
+function baixarFotos_(ids) {
+  const leves = PropertiesService.getScriptProperties().getProperty('PASTA_LEVES');
+  const fotos = {};
+  (ids || []).slice(0, 8).forEach(function (id) {
+    try {
+      const f = DriveApp.getFileById(String(id));
+      const pais = f.getParents();
+      const direto = pais.hasNext() && pais.next().getId() === leves;
+      if (f.isTrashed() || (!direto && !dentroDaPasta_(f))) return;
+      fotos[id] = Utilities.base64Encode(f.getBlob().getBytes());
+    } catch (e) { }
+  });
+  return { ok: true, fotos: fotos };
+}
+
+function limparFoto_(f) {
+  return { id: txt_(f.id, 80), leveId: txt_(f.leveId, 80), nome: txt_(f.nome, 130), mime: txt_(f.mime, 40), tam: Number(f.tam) || 0, w: Number(f.w) || 0, h: Number(f.h) || 0 };
+}
+function lixeiraFotos_(l) {
+  lixeira_((l || []).reduce(function (t, f) { return t.concat([{ id: f.id }, { id: f.leveId }]); }, []));
+}
+
+function salvarMomento_(m, removidas, u) {
+  if (!m) throw erro_('Momento vazio.');
+  if (!ISO_(m.data)) throw erro_('Informe a data.');
+  const titulo = txt_(m.titulo, 120), historia = txt_(m.historia, 20000);
+  if (!titulo) throw erro_('Dê um título ao momento.');
+  removidas = (removidas || []).map(String);
+  const agora = new Date().toISOString();
+  let descartadas = [], o = null, antes = null;
+  const sh = aba_(ABA_MOMENTOS);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const linha = m.id ? acharLinha_(sh, m.id) : -1;
+    antes = linha > 0 ? lerLinha_(sh, linha) : null;
+    if (m.id && !antes) throw erro_('Este momento foi excluído em outro celular.');
+    const fotos = (m.fotos || []).map(limparFoto_).filter(function (f) { return f.id && f.leveId && removidas.indexOf(f.id) < 0; });
+    // fotos que outra pessoa acrescentou enquanto este celular editava continuam no momento
+    (antes ? antes.fotos : []).forEach(function (f) {
+      if (removidas.indexOf(f.id) >= 0) descartadas.push(f);
+      else if (!fotos.some(function (x) { return x.id === f.id; })) fotos.push(f);
+    });
+    o = {
+      id: antes ? antes.id : novoId_(), data: m.data, titulo: titulo, historia: historia, local: txt_(m.local, 120),
+      pessoas: (m.pessoas || []).map(function (x) { return txt_(x, 40); }).filter(String), fotos: fotos,
+      criadoPor: antes ? antes.criadoPor : u.email, criadoEm: antes ? antes.criadoEm : agora, atualizadoEm: agora
+    };
+    if (JSON.stringify(o.fotos).length > 49000) throw erro_('São fotos demais em um momento só. Divida em dois.');
+    escreverLinha_(sh, o);
+  } finally { lock.releaseLock(); }
+  lixeiraFotos_(descartadas);
+  if (antes && String(antes.data).slice(0, 4) !== o.data.slice(0, 4)) {
+    const destino = pastaAno_(o.data);
+    o.fotos.forEach(function (f) { try { const a = DriveApp.getFileById(f.id); if (dentroDaPasta_(a)) a.moveTo(destino); } catch (e) { } });
+  }
+  return { ok: true, momento: o };
+}
+
+function excluirMomento_(id) {
+  const sh = aba_(ABA_MOMENTOS);
+  const l = acharLinha_(sh, id);
+  if (l > 0) {
+    const m = lerLinha_(sh, l);
+    removerLinha_(sh, id);
+    lixeiraFotos_(m.fotos);
+  }
   return { ok: true };
 }
 
