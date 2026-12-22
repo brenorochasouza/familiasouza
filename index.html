@@ -502,7 +502,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.5.1';
+const VERSAO = '1.5.2';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -3372,7 +3372,8 @@ async function importarPacote(file) {
   } catch (e) { ocupado(false); return toast(e.message, 'erro'); }
   ocupado(false);
   const itens = (man.itens || []).filter((i) => MOD[i.modulo] && i.titulo && Array.isArray(i.arquivos));
-  if (!itens.length) return toast('O pacote não tem itens para importar.', 'erro');
+  const meds = (man.medicoes || []).filter((m) => ehISO(m.data) && (parseNum(m.peso) || parseNum(m.altura) || parseNum(m.cabeca)));
+  if (!itens.length && !meds.length) return toast('O pacote não tem itens para importar.', 'erro');
   const totalArq = itens.reduce((s, i) => s + i.arquivos.length, 0);
   const alvo = norm(man.pessoa || '').trim();
   let pid = '';
@@ -3381,29 +3382,32 @@ async function importarPacote(file) {
     if (p) pid = p.id;
   }
   const mods = [...new Set(itens.map((i) => MOD[i.modulo].nome))].join(', ');
+  const medTxt = (m) => [parseNum(m.peso) ? fmtMed(parseNum(m.peso), 3) + ' kg' : '', parseNum(m.altura) ? fmtMed(parseNum(m.altura), 1) + ' cm' : '', parseNum(m.cabeca) ? 'cabeça ' + fmtMed(parseNum(m.cabeca), 1) + ' cm' : ''].filter(Boolean).join(' · ');
   const f = document.createElement('div'); f.className = 'modal-fundo';
   f.innerHTML = `<div class="modal folha">
-    <h3>Importar documentos</h3>
-    <p style="margin-bottom:8px">${plural(itens.length, 'item', 'itens')} com ${plural(totalArq, 'arquivo')} em <b>${esc(mods)}</b>.</p>
+    <h3>${itens.length ? 'Importar documentos' : 'Importar medidas'}</h3>
+    <p style="margin-bottom:8px">${[itens.length ? `${plural(itens.length, 'item', 'itens')} com ${plural(totalArq, 'arquivo')} em <b>${esc(mods)}</b>` : '', meds.length ? `${plural(meds.length, 'medição', 'medições')} para o <b>Crescimento</b>` : ''].filter(Boolean).join(' e ')}.</p>
     <label class="rot">De quem</label>
     ${S.pessoas.length ? `<div class="chips wrap">${chipsPessoas(pid, 'data-ip', true)}</div>${!pid && alvo ? `<p class="hint">Não encontrei "${esc(man.pessoa)}" na família. Escolha a pessoa acima.</p>` : ''}` : `<p class="hint">Cadastre a pessoa na aba Família antes de importar.</p>`}
-    <div class="m-pick-lista" style="margin-top:12px">${itens.map((i) => `<div class="m-pick"><label style="cursor:default"><span><b>${esc(i.titulo)}</b><small>${ehISO(i.data) ? fmtData(i.data) + ' · ' : ''}${plural(i.arquivos.length, 'arquivo')}</small></span></label></div>`).join('')}</div>
+    <div class="m-pick-lista" style="margin-top:12px">${itens.map((i) => `<div class="m-pick"><label style="cursor:default"><span><b>${esc(i.titulo)}</b><small>${ehISO(i.data) ? fmtData(i.data) + ' · ' : ''}${plural(i.arquivos.length, 'arquivo')}</small></span></label></div>`).join('')}${meds.map((m) => `<div class="m-pick"><label style="cursor:default"><span><b>${fmtData(m.data)}</b><small>${esc(medTxt(m))}${m.obs ? ' · ' + esc(m.obs) : ''}</small></span></label></div>`).join('')}</div>
     <p class="hint" style="margin-top:10px">Mantenha o app aberto até terminar. Itens que já existirem não são duplicados.</p>
-    <div class="modal-bt" style="margin-top:14px"><button class="btn btn-sec" data-r="0">Cancelar</button><button class="btn btn-pri" data-r="1" ${pid || !alvo ? '' : 'disabled'}>Importar</button></div>
+    <div class="modal-bt" style="margin-top:14px"><button class="btn btn-sec" data-r="0">Cancelar</button><button class="btn btn-pri" data-r="1" ${pid || !(alvo || meds.length) ? '' : 'disabled'}>Importar</button></div>
   </div>`;
-  let escolhido = pid || (alvo ? null : '');
+  let escolhido = pid || ((alvo || meds.length) ? null : '');
   f.addEventListener('click', async (ev) => {
     const c = ev.target.closest('[data-ip]');
     if (c) { escolhido = c.dataset.ip; $$('[data-ip]', f).forEach((x) => x.classList.toggle('sel', x === c)); $('[data-r="1"]', f).disabled = false; return; }
     const r = ev.target.closest('[data-r]');
     if (!r) { if (ev.target === f) f.remove(); return; }
+    if (r.dataset.r === '1' && meds.length && !escolhido) return toast('As medidas precisam de uma pessoa. Escolha quem.', 'erro');
     f.remove();
     if (r.dataset.r !== '1' || escolhido === null) return;
-    await executarImportacao(zip, itens, escolhido, totalArq);
+    await executarImportacao(zip, itens, escolhido, totalArq, meds);
   });
   document.body.appendChild(f);
 }
-async function executarImportacao(zip, itens, pid, totalArq) {
+async function executarImportacao(zip, itens, pid, totalArq, meds) {
+  meds = meds || [];
   let trava = null;
   try { if (navigator.wakeLock) trava = await navigator.wakeLock.request('screen'); } catch (e) { }
   let feitos = 0, pulados = 0, n = 0;
@@ -3438,11 +3442,25 @@ async function executarImportacao(zip, itens, pid, totalArq) {
         throw e;
       }
     }
+    let medF = 0, medP = 0;
+    for (const m of meds) {
+      if (S.medicoes.some((x) => x.pessoaId === pid && x.data === m.data)) { medP++; continue; }
+      ocupado(`Salvando medidas de ${fmtData(m.data)}…`);
+      const num = (v) => (parseNum(v) ? String(parseNum(v)) : '');
+      const j = await api('salvarMedicao', { medicao: { id: '', pessoaId: pid, data: m.data, peso: num(m.peso), altura: num(m.altura), cabeca: num(m.cabeca), obs: String(m.obs || '') } });
+      upsertLista(S.medicoes, j.medicao); medF++;
+    }
+    if (meds.length) await salvarCache();
     ocupado(false);
-    toast(`${plural(feitos, 'item importado', 'itens importados')}${pulados ? `, ${pulados} já existia${pulados > 1 ? 'm' : ''}` : ''}.`, 'ok');
+    const partes = [];
+    if (itens.length) partes.push(`${plural(feitos, 'item importado', 'itens importados')}${pulados ? `, ${pulados} já existia${pulados > 1 ? 'm' : ''}` : ''}`);
+    if (meds.length) partes.push(`${plural(medF, 'medição importada', 'medições importadas')}${medP ? `, ${medP} já existia${medP > 1 ? 'm' : ''}` : ''}`);
+    toast(partes.join('; ') + '.', 'ok');
     fecharTodos();
-    Object.assign(S.filtro, { modulo: itens[0].modulo, pessoa: pid || '_fam', busca: '', essencial: false, ordem: 'data' });
-    trocarTab('lista');
+    if (itens.length) {
+      Object.assign(S.filtro, { modulo: itens[0].modulo, pessoa: pid || '_fam', busca: '', essencial: false, ordem: 'data' });
+      trocarTab('lista');
+    } else { renderTudo(); abrirCrescimento(pid); }
   } catch (e) {
     ocupado(false);
     if (e.codigo !== 'AUTH') toast(`Importação interrompida: ${e.message} Tente de novo; o que já foi importado não se repete.`, 'erro');
