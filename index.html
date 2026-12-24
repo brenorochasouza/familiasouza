@@ -461,6 +461,21 @@ input[type=datetime-local].inp{min-height:50px}
 .ct-venc.sem{color:var(--navy);font-weight:700}
 .sec-atr{color:var(--bord)}
 
+/* Estoque da casa de praia */
+.ov-praia .seg-mini button{white-space:nowrap;font-size:13px;flex:auto}
+.es-item{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:8px 10px 8px 0}
+.es-item:last-child{border:0}
+.ov-praia .dica-linha+.m-add{margin-top:10px}
+.es-nome{flex:1;min-width:0;text-align:left;padding:8px 0 8px 14px;display:flex;flex-direction:column}
+.es-nome b{font-size:15.5px;overflow-wrap:anywhere}
+.es-nome small{color:var(--muted);font-size:13px}
+.es-niv{display:flex;flex:none;border:1.5px solid var(--line);border-radius:11px;overflow:hidden}
+.es-niv button{padding:11px 9px;font-size:13px;font-weight:800;color:var(--muted);border-left:1px solid var(--line)}
+.es-niv button:first-child{border:0}
+.es-niv .n-tem.sel{background:#3F7A4F;color:#fff}
+.es-niv .n-pouco.sel{background:#8E6A2C;color:#fff}
+.es-niv .n-acabou.sel{background:var(--bord);color:#fff}
+
 /* Editar barra */
 .barra-prev{display:grid;grid-template-columns:1fr 1.45fr .6fr 1.45fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px 6px;margin-bottom:14px}
 .bv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:56px;font-size:11.5px;font-weight:700;color:var(--navy);border-radius:12px;border:1.5px dashed var(--gold)}
@@ -558,7 +573,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.7.0';
+const VERSAO = '1.8.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -1052,7 +1067,7 @@ function viewHome() {
     <button class="mod-card largo" data-acao="momentos" style="--c:${COR_MOM}">
       <span class="mod-ic">${ic('album', 25)}</span><span class="mod-txt"><span class="mod-nome">Momentos</span><span class="mod-qtd">${(() => { const n = S.momentos.length; if (!n) return 'Histórias e fotos da família'; const f = S.momentos.reduce((t, m) => t + fotosDe(m).length, 0); return `${plural(n, 'história')}${f ? ' · ' + plural(f, 'foto') : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     <button class="mod-card largo" data-acao="praia" style="--c:${COR_PRAIA}">
-      <span class="mod-ic">${ic('praia', 25)}</span><span class="mod-txt"><span class="mod-nome">Casa de praia</span><span class="mod-qtd">${(() => { const v = viagemAberta(); if (!v) return 'Monte o checklist do que levar'; const its = itensP(v.id); const ok = its.filter((x) => x.marcado).length; return `${ehISO(v.ida) ? 'Ida ' + fmtData(v.ida).slice(0, 5) + ' · ' : ''}${ok} de ${its.length} na mala`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
+      <span class="mod-ic">${ic('praia', 25)}</span><span class="mod-txt"><span class="mod-nome">Casa de praia</span><span class="mod-qtd">${(() => { const v = viagemAberta(); const nc = comprarP().filter((i) => !i.marcado).length, tc = nc ? `${nc} para comprar` : ''; if (!v) return tc || 'Mala, compras e estoque da casa'; const its = itensP(v.id); const ok = its.filter((x) => x.marcado).length; return `${ehISO(v.ida) ? 'Ida ' + fmtData(v.ida).slice(0, 5) + ' · ' : ''}${ok} de ${its.length} na mala${tc ? ' · ' + tc : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     ${Object.entries(MOD).filter(([k]) => k !== 'saude').map(([k, m]) => `<button class="mod-card" data-acao="abrir-mod" data-mod="${k}" style="--c:${m.cor}">
       <span class="mod-ic">${ic(m.icone, 25)}</span><span class="mod-nome">${m.nome}</span><span class="mod-qtd">${plural(qtd(k), 'item', 'itens')}</span></button>`).join('')}
   </section>
@@ -3196,22 +3211,117 @@ function htmlPraiaAnteriores() {
     return `<button class="m-tab-l" data-acao="p-ver" data-id="${esc(v.id)}" style="width:100%;text-align:left"><span><b>${esc(v.titulo || 'Casa de praia')}</b><small>${periodoP(v)}</small></span><small>${ok}/${its.length}</small></button>`; }).join('')}</div>`;
 }
 
+/* ---------- O que fica na casa de praia: estoque e compras ----------
+   Usa a mesma planilha PraiaItens (não exige atualizar o servidor). viagemId = 'estoque' (fica na casa) ou 'compra' (compra avulsa);
+   quem = situação (geral = a conferir, tem, pouco, acabou); marcado = já comprado; modeloId = quantidade ou detalhe (até 40 letras). */
+const NIVEIS_E = [['tem', 'Tem'], ['pouco', 'Pouco'], ['acabou', 'Acabou']];
+const estoqueP = () => itensP('estoque').sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+const faltaE = (i) => i.viagemId === 'compra' || i.quem === 'pouco' || i.quem === 'acabou';
+const comprarP = () => estoqueP().concat(itensP('compra')).filter(faltaE).sort((a, b) => String(a.nome).localeCompare(String(b.nome), 'pt-BR'));
+const SUG_ESTOQUE = ['Água mineral', 'Gás de cozinha', 'Sal', 'Açúcar', 'Café', 'Óleo', 'Arroz', 'Feijão', 'Macarrão', 'Papel higiênico', 'Papel toalha', 'Sabonete', 'Shampoo', 'Pasta de dente', 'Detergente', 'Esponja', 'Sabão para roupa', 'Desinfetante', 'Saco de lixo', 'Repelente', 'Protetor solar', 'Fósforo ou isqueiro', 'Carvão'];
+async function salvarE(lista) {
+  if (S.semPraia) { toast('Não salvei: o Code.gs do servidor ainda não tem a Casa de praia.', 'erro'); return false; }
+  if (lista.length) await enfileirar('salvarPraia', { tipo: 'itens', lista });
+  renderTudo(); return true;
+}
+const novoE = (nome, nivel, onde) => ({ id: novoIdLocal(), viagemId: onde || 'estoque', nome, quem: nivel || 'geral', qtd: '1', marcado: false, ordem: '0', modeloId: '', criadoPor: emailEu() });
+const acharE = (nome, menos) => itensP('estoque').concat(itensP('compra')).find((i) => i.id !== menos && norm(i.nome).trim() === norm(nome).trim());
+const limparE = (t) => capitalizar(String(t || '').trim().replace(/\s+/g, ' ')).slice(0, 80);
+
+function linhaEstoque(i) {
+  return `<div class="es-item"><button class="es-nome" data-acao="es-editar" data-id="${esc(i.id)}"><b>${esc(i.nome)}</b>${i.modeloId ? `<small>${esc(i.modeloId)}</small>` : ''}</button>
+    <span class="es-niv" role="group" aria-label="Situação">${NIVEIS_E.map(([k, t]) => `<button class="n-${k} ${i.quem === k ? 'sel' : ''}" data-acao="es-nivel" data-id="${esc(i.id)}" data-n="${k}" aria-pressed="${i.quem === k}">${t}</button>`).join('')}</span></div>`;
+}
+const formE = (id, ph) => `<form class="m-add" data-es="${id}"><input class="inp" id="es-${id}" placeholder="${ph}" maxlength="80" autocomplete="off" enterkeyhint="done"><button class="btn btn-pri" type="submit" aria-label="Adicionar">${ic('plus', 20)}</button></form>`;
+function htmlEstoque() {
+  const l = estoqueP(); const conf = l.filter((i) => !NIVEIS_E.some(([k]) => k === i.quem));
+  const g = (tit, x) => (x.length ? `<h2 class="sec">${tit} <span class="pill" style="background:${COR_PRAIA}">${x.length}</span></h2><div class="m-lista">${x.map(linhaEstoque).join('')}</div>` : '');
+  return `<p class="dica-linha">O que fica na casa e não volta com vocês. Marcou Pouco ou Acabou, já entra em Comprar.</p>
+    ${formE('estoque', 'Adicionar item da casa')}
+    ${l.length ? g('A conferir', conf) + g('Acabou', l.filter((i) => i.quem === 'acabou')) + g('Pouco', l.filter((i) => i.quem === 'pouco')) + g('Tem', l.filter((i) => i.quem === 'tem'))
+      + (l.length > conf.length ? `<button class="btn btn-sec p-larga" data-acao="es-conferir">${ic('refresh', 18)} Conferir tudo de novo</button>` : '')
+    : `<div class="vazio" style="margin-top:12px">${ic('home')}<b>Estoque vazio</b>Adicione o que vocês deixam na casa ou comece com uma lista pronta e vá conferindo.</div>
+      <button class="btn btn-sec p-larga" data-acao="es-sugerir">${ic('star')} Começar com uma lista pronta</button>`}`;
+}
+function htmlComprarP() {
+  const l = comprarP(), falta = l.filter((i) => !i.marcado), ok = l.filter((i) => i.marcado);
+  const linha = (i) => { const sub = [i.viagemId === 'compra' ? '' : i.quem === 'acabou' ? 'Acabou' : 'Tem pouco', i.modeloId].filter(Boolean).join(' · ');
+    return `<div class="m-item ${i.marcado ? 'ok' : ''}"><button class="m-check" data-acao="es-comprado" data-id="${esc(i.id)}" aria-label="${i.marcado ? 'Desmarcar' : 'Marcar como comprado'}">${i.marcado ? ic('check', 18) : ''}</button>
+      <button class="m-info" data-acao="es-editar" data-id="${esc(i.id)}"><b>${esc(i.nome)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</button></div>`; };
+  return `<p class="dica-linha">O que falta comprar para a casa de praia.</p>${formE('compra', 'Adicionar o que comprar')}
+    ${falta.length ? `<h2 class="sec">Falta comprar <span class="pill" style="background:${COR_PRAIA}">${falta.length}</span></h2><div class="m-lista">${falta.map(linha).join('')}</div>` : ''}
+    ${!l.length ? `<div class="vazio" style="margin-top:12px">${ic('check')}<b>Nada para comprar</b>O que estiver em Pouco ou Acabou no estoque aparece aqui sozinho.</div>` : ''}
+    ${ok.length ? `<h2 class="sec">Comprado <span class="pill" style="background:var(--olive)">${ok.length}</span></h2><div class="m-lista">${ok.map(linha).join('')}</div>
+      <button class="btn btn-pri p-larga" data-acao="es-guardar">${ic('home')} Já está na casa</button><p class="hint" style="text-align:center">Tira da lista e volta para "Tem" no estoque.</p>` : ''}`;
+}
+async function adicionarE(onde, texto) {
+  const nome = limparE(texto); if (!nome) return;
+  const ja = acharE(nome);
+  if (onde === 'compra') {
+    if (ja && faltaE(ja) && !ja.marcado) return toast(`"${ja.nome}" já está na lista.`);
+    if (ja) return salvarE([Object.assign({}, ja, { marcado: false, quem: ja.viagemId === 'estoque' ? (ja.quem === 'pouco' ? 'pouco' : 'acabou') : ja.quem })]);
+    return salvarE([novoE(nome, 'acabou')]);
+  }
+  if (ja && ja.viagemId === 'estoque') return toast(`"${ja.nome}" já está no estoque.`);
+  return salvarE([ja ? Object.assign({}, ja, { viagemId: 'estoque', quem: 'acabou' }) : novoE(nome, 'tem')]);
+}
+async function nivelE(id, n) {
+  const i = S.pItens.find((x) => x.id === id); if (!i || i.quem === n) return;
+  if (await salvarE([Object.assign({}, i, { quem: n, marcado: false })]) && n !== 'tem' && !faltaE(i)) toast(`${i.nome} entrou em Comprar.`, 'ok');
+}
+async function compradoE(id) { const i = S.pItens.find((x) => x.id === id); if (i) await salvarE([Object.assign({}, i, { marcado: !i.marcado })]); }
+async function guardarE() {
+  const ok = comprarP().filter((i) => i.marcado); const av = ok.filter((i) => i.viagemId === 'compra').map((i) => i.id);
+  if (!(await salvarE(ok.filter((i) => i.viagemId === 'estoque').map((i) => Object.assign({}, i, { quem: 'tem', marcado: false }))))) return;
+  if (av.length) { await enfileirar('excluirPraia', { tipo: 'itens', ids: av }); renderTudo(); }
+  toast('Estoque atualizado.', 'ok');
+}
+async function conferirE() {
+  if (!(await confirmar('Conferir tudo de novo?', 'Os itens marcados como Tem voltam para "A conferir". O que já está em Pouco ou Acabou continua na lista de compras.', 'Conferir'))) return;
+  await salvarE(estoqueP().filter((i) => i.quem === 'tem').map((i) => Object.assign({}, i, { quem: 'geral' })));
+}
+function editarE(id) {
+  const i = S.pItens.find((x) => x.id === id); if (!i) return;
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  f.innerHTML = `<div class="modal folha"><h3>Item da casa de praia</h3>
+    <label class="rot" style="margin-top:6px">Item</label><input class="inp" id="ee-nome" maxlength="80" value="${esc(i.nome)}">
+    <label class="rot">Quantidade ou detalhe</label><input class="inp" id="ee-obs" maxlength="40" placeholder="Ex.: 2 pacotes" value="${esc(i.modeloId)}">
+    <label class="switch-linha"><span><b style="color:var(--navy)">${ic('home', 16)} Fica na casa</b><small>Controlar no estoque. Desligado, é uma compra avulsa.</small></span><input type="checkbox" id="ee-fixo" ${i.viagemId === 'estoque' ? 'checked' : ''}><i class="switch"></i></label>
+    <div class="modal-bt" style="margin-top:18px"><button class="btn btn-sec" data-r="del">${ic('trash', 18)} Excluir</button><button class="btn btn-pri" data-r="1">Salvar</button></div></div>`;
+  f.addEventListener('click', async (ev) => {
+    const r = ev.target.closest('[data-r]'); if (!r) { if (ev.target === f) f.remove(); return; }
+    if (r.dataset.r === 'del') { f.remove(); if (S.semPraia) return salvarE([]); await enfileirar('excluirPraia', { tipo: 'itens', ids: [i.id] }); renderTudo(); toastAcao(`${i.nome} excluído.`, 'Desfazer', () => salvarE([i])); return; }
+    const nome = limparE($('#ee-nome', f).value); if (!nome) return toast('Informe o item.', 'erro');
+    const d = acharE(nome, i.id); if (d) return toast(`Já existe "${d.nome}".`, 'erro');
+    const fixo = $('#ee-fixo', f).checked, obs = $('#ee-obs', f).value.trim(); f.remove();
+    await salvarE([Object.assign({}, i, { nome, modeloId: obs, viagemId: fixo ? 'estoque' : 'compra' })]);
+  });
+  document.body.appendChild(f);
+}
+
 function abrirPraia(aba) {
   const el = abrirOverlay('praia'); el._aba = aba || 'viagem'; el._ocultar = false;
   el._render = () => {
-    const corpo = el._aba === 'viagem' ? htmlPraiaViagem(el) : el._aba === 'modelo' ? htmlPraiaModelo() : htmlPraiaAnteriores();
+    const corpo = el._aba === 'viagem' ? htmlPraiaViagem(el) : el._aba === 'modelo' ? htmlPraiaModelo() : el._aba === 'estoque' ? htmlEstoque() : el._aba === 'comprar' ? htmlComprarP() : htmlPraiaAnteriores();
+    const nc = comprarP().filter((i) => !i.marcado).length, na = S.pViagens.filter((v) => v.status === 'concluida').length;
     el.innerHTML = `
     <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Casa de praia</span><button class="btn-ic ${S.sincronizando ? 'girando' : ''}" data-acao="sync" aria-label="Atualizar">${ic('refresh')}</button></div>
     <div class="ov-corpo"><div class="ov-in">
       ${S.semPraia ? `<div class="aviso-fila">O servidor ainda não tem a Casa de praia. Atualize o Code.gs no Apps Script e publique uma nova versão.</div>` : ''}
-      <div class="seg-mini">${[['viagem', 'Viagem'], ['modelo', 'Lista padrão'], ['anteriores', 'Anteriores']].map(([k, t]) => `<button data-pt="${k}" class="${el._aba === k ? 'sel' : ''}">${t}</button>`).join('')}</div>
+      <div class="seg-mini">${[['viagem', 'Viagem'], ['comprar', nc ? `Comprar (${nc})` : 'Comprar'], ['estoque', 'Estoque'], ['modelo', 'Lista padrão']].map(([k, t]) => `<button data-pt="${k}" class="${el._aba === k ? 'sel' : ''}">${t}</button>`).join('')}</div>
       <div class="aviso-fila" ${S.fila.length ? '' : 'hidden'}>${plural(S.fila.length, 'alteração', 'alterações')} aguardando internet</div>
-      ${corpo}
+      ${el._aba === 'anteriores' ? `<h2 class="sec">Viagens anteriores</h2>` : ''}${corpo}
+      ${el._aba === 'viagem' && na ? `<button class="btn btn-sec p-larga" data-pt="anteriores">${ic('clock', 18)} Viagens anteriores (${na})</button>` : ''}
     </div></div>`;
     const oc = $('#p-ocultar', el);
     if (oc) oc.addEventListener('change', () => { el._ocultar = oc.checked; el._render(); });
   };
   el.addEventListener('click', (ev) => { const t = ev.target.closest('[data-pt]'); if (t) { el._aba = t.dataset.pt; el._render(); $('.ov-corpo', el).scrollTop = 0; } });
+  el.addEventListener('submit', async (ev) => {
+    const fm = ev.target.closest('[data-es]'); if (!fm) return; ev.preventDefault();
+    const id = 'es-' + fm.dataset.es, v = $('#' + id, el).value; $('#' + id, el).value = '';
+    await adicionarE(fm.dataset.es, v); const n = $('#' + id, el); if (n) n.focus();
+  });
   el._timer = setInterval(() => { if (document.visibilityState === 'visible' && !$('.modal-fundo')) { enviarFila(); sincronizar(true); } }, 30000);
   el._aoFechar = () => clearInterval(el._timer);
   el._render();
@@ -4012,6 +4122,12 @@ document.addEventListener('click', async (e) => {
     case 'p-recomecar': recomecarP(); break;
     case 'p-concluir': concluirViagemP(id); break;
     case 'p-ver': verViagemP(id); break;
+    case 'es-nivel': nivelE(id, t.dataset.n); break;
+    case 'es-comprado': compradoE(id); break;
+    case 'es-editar': editarE(id); break;
+    case 'es-guardar': guardarE(); break;
+    case 'es-conferir': conferirE(); break;
+    case 'es-sugerir': salvarE(SUG_ESTOQUE.filter((n) => !acharE(n)).map((n) => novoE(n, 'geral'))); break;
     case 'importar': { const ip = $('#in-pacote'); if (ip) ip.click(); break; }
     case 'ct-toggle': toggleConta(id); break;
     case 'ct-editar': abrirFormConta(id); break;
