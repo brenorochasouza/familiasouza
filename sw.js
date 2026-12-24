@@ -1,5 +1,5 @@
 // Service worker do App Família Souza
-const VERSAO = 'familia-v1.6.1';
+const VERSAO = 'familia-v1.6.2';
 const EXT = 'familia-ext';
 const SHELL = [
   './', './index.html', './config.js', './manifest.json', './logo.webp', './familia.jpg',

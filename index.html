@@ -499,6 +499,9 @@ input[type=datetime-local].inp{min-height:50px}
 #mo-fotos:empty{display:none}
 .mo-tag{position:absolute;left:0;right:0;bottom:0;padding:7px 2px;font-size:11.5px;font-weight:800;text-align:center;color:#fff;background:rgba(36,54,79,.88)}
 .mo-tc{background:rgba(30,25,15,.55)}
+.mo-lug{margin-top:10px;padding-bottom:0}
+.mo-lug:empty{display:none}
+.mo-lug .chip{padding:9px 14px;white-space:normal;text-align:left}
 .mo-lendo{display:grid;place-items:center;background:var(--bg2)}
 .mo-lendo .spin{width:28px;height:28px;border-width:3px}
 .mo-rasc{display:flex;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:10px 14px;font-size:14px;margin-bottom:14px}
@@ -545,7 +548,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.6.1';
+const VERSAO = '1.6.2';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -3574,6 +3577,43 @@ async function dataDaFoto(file) {
   return '';
 }
 
+/* lugares já usados nos momentos: sugere e evita o mesmo lugar com nomes diferentes */
+const LIGACAO = ['a', 'o', 'as', 'os', 'de', 'da', 'do', 'das', 'dos', 'na', 'no', 'em', 'e'];
+function chaveLugar(t) { const w = norm(t).replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean); const f = w.filter((x) => !LIGACAO.includes(x)); return (f.length ? f : w).join(' '); }
+function lugaresMomentos(menos) {
+  const g = {};
+  momentosOrd().forEach((m) => {
+    const t = String(m.local || '').trim(), k = chaveLugar(t); if (!k || m.id === menos) return;
+    const x = g[k] = g[k] || { k, n: 0, nomes: {} }; x.n++; x.nomes[t] = (x.nomes[t] || 0) + 1;
+  });
+  return Object.values(g).map((x) => ({ k: x.k, n: x.n, nome: Object.entries(x.nomes).sort((a, b) => b[1] - a[1])[0][0] })).sort((a, b) => b.n - a.n);
+}
+function distancia(a, b) {
+  let l = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) { const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(l[j] + 1, n[j - 1] + 1, l[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); l = n; }
+  return l[b.length];
+}
+function lugarParecido(a, b) {
+  if ((a.match(/\d+/g) || []).join() !== (b.match(/\d+/g) || []).join()) return false; // "Loja 1" e "Loja 2" são lugares diferentes
+  const A = a.split(' '), B = b.split(' '); const [m, M] = A.length <= B.length ? [A, B] : [B, A];
+  if (m.every((x) => M.includes(x))) return true;
+  const mx = Math.max(a.length, b.length); return mx >= 4 && distancia(a, b) <= Math.max(1, Math.floor(mx * 0.2));
+}
+/* devolve o nome a gravar, ou null se a pessoa desistiu */
+function resolverLugar(texto, menos) {
+  const t = String(texto || '').trim().replace(/\s+/g, ' '), k = chaveLugar(t); if (!k) return Promise.resolve(t);
+  const l = lugaresMomentos(menos); const igual = l.find((x) => x.k === k); if (igual) return Promise.resolve(igual.nome);
+  const par = l.filter((x) => lugarParecido(k, x.k)).sort((a, b) => distancia(k, a.k) - distancia(k, b.k)).slice(0, 3);
+  if (!par.length) return Promise.resolve(t);
+  return new Promise((res) => {
+    const f = document.createElement('div'); f.className = 'modal-fundo';
+    f.innerHTML = `<div class="modal"><h3>É o mesmo lugar?</h3><p>Você escreveu "${esc(t)}" e já existe um lugar com nome parecido.</p>
+      ${par.map((x, i) => `<button class="btn btn-pri bloco" data-lu="${i}">Usar "${esc(x.nome)}"</button>`).join('')}<button class="btn btn-sec bloco" data-lu="novo">É outro lugar</button></div>`;
+    f.addEventListener('click', (ev) => { const b = ev.target.closest('[data-lu]'); if (!b && ev.target !== f) return; f.remove(); res(!b ? null : b.dataset.lu === 'novo' ? t : par[+b.dataset.lu].nome); });
+    document.body.appendChild(f);
+  });
+}
+
 function abrirFormMomento(id) {
   const orig = id ? momPorId(id) : null; if (id && !orig) return;
   const rasc = orig ? null : LS.get('rascMomento');
@@ -3600,14 +3640,20 @@ function abrirFormMomento(id) {
     <label class="rot">Quem estava</label>
     <div class="chips wrap">${ordenarPessoas(S.pessoas).map((p) => `<button type="button" class="chip ${st.pessoas.includes(p.id) ? 'sel' : ''}" data-mq="${esc(p.id)}">${avatar(p, 22)}${esc(primeiroNome(p.nome))}</button>`).join('')}</div>
     <label class="rot">Lugar</label><input class="inp" name="local" maxlength="120" placeholder="Ex.: Casa de praia" value="${esc(st.local)}">
+    <div class="chips wrap mo-lug" id="mo-lug"></div>
   </form></div></div>
   <div class="ov-rodape"><button class="btn btn-pri" data-f="salvar">${ic('check')} Salvar</button></div>`;
   const grade = () => {
     $('#mo-fotos', el).innerHTML = fotos.map((f, i) => `<div class="novo">${f.url ? `<img src="${f.url}" alt="">` : f.env ? imgLeve(f.env) : ''}${i === 0 ? '<span class="mo-tag">Capa</span>' : `<button type="button" class="mo-tag mo-tc" data-f="capa" data-i="${i}">Usar de capa</button>`}<button type="button" class="x" data-f="tirar" data-i="${i}" aria-label="Tirar foto">${ic('close', 15)}</button></div>`).join('') + (lendo ? `<div class="novo mo-lendo"><div class="spin"></div></div>` : '');
     ligarLeves(el);
   };
+  const lugares = () => {
+    const q = chaveLugar(st.local); const l = lugaresMomentos(orig ? orig.id : '');
+    const v = (q ? l.filter((x) => x.nome !== st.local && (x.k.includes(q) || lugarParecido(q, x.k))) : l).slice(0, 8);
+    $('#mo-lug', el).innerHTML = v.map((x) => `<button type="button" class="chip mini" data-lugar="${esc(x.nome)}">${esc(x.nome)}</button>`).join('');
+  };
   const rascunho = () => { if (!orig && !salvo) { if (st.titulo || st.historia || st.local) LS.set('rascMomento', st); else LS.del('rascMomento'); } };
-  el.addEventListener('input', (ev) => { const n = ev.target.name; if (n && n in st) { st[n] = ev.target.value; if (n === 'data') dataMexida = true; rascunho(); } });
+  el.addEventListener('input', (ev) => { const n = ev.target.name; if (n && n in st) { st[n] = ev.target.value; if (n === 'data') dataMexida = true; if (n === 'local') lugares(); rascunho(); } });
   const receber = async (lista) => {
     const arqs = [...lista]; let ruins = 0, grandes = 0; lendo += arqs.length; grade();
     for (const f of arqs) {
@@ -3632,6 +3678,8 @@ function abrirFormMomento(id) {
     if (!st.titulo) { $('[name="titulo"]', el).focus(); return toast('Dê um título ao momento.', 'erro'); }
     if (!ehISO(st.data)) return toast('Informe a data.', 'erro');
     if (!navigator.onLine) return toast('Sem internet. Deixe esta tela aberta e salve quando voltar.', 'erro');
+    const lugar = await resolverLugar(st.local, orig ? orig.id : ''); if (lugar === null || salvando) return;
+    st.local = lugar; $('[name="local"]', el).value = lugar; lugares();
     salvando = true; let trava = null;
     try { if (navigator.wakeLock) trava = await navigator.wakeLock.request('screen'); } catch (e) { }
     const novas = fotos.filter((f) => !f.env); let n = 0;
@@ -3654,6 +3702,8 @@ function abrirFormMomento(id) {
     } finally { salvando = false; try { if (trava) trava.release(); } catch (e) { } }
   };
   el.addEventListener('click', (ev) => {
+    const lg = ev.target.closest('[data-lugar]');
+    if (lg) { st.local = lg.dataset.lugar; $('[name="local"]', el).value = st.local; lugares(); rascunho(); return; }
     const q = ev.target.closest('[data-mq]');
     if (q) { const k = q.dataset.mq; st.pessoas = st.pessoas.includes(k) ? st.pessoas.filter((x) => x !== k) : st.pessoas.concat(k); q.classList.toggle('sel', st.pessoas.includes(k)); rascunho(); return; }
     const b = ev.target.closest('[data-f]'); if (!b) return; const i = +b.dataset.i;
@@ -3663,7 +3713,7 @@ function abrirFormMomento(id) {
       case 'capa': fotos.unshift(fotos.splice(i, 1)[0]); grade(); break;
       case 'tirar': { const f = fotos.splice(i, 1)[0]; if (f.nova) apagarFotosEnviadas([f]); else if (f.env) removidas.push(f.env.id); if (f.url) URL.revokeObjectURL(f.url); grade(); break; }
       case 'descartar': LS.del('rascMomento'); Object.assign(st, { data: hojeISO(), titulo: '', historia: '', local: '', pessoas: [] }); dataMexida = false;
-        ['titulo', 'historia', 'local', 'data'].forEach((k) => { $(`[name="${k}"]`, el).value = st[k]; }); $$('[data-mq]', el).forEach((c) => c.classList.remove('sel')); b.parentElement.remove(); break;
+        ['titulo', 'historia', 'local', 'data'].forEach((k) => { $(`[name="${k}"]`, el).value = st[k]; }); $$('[data-mq]', el).forEach((c) => c.classList.remove('sel')); b.parentElement.remove(); lugares(); break;
       case 'salvar': salvar(); break;
     }
   });
@@ -3672,7 +3722,7 @@ function abrirFormMomento(id) {
     fotos.forEach((f) => f.url && URL.revokeObjectURL(f.url));
     if (!salvo && !salvando) apagarFotosEnviadas(fotos.filter((f) => f.nova));
   };
-  grade();
+  grade(); lugares();
 }
 async function apagarFotosEnviadas(l) {
   for (const f of l) for (const fid of [f.env.id, f.env.leveId]) { try { await api('excluirArquivo', { fileId: fid }); } catch (e) { } }
