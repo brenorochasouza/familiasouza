@@ -461,6 +461,16 @@ input[type=datetime-local].inp{min-height:50px}
 .ct-venc.sem{color:var(--navy);font-weight:700}
 .sec-atr{color:var(--bord)}
 
+/* Editar barra */
+.barra-prev{display:grid;grid-template-columns:1fr 1.45fr .6fr 1.45fr 1fr;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:8px 6px;margin-bottom:14px}
+.bv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:56px;font-size:11.5px;font-weight:700;color:var(--navy);border-radius:12px;border:1.5px dashed var(--gold)}
+.bv.at{border:2px solid var(--navy);background:var(--paper)}
+.bv.fx{border-color:transparent;color:var(--muted);opacity:.6}
+.barra-op{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.barra-op button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:11px 4px;border:1.5px solid var(--line);border-radius:14px;font-size:13px;font-weight:700}
+.barra-op .i{color:var(--c)}
+.barra-op .sel{border-color:var(--navy);background:var(--bg2)}
+
 /* Momentos */
 .mo-card{display:block;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;margin-bottom:14px}
 .mo-capa{display:grid;gap:2px;height:230px}
@@ -548,7 +558,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.6.2';
+const VERSAO = '1.7.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -1147,6 +1157,9 @@ function viewMais() {
   <div class="card perfil">${u.foto ? `<img src="${esc(u.foto)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}<div><b>${esc(u.nome || '')}</b><span>${esc(u.email || '')}</span></div></div>
   <div class="card menu">
     <button data-acao="sync" class="${S.sincronizando ? 'girando' : ''}">${ic('refresh')}<span>Sincronizar agora<small>${S.ultimaSync ? 'Última vez: ' + fmtDataHora(S.ultimaSync) : 'Ainda não sincronizado'}</small></span></button>
+    ${barraAtual().includes('familia') ? '' : `<button data-tab="familia">${ic('users')}<span>Família<small>Pessoas e cartão de emergência</small></span></button>`}
+    ${barraAtual().includes('lista') ? '' : `<button data-tab="lista">${ic('search')}<span>Buscar<small>Todos os itens e filtros</small></span></button>`}
+    <button data-acao="editar-barra">${ic('edit')}<span>Editar barra<small>Escolha os atalhos da parte de baixo</small></span></button>
     ${S.links.pasta ? `<a href="${esc(S.links.pasta)}" target="_blank" rel="noopener">${ic('folder')}<span>Abrir pasta no Google Drive<small>Todos os arquivos, por pessoa e categoria</small></span></a>` : ''}
     ${S.links.planilha ? `<a href="${esc(S.links.planilha)}" target="_blank" rel="noopener">${ic('sheet')}<span>Abrir planilha<small>Base de dados do app</small></span></a>` : ''}
     <button data-acao="instalar" id="btn-instalar" ${promptInstalar ? '' : 'hidden'}>${ic('install')}<span>Instalar no celular<small>Ícone na tela inicial, como um app</small></span></button>
@@ -1163,13 +1176,47 @@ function montarShell() {
   document.body.classList.remove('modo-login');
   $('#app').innerHTML = `<div class="faixa-off" id="faixa-off">${ic('wifi', 16)} Sem internet · usando os dados salvos</div>
   <main id="view"></main>
-  <nav class="tabbar">
-    <button class="tab" data-tab="home">${ic('home')}<span>Início</span></button>
-    <button class="tab" data-tab="lista">${ic('search')}<span>Buscar</span></button>
+  <nav class="tabbar">${htmlBarra()}</nav>`;
+}
+/* barra de baixo: Início, + e Mais são fixos; os outros dois espaços a pessoa escolhe (vale por celular) */
+function opcoesBarra() {
+  const o = { lista: ['Buscar', 'search', '#24364F', 'data-tab="lista"'], familia: ['Família', 'users', '#24364F', 'data-tab="familia"'],
+    contas: ['Contas', 'wallet', COR_CONTAS, 'data-acao="contas"'], mercado: ['Mercado', 'cart', COR_MERC, 'data-acao="mercado"'],
+    momentos: ['Momentos', 'album', COR_MOM, 'data-acao="momentos"'], praia: ['Praia', 'praia', COR_PRAIA, 'data-acao="praia"'] };
+  Object.entries(MOD).forEach(([k, m]) => { o[k] = [{ documentos: 'Docs', notas: 'Notas' }[k] || m.nome, m.icone, m.cor, `data-acao="abrir-mod" data-mod="${k}"`]; });
+  return o;
+}
+function barraAtual() {
+  const o = opcoesBarra(), b = LS.get('barra');
+  return Array.isArray(b) && b.length === 2 && b[0] !== b[1] && b.every((k) => o[k]) ? b : ['lista', 'familia'];
+}
+function htmlBarra() {
+  const o = opcoesBarra(); const [a, b] = barraAtual().map((k) => `<button class="tab" ${o[k][3]}>${ic(o[k][1])}<span>${o[k][0]}</span></button>`);
+  return `<button class="tab" data-tab="home">${ic('home')}<span>Início</span></button>${a}
     <button class="fab" data-acao="novo" aria-label="Adicionar">${ic('plus', 30)}</button>
-    <button class="tab" data-tab="familia">${ic('users')}<span>Família</span></button>
-    <button class="tab" data-tab="mais">${ic('menu')}<span>Mais</span></button>
-  </nav>`;
+    ${b}<button class="tab" data-tab="mais">${ic('menu')}<span>Mais</span></button>`;
+}
+function editarBarra() {
+  const o = opcoesBarra(); let sel = barraAtual().slice(), vaga = 0;
+  const f = document.createElement('div'); f.className = 'modal-fundo';
+  const des = () => {
+    const esp = (i) => `<button type="button" class="bv ${vaga === i ? 'at' : ''}" data-vaga="${i}" aria-label="Espaço ${i + 1}: ${o[sel[i]][0]}">${ic(o[sel[i]][1], 22)}<span>${o[sel[i]][0]}</span></button>`;
+    const fixo = (icone, t) => `<span class="bv fx">${ic(icone, 22)}<span>${t}</span></span>`;
+    f.innerHTML = `<div class="modal folha"><h3>Editar barra</h3><p style="margin-bottom:14px">Toque em um dos dois espaços e escolha o que vai nele.</p>
+      <div class="barra-prev">${fixo('home', 'Início')}${esp(0)}${fixo('plus', '')}${esp(1)}${fixo('menu', 'Mais')}</div>
+      <div class="barra-op">${Object.entries(o).map(([k, x]) => `<button type="button" class="${sel[vaga] === k ? 'sel' : ''}" data-op="${k}" style="--c:${x[2]}">${ic(x[1], 22)}<span>${x[0]}</span></button>`).join('')}</div>
+      <p class="hint" style="margin:0 0 16px">Vale só neste celular.</p>
+      <div class="modal-bt"><button class="btn btn-sec" data-r="0">Cancelar</button><button class="btn btn-pri" data-r="1">Salvar</button></div></div>`;
+  };
+  f.addEventListener('click', (ev) => {
+    const v = ev.target.closest('[data-vaga]'); if (v) { vaga = +v.dataset.vaga; des(); return; }
+    const p = ev.target.closest('[data-op]');
+    if (p) { const k = p.dataset.op, out = 1 - vaga; if (sel[out] === k) sel[out] = sel[vaga]; sel[vaga] = k; des(); return; }
+    const r = ev.target.closest('[data-r]'); if (!r && ev.target !== f) return;
+    f.remove(); if (!r || r.dataset.r !== '1') return;
+    LS.set('barra', sel); $('.tabbar').innerHTML = htmlBarra(); renderView(); toast('Barra atualizada.', 'ok');
+  });
+  des(); document.body.appendChild(f);
 }
 function renderView() {
   if (!S.sessao) return renderLogin();
@@ -3948,6 +3995,7 @@ document.addEventListener('click', async (e) => {
     case 'contas': abrirContas(); break;
     case 'praia': abrirPraia('viagem'); break;
     case 'momentos': abrirMomentos(); break;
+    case 'editar-barra': editarBarra(); break;
     case 'mo-novo': abrirFormMomento(null); break;
     case 'mo-ver': abrirMomento(id); break;
     case 'mo-editar': abrirFormMomento(id); break;
