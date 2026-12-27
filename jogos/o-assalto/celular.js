@@ -11,7 +11,7 @@ const Cel = {
     history.replaceState(null, '', location.href.split('#')[0] + '#sala=' + code); this.monta(); this.pinta(); telaAcesa(); try { await this.con.abre(); } catch (e) { console.error(e); Inicio.mostra('Não consegui conectar neste navegador. Use o Chrome ou o Safari atualizado.'); }
     if (!this.laco) { this.laco = true; requestAnimationFrame(t => this.quadro(t)); }
   },
-  monta() { $('#app').innerHTML = '<div id="tela"></div><div id="pad" hidden><div id="manche" aria-label="Controle para andar"><i></i></div><button id="corre" type="button">Correr</button></div><div id="alerta" hidden></div>'; this.html = ''; this.manche(); },
+  monta() { $('#app').innerHTML = '<div id="tela"></div><div id="pad" hidden><div id="manche" aria-label="Controle para andar"><p>Encoste o dedo em qualquer lugar e arraste para andar</p><i></i></div><button id="corre" type="button">Correr</button></div><div id="alerta" hidden></div>'; this.html = ''; this.manche(); },
   chegou(u) {
     const o = this.u; this.u = u; const novaFase = !o || o.fid !== u.fid;
     if (novaFase) { this.aba = 'planta'; this.man = 'cofre'; this.fio = -1; this.onda = null; }
@@ -23,20 +23,26 @@ const Cel = {
   rel() { const c = this.r.c; if (c === undefined || c < 0) return ''; return this.u && this.u.vez ? `${c} turnos` : relogio(c); },
   /* ---- controle de andar: funciona onde o dedo encostar ---- */
   manche() {
-    const m = $('#manche'), p = m.firstElementChild, b = $('#corre'); let id = null, ox = 0, oy = 0; this.v = { x: 0, y: 0 }; this.co = 0;
-    const R = 52, poe = (x, y) => { p.style.transform = `translate(${x}px,${y}px)`; };
-    m.onpointerdown = e => { if (id !== null) return; id = e.pointerId; m.setPointerCapture(id); const q = m.getBoundingClientRect(); ox = Math.max(R, Math.min(q.width - R, e.clientX - q.left)); oy = Math.max(R, Math.min(q.height - R, e.clientY - q.top)); m.style.setProperty('--x', ox + 'px'); m.style.setProperty('--y', oy + 'px'); m.classList.add('on'); m.onpointermove(e); e.preventDefault(); };
-    m.onpointermove = e => { if (e.pointerId !== id) return; const q = m.getBoundingClientRect(); let x = e.clientX - q.left - ox, y = e.clientY - q.top - oy; const n = Math.hypot(x, y); if (n > R) { x *= R / n; y *= R / n; } poe(x, y); this.v = n < 9 ? { x: 0, y: 0 } : { x: x / Math.max(n, 1) * (n > R ? n / R : 1), y: y / Math.max(n, 1) * (n > R ? n / R : 1) }; const k = Math.hypot(this.v.x, this.v.y); if (k) { const a = Math.round(Math.atan2(this.v.y, this.v.x) / (Math.PI / 8)) * Math.PI / 8; this.v = { x: +Math.cos(a).toFixed(2), y: +Math.sin(a).toFixed(2) }; } this.envia(); };
-    m.onpointerup = m.onpointercancel = e => { if (e.pointerId !== id) return; id = null; poe(0, 0); m.classList.remove('on'); this.v = { x: 0, y: 0 }; this.envia(true); };
-    b.onpointerdown = e => { this.co = 1; b.classList.add('on'); b.setPointerCapture(e.pointerId); this.envia(true); e.preventDefault(); }; b.onpointerup = b.onpointercancel = () => { this.co = 0; b.classList.remove('on'); this.envia(true); };
+    const m = $('#manche'), p = $('i', m), b = $('#corre'); let ox = 0, oy = 0; this.idm = null; this.v = { x: 0, y: 0 }; this.co = 0;
+    const R = 50, base = () => { m.style.setProperty('--x', ox + 'px'); m.style.setProperty('--y', oy + 'px'); };
+    m.onpointerdown = e => { if (this.idm !== null) return; this.idm = e.pointerId; try { m.setPointerCapture(e.pointerId); } catch (x) {} ox = e.clientX; oy = e.clientY; base(); m.classList.add('on'); m.onpointermove(e); e.preventDefault(); };
+    m.onpointermove = e => {
+      if (e.pointerId !== this.idm) return; let x = e.clientX - ox, y = e.clientY - oy, n = Math.hypot(x, y);
+      /* o dedo passou da borda: o controle vai junto, e voltar o dedo já inverte a direção */
+      if (n > R) { ox += x - x / n * R; oy += y - y / n * R; base(); x *= R / n; y *= R / n; n = R; }
+      p.style.transform = `translate(${x}px,${y}px)`; const a = Math.round(Math.atan2(y, x) / (Math.PI / 8)) * Math.PI / 8; this.v = n < 9 ? { x: 0, y: 0 } : { x: +Math.cos(a).toFixed(2), y: +Math.sin(a).toFixed(2) }; this.envia();
+    };
+    m.onpointerup = m.onpointercancel = m.onlostpointercapture = e => { if (e.pointerId !== this.idm) return; this.larga(); this.envia(true); };
+    b.onpointerdown = e => { this.co = 1; b.classList.add('on'); b.setPointerCapture(e.pointerId); this.envia(true); e.preventDefault(); }; b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => { this.co = 0; b.classList.remove('on'); this.envia(true); };
     clearInterval(this.tmv); this.tmv = setInterval(() => { if ((this.v.x || this.v.y) || (this.zeros > 0 && this.zeros--)) this.envia(true); }, 180);
   },
   envia(ja) { const k = this.v.x + ',' + this.v.y + ',' + this.co, t = Date.now(); if (!ja && (k === this.ek || t - (this.et || 0) < (this.con.dir.ok ? 35 : 80))) return; if (!this.v.x && !this.v.y && k !== this.ek) this.zeros = 3; this.ek = k; this.et = t; this.con.move(this.v.x, this.v.y, this.co); },
-  solta() { this.v = { x: 0, y: 0 }; this.co = 0; const m = $('#manche'); if (m) { m.classList.remove('on'); m.firstElementChild.style.transform = ''; } },
+  larga() { this.idm = null; this.v = { x: 0, y: 0 }; const m = $('#manche'); if (m) { m.classList.remove('on'); $('i', m).style.transform = ''; } },
+  solta() { this.larga(); this.co = 0; const b = $('#corre'); if (b) b.classList.remove('on'); },
   /* ---- telas ---- */
   pinta() {
     if (this.dedo) { this.atrasada = true; return; } const t = $('#tela'); if (!t || !this.con) return; const u = this.u, e = this.con.estado, jogo = u && (u.tela === 'jogo' || u.tela === 'conta');
-    document.body.className = 'cel ' + (u && u.tela !== 'fim' ? u.papel : '') + (jogo ? ' jogo' : ''); const andar = jogo && u.tela === 'jogo' && u.papel === 'ladrao' && !u.vez && !u.v.z && !u.v.esc && !u.pausa && e === 'ok'; const pad = $('#pad'); if (pad.hidden === !!andar) { pad.hidden = !andar; if (!andar) this.solta(); }
+    document.body.className = 'cel ' + (u && u.tela !== 'fim' ? u.papel : '') + (jogo ? ' jogo' : ''); const andar = jogo && u.tela === 'jogo' && u.papel === 'ladrao' && !u.vez && !u.v.z && !u.v.esc && !u.pausa && e === 'ok'; document.body.classList.toggle('andando', !!andar); const pad = $('#pad'); if (pad.hidden === !!andar) { pad.hidden = !andar; if (!andar) this.solta(); }
     const h = e === 'cheia' ? this.recado('A mesa já tem dois jogadores', 'Este jogo é para dois. Se alguém sair, você entra.') : !u ? this.recado(e === 'ligando' ? 'Conectando' : `Procurando a mesa ${this.con.code}`, e === 'ligando' ? 'Veja se este celular está com internet.' : 'O Assalto precisa estar aberto na TV ou no computador.') : (e !== 'ok' ? `<p class="caiu" role="alert">${e === 'sumiu' ? 'Perdi contato com a TV. Tentando de novo.' : 'Sem internet. Tentando de novo.'}</p>` : '') + this[{ sala: 'vSala', intro: 'vIntro', conta: 'vJogo', jogo: 'vJogo', fim: 'vFim', loja: 'vLoja' }[u.tela]](u);
     if (h !== this.html) { const y = $('.rola', t) ? $('.rola', t).scrollTop : 0; this.html = h; t.innerHTML = h; const r = $('.rola', t); if (r) r.scrollTop = y; const n = $('#rel'); if (n) n.textContent = this.rel(); this.rapido(this.r.em ? this.r : {}); } this.desenha();
   },
@@ -47,7 +53,7 @@ const Cel = {
     <div class="fim"><button class="btn sol" data-m="comeca" ${u.parOn ? '' : 'disabled'}>${u.parOn ? `Começar a fase ${u.fase.n + 1}` : 'Esperando o outro celular'}</button><button class="btn liso" data-m="troca">Trocar os papéis</button><button class="lnk" data-a="sair">Sair da mesa</button></div></main>`;
   },
   vIntro(u) {
-    const L = u.papel === 'ladrao' ? [u.modo === 'turno' ? 'Você tem 6 passos por turno. Depois os guardas andam.' : 'Arraste o dedo na tela para andar. Segure Correr só se precisar: faz barulho.', 'A luz dos guardas aparece na TV. Fuja dela ou se esconda.', 'Num painel, descreva o que está vendo. Só o hacker sabe a resposta.'] : [u.modo === 'turno' ? 'Você tem 2 ações por turno, entre desligar algo e tocar um telefone.' : 'Você desliga uma câmera ou um laser por vez. Ligar outro religa o primeiro.', 'Os quadrados marcados na planta fazem barulho. O ladrão não vê isso.', 'Quando ele abrir um painel, vá ao Manual e pergunte o que ele vê.'];
+    const L = u.papel === 'ladrao' ? [u.modo === 'turno' ? 'Você tem 6 passos por turno. Depois os guardas andam.' : 'Encoste o dedo em qualquer lugar da tela e arraste para andar. Segure Correr só se precisar: faz barulho.', 'A luz dos guardas aparece na TV. Fuja dela ou se esconda.', 'Num painel, descreva o que está vendo. Só o hacker sabe a resposta.'] : [u.modo === 'turno' ? 'Você tem 2 ações por turno, entre desligar algo e tocar um telefone.' : 'Você desliga uma câmera ou um laser por vez. Ligar outro religa o primeiro.', 'Os quadrados marcados na planta fazem barulho. O ladrão não vê isso.', 'Quando ele abrir um painel, vá ao Manual e pergunte o que ele vê.'];
     return `<main class="cheio"><canvas data-r="${u.papel}" width="260" height="260" class="ret peq"></canvas><h1>${u.papel === 'ladrao' ? 'Ladrão' : 'Hacker'}</h1><ul class="passos">${L.map(x => `<li>${x}</li>`).join('')}</ul><div class="fim">${u.prontos[u.eu] ? `<p class="par">Esperando ${esc(u.par || 'o outro')}.</p>` : '<button class="btn sol" data-m="pronto">Estou pronto</button><button class="btn liso" data-m="troca">Trocar os papéis</button>'}</div></main>`;
   },
   vJogo(u) {

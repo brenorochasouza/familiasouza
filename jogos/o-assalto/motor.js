@@ -219,9 +219,9 @@ E.cria = ({ semente, fase, modo, kit }) => {
 };
 /* já deixa traçado o próximo trecho da ronda, que aparece na TV no modo por turnos */
 function proximo(s, g) { for (let k = 0; k < g.rota.length && g.st === 'ronda' && !g.cam.length; k++) { const p = g.rota[g.ri]; if (Math.floor(g.x) === p.x && Math.floor(g.y) === p.y) g.ri = (g.ri + 1) % g.rota.length; const q = g.rota[g.ri]; g.cam = caminho(s.m, g, { x: q.x + .5, y: q.y + .5 }, (a, b) => ehPortaCofre(s.m, a, b)) || []; if (!g.cam.length) g.ri = (g.ri + 1) % g.rota.length; } }
-/* com o guarda vindo atrás, a certeza demora mais: é o tempo de se esconder */
-E.CISMA = .26; E.PASSOS = 6; E.HK = 2; E.T_GUARDA = 2.4; E.T_FONE = 22; E.SIRENE = 75; E.SIRENE_T = 12;
-const VEL = { anda: 3, corre: 4.3, ronda: 1.6, cisma: 1.4, busca: 2.1, atras: 3.3, caca: 2.75 };
+/* parado olhando, o guarda demora mais para ter certeza: é o tempo de fugir */
+E.CISMA = .36; E.PASSOS = 6; E.HK = 2; E.T_GUARDA = 2.4; E.T_FONE = 22; E.SIRENE = 75; E.SIRENE_T = 12;
+const VEL = { anda: 3, corre: 4.3, ronda: 1.6, busca: 2.1, atras: 3, caca: 2.75 };
 
 /* ===== visão ===== */
 const fechado = (s, x, y) => s.m.g[y] === undefined || s.m.g[y][x] === undefined || s.m.g[y][x] === 1 || s.m.g[y][x] === 2 || ehPortaCofre(s.m, x, y);
@@ -349,7 +349,7 @@ const solido = (s, x, y) => { const m = s.m; if (y < 0 || x < 0 || y >= m.H || x
 const bate = (s, x, y) => { for (const [a, b] of [[-RL, -RL], [RL, -RL], [-RL, RL], [RL, RL]]) if (solido(s, Math.floor(x + a), Math.floor(y + b))) return true; return false; };
 function andaLadrao(s, dt) {
   const l = s.l; l.anda = false;
-  if (s.vez) { if (!l.mv) return; const tx = l.mv.x + .5, ty = l.mv.y + .5, d = Math.hypot(tx - l.x, ty - l.y), v = 5 * dt; l.anda = true; l.and += dt * 9; if (d <= v) { l.x = tx; l.y = ty; l.mv = null; pisou(s); s.g.forEach(g => { const k = veG(s, g); if (k) { g.ve += .5 / Math.max(.8, s.c.calma); g.ult = { x: l.x, y: l.y }; g.mem = 1.6; viu(s, g); cisma(s, g); if (g.st === 'cisma') { g.dir = Math.atan2(l.y - g.y, l.x - g.x); g.cam = caminho(s.m, g, l, (a, b) => ehPortaCofre(s.m, a, b)) || []; } } }); s.m.cams.forEach(c => { if (veC(s, c)) { c.ve += .5; viuCam(s, c); } }); } else { l.x += (tx - l.x) / d * v; l.y += (ty - l.y) / d * v; } return; }
+  if (s.vez) { if (!l.mv) return; const tx = l.mv.x + .5, ty = l.mv.y + .5, d = Math.hypot(tx - l.x, ty - l.y), v = 5 * dt; l.anda = true; l.and += dt * 9; if (d <= v) { l.x = tx; l.y = ty; l.mv = null; pisou(s); s.g.forEach(g => { const k = veG(s, g); if (k) { g.ve += (g.st === 'cisma' ? .3 : .5) / Math.max(.8, s.c.calma); g.ult = { x: l.x, y: l.y }; g.mem = 1.6; viu(s, g); cisma(s, g); if (g.st === 'cisma') g.dir = Math.atan2(g.alvo.y - g.y, g.alvo.x - g.x); } }); s.m.cams.forEach(c => { if (veC(s, c)) { c.ve += .5; viuCam(s, c); } }); } else { l.x += (tx - l.x) / d * v; l.y += (ty - l.y) / d * v; } return; }
   let { x: ix, y: iy } = s.inp; const n = Math.hypot(ix, iy);
   if (l.faz) { if (n > .4) l.faz = null; else { l.faz.t -= dt; if (l.faz.t <= 0) { const i = l.faz.i; l.faz = null; pega(s, i); } return; } }
   if (n < .2 || s.aberto !== null || l.escondido >= 0) { l.corre = false; return; }
@@ -369,14 +369,9 @@ function pisou(s) {
   if (s.m.pisos[k] && s.ultPiso !== k) { ev(s, 'piso', { x, y }); barulho(s, l.x, l.y, 18, true); }
   s.ultPiso = s.m.pisos[k] ? k : null;
 }
-/* desconfiou: larga a ronda, vira para o ladrão e vai atrás dele devagar. Dá tempo de se esconder, mas ficar parado é ser reconhecido */
-function cisma(s, g) { if (g.ve < .05 || (g.st !== 'ronda' && g.st !== 'ver')) return; g.st = 'cisma'; g.cam = []; g.rep = 0; ev(s, 'cismou', { g: g.id }); }
-function aproxima(s, g, vel, dt) {
-  const l = s.l, d = dist(g, l); vira(g, Math.atan2(l.y - g.y, l.x - g.x), dt, 7); if (d < 1) { g.anda = false; return; }
-  const v = Math.min(vel * dt, d - .9), nx = g.x + (l.x - g.x) / d * v, ny = g.y + (l.y - g.y) / d * v, x0 = g.x, y0 = g.y;
-  if (!bate(s, nx, g.y)) g.x = nx; if (!bate(s, g.x, ny)) g.y = ny; g.anda = Math.hypot(g.x - x0, g.y - y0) > v * .2; if (g.anda) g.pas = (g.pas || 0) + dt * vel * 3;
-}
-function viu(s, g) { if (g.ve >= 1) { g.ve = 1; if (g.st !== 'atras') { g.st = 'atras'; g.mem = 1.6; g.rep = 0; ev(s, 'viu', { g: g.id }); flagrante(s, 'guarda'); } } }
+/* desconfiou: para onde está e fica olhando para o ponto em que viu o ladrão, sem ir atrás. Sair da luz a tempo resolve; ficar nela é ser reconhecido */
+function cisma(s, g) { if (g.ve < .05 || (g.st !== 'ronda' && g.st !== 'ver')) return; g.st = 'cisma'; g.cam = []; g.anda = false; g.alvo = { x: s.l.x, y: s.l.y }; g.fica = 1.2; ev(s, 'cismou', { g: g.id }); }
+function viu(s, g) { if (g.ve >= 1) { g.ve = 1; if (g.st !== 'atras') { g.st = 'atras'; g.susto = .8; g.mem = 2.2; g.rep = 0; ev(s, 'viu', { g: g.id }); flagrante(s, 'guarda'); } } }
 function viuCam(s, c) { if (c.ve >= 1) { c.ve = 0; c.folga = 5; ev(s, 'camera', { i: c.id }); flagrante(s, 'camera', { nome: c.id + 1 }); barulho(s, s.l.x, s.l.y, 40, true); } }
 function prende(s) {
   const l = s.l; ev(s, 'preso', { x: l.x, y: l.y });
@@ -394,19 +389,20 @@ function segue(s, g, vel, dt) {
 }
 function pensa(s, g, dt) {
   const l = s.l, k = veG(s, g), pc = (a, b) => ehPortaCofre(s.m, a, b), turno = !!s.vez;
-  if (k > 0) { g.ve += dt * k / (.5 * s.c.calma) * (g.st === 'cisma' && dist(g, l) > 1.5 ? E.CISMA : .75); g.mem = 1.6; g.ult = { x: l.x, y: l.y }; viu(s, g); cisma(s, g); } else { g.ve = Math.max(0, g.ve - dt * (g.st === 'cisma' || g.st === 'ver' ? .25 : .55)); if (g.st !== 'ronda') g.mem -= dt; }
+  if (k > 0) { g.ve += dt * k / (.5 * s.c.calma) * (g.st === 'cisma' && dist(g, l) > 1.2 ? E.CISMA : .75); g.mem = Math.max(g.mem, 1.6); g.ult = { x: l.x, y: l.y }; viu(s, g); cisma(s, g); } else { g.ve = Math.max(0, g.ve - dt * (g.st === 'cisma' || g.st === 'ver' ? .35 : .55)); if (g.st !== 'ronda') g.mem -= dt; }
   const d = dist(g, l), perigo = g.st === 'atras' || g.st === 'caca';
-  if (perigo && l.preso <= 0) { if (l.escondido >= 0) { if (l.visto && d < 1.4) return prende(s); } else if (d < .72 && E.livre(s, g, l)) return prende(s); }
+  if (perigo && !(g.susto > 0) && l.preso <= 0) { if (l.escondido >= 0) { if (l.visto && d < 1.4) return prende(s); } else if (d < .72 && E.livre(s, g, l)) return prende(s); }
   const pressa = s.joia === 'comigo' ? 1.15 : 1;
-  if (g.st === 'atras') {
+  if (g.st === 'atras' && g.susto > 0) { /* leva um susto antes de correr */ g.susto -= dt; g.anda = false; if (k > 0) vira(g, Math.atan2(l.y - g.y, l.x - g.x), dt, 5); }
+  else if (g.st === 'atras') {
     g.rep -= dt; if (g.mem > 0) { if (g.rep <= 0) { g.rep = .25; g.ult = { x: l.x, y: l.y }; const e = l.escondido >= 0 ? { x: l.ox, y: l.oy } : l; g.cam = caminho(s.m, g, e, pc) || []; } segue(s, g, turno ? 2.6 : VEL.atras, dt); }
     else if (segue(s, g, turno ? 2.4 : 2.8, dt)) { g.st = s.sirene > 0 ? 'caca' : 'ver'; g.olha = 3; g.espera = 0; g.ve = 0; l.visto = false; ev(s, 'perdeuDeVista', { g: g.id }); }
   } else if (g.st === 'caca') {
     g.rep -= dt; if (g.rep <= 0) { g.rep = k > 0 ? .3 : 2.6; const e = l.escondido >= 0 && !l.visto ? { x: l.ox + (s.rnd() - .5) * 6, y: l.oy + (s.rnd() - .5) * 4 } : l; const x = lim(Math.floor(e.x), 1, s.m.W - 2), y = lim(Math.floor(e.y), 1, s.m.H - 2); if (!s.m.g[y][x]) g.cam = caminho(s.m, g, { x: x + .5, y: y + .5 }, pc) || g.cam; }
     if (segue(s, g, turno ? 2.2 : VEL.caca, dt)) g.dir += dt * 2;
   } else if (g.st === 'cisma') {
-    if (k > 0) aproxima(s, g, turno ? 1.7 : VEL.cisma, dt);
-    else { /* perdeu de vista: confere o último lugar onde viu */ g.st = 'ver'; g.cam = caminho(s.m, g, g.ult, pc) || []; g.espera = .25; g.olha = 2.2; }
+    g.anda = false; vira(g, Math.atan2(g.alvo.y - g.y, g.alvo.x - g.x), dt, 5); g.fica = k > 0 ? Math.max(g.fica, .8) : g.fica - dt;
+    if (g.fica <= 0) { g.st = 'ronda'; g.cam = []; g.espera = 0; }
   } else if (g.st === 'ver') {
     if (g.espera > 0) { g.espera -= dt; g.anda = false; }
     else if (segue(s, g, VEL.busca, dt)) { g.olha -= dt; g.dir += Math.sin(g.olha * 2.6) * dt * 2.4; if (g.olha <= 0) { g.st = 'ronda'; g.cam = []; g.espera = 0; } }
@@ -459,7 +455,7 @@ E.dicas = s => {
   const gp = s.g.find(g => dist(g, l) < 5.5 && E.livre(s, g, l)), at = s.g.some(g => g.st === 'atras');
   if (l.escondido >= 0) return { ladrao: s.g.some(g => dist(g, l) < 4) ? 'Fique quieto até o guarda passar.' : 'Caminho livre. Pode sair.', hacker: m.fones.length && s.fone <= 0 ? 'Toque um telefone longe para afastar o guarda.' : 'Avise quando o caminho estiver livre.' };
   if (at) return { ladrao: 'Ele te viu! Corra, use fumaça ou suma numa porta.', hacker: 'Ajude: toque um telefone ou abra caminho.' };
-  if (s.g.some(g => g.st === 'cisma')) return { ladrao: 'Um guarda desconfiou e vem vindo. Saia da vista dele ou se esconda.', hacker: 'Um guarda desconfiou. Diga onde ele pode se esconder.' };
+  if (s.g.some(g => g.st === 'cisma')) return { ladrao: 'Um guarda parou e está olhando para você. Saia da luz dele.', hacker: 'Um guarda parou para olhar. Diga para onde ele foge.' };
   const la = m.lasers.map(q => ({ q, d: Math.min(...q.cs.map(c => Math.hypot(c.x + .5 - l.x, c.y + .5 - l.y))) })).filter(o => o.d < 2.6 && E.laserOn(s, o.q)).sort((a, b) => a.d - b.d)[0];
   if (la) return { ladrao: `Laser ${la.q.nome} na frente. Peça para desligar.`, hacker: `Ele está no laser ${la.q.nome}. Desligue agora.` };
   const q = salaDe(s, { x: Math.floor(l.x), y: Math.floor(l.y) }), cam = q && m.cams.find(c => m.salas[c.sala].g === q.g && E.camOn(s, c));
