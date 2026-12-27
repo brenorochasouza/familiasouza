@@ -560,6 +560,15 @@ input[type=datetime-local].inp{min-height:50px}
 #toast-acao span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast-acao button{background:rgba(255,255,255,.14);color:#F3D9A0;font-weight:900;border-radius:10px;padding:8px 12px;flex:none}
 @keyframes aparece{from{opacity:0}}
+/* Jogos */
+.jg-form>div{display:flex;gap:8px}.jg-form .inp{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.14em;font-weight:800}.jg-form .inp::placeholder{text-transform:none;letter-spacing:0;font-weight:400}.jg-form .btn{width:auto;flex:none}
+.jg-lista{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.jg-card{display:flex;flex-direction:column;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;transition:transform .12s}.jg-card:active{transform:scale(.98)}
+.jg-card img{width:100%;aspect-ratio:3/2;object-fit:cover;object-position:50% 55%;display:block}
+.jg-txt{display:flex;flex-direction:column;gap:3px;padding:13px 16px 16px;font-size:14.5px}.jg-txt b{font-size:18px;color:var(--navy);line-height:1.2}.jg-txt small{font-size:13px;color:var(--muted);font-weight:700}
+.jg-tv{padding:15px 16px 16px}.jg-tv p{margin:0 0 8px}.jg-tv b{display:block;overflow-wrap:anywhere;color:var(--navy)}.jg-tv .btn{width:100%;margin-top:14px}
+.login-jogos{margin-top:22px;font-weight:800;color:var(--navy);text-decoration:underline;text-underline-offset:4px;padding:10px}
+
 @media (min-width:760px){.modal-fundo{align-items:center}.grid-mod{grid-template-columns:repeat(4,1fr)}}
 @media (max-width:360px){.pc-acoes button{font-size:11px}.acoes2 .btn{font-size:14px}}
 </style>
@@ -573,7 +582,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.8.0';
+const VERSAO = '1.9.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -657,6 +666,7 @@ const ICONES = {
   cart: '<path d="M3 4h2.2l2.1 10.4a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.1"/><circle cx="9.5" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
   minus: '<path d="M5 12h14"/>',
   repeat: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
+  jogo: '<path d="M7.5 7h9a5 5 0 0 1 4.9 4l.9 4.6a2.6 2.6 0 0 1-4.6 2.1L15.6 15H8.4l-2.1 2.7a2.6 2.6 0 0 1-4.6-2.1l.9-4.6a5 5 0 0 1 4.9-4Z"/><path d="M8 9.4v3.4M6.3 11.1h3.4"/><circle cx="15" cy="12.2" r=".9"/><circle cx="17.4" cy="10" r=".9"/>',
   praia: '<path d="M3.5 12a8.5 8.5 0 0 1 17 0Z"/><path d="M12 12v6.5"/><path d="M2.5 20.5c1.6 0 1.6-1.2 3.2-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.1-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.1 1.2"/>',
   album: '<rect x="3" y="7" width="15" height="13.5" rx="2"/><path d="M7 3.5h12A2.5 2.5 0 0 1 21.5 6v10.5"/><path d="M10.5 16.8s-3.3-1.9-3.3-4.1a1.75 1.75 0 0 1 3.3-.9 1.75 1.75 0 0 1 3.3.9c0 2.2-3.3 4.1-3.3 4.1Z"/>',
   wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V8H6.5A2.5 2.5 0 0 1 4 5.5"/><circle cx="16" cy="14" r="1.3"/>'
@@ -1068,6 +1078,8 @@ function viewHome() {
       <span class="mod-ic">${ic('album', 25)}</span><span class="mod-txt"><span class="mod-nome">Momentos</span><span class="mod-qtd">${(() => { const n = S.momentos.length; if (!n) return 'Histórias e fotos da família'; const f = S.momentos.reduce((t, m) => t + fotosDe(m).length, 0); return `${plural(n, 'história')}${f ? ' · ' + plural(f, 'foto') : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     <button class="mod-card largo" data-acao="praia" style="--c:${COR_PRAIA}">
       <span class="mod-ic">${ic('praia', 25)}</span><span class="mod-txt"><span class="mod-nome">Casa de praia</span><span class="mod-qtd">${(() => { const v = viagemAberta(); const nc = comprarP().filter((i) => !i.marcado).length, tc = nc ? `${nc} para comprar` : ''; if (!v) return tc || 'Mala, compras e estoque da casa'; const its = itensP(v.id); const ok = its.filter((x) => x.marcado).length; return `${ehISO(v.ida) ? 'Ida ' + fmtData(v.ida).slice(0, 5) + ' · ' : ''}${ok} de ${its.length} na mala${tc ? ' · ' + tc : ''}`; })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
+    <button class="mod-card largo" data-acao="jogos" style="--c:${COR_JOGOS}">
+      <span class="mod-ic">${ic('jogo', 25)}</span><span class="mod-txt"><span class="mod-nome">Jogos</span><span class="mod-qtd">Para jogar na TV com o celular</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     ${Object.entries(MOD).filter(([k]) => k !== 'saude').map(([k, m]) => `<button class="mod-card" data-acao="abrir-mod" data-mod="${k}" style="--c:${m.cor}">
       <span class="mod-ic">${ic(m.icone, 25)}</span><span class="mod-nome">${m.nome}</span><span class="mod-qtd">${plural(qtd(k), 'item', 'itens')}</span></button>`).join('')}
   </section>
@@ -1197,7 +1209,8 @@ function montarShell() {
 function opcoesBarra() {
   const o = { lista: ['Buscar', 'search', '#24364F', 'data-tab="lista"'], familia: ['Família', 'users', '#24364F', 'data-tab="familia"'],
     contas: ['Contas', 'wallet', COR_CONTAS, 'data-acao="contas"'], mercado: ['Mercado', 'cart', COR_MERC, 'data-acao="mercado"'],
-    momentos: ['Momentos', 'album', COR_MOM, 'data-acao="momentos"'], praia: ['Praia', 'praia', COR_PRAIA, 'data-acao="praia"'] };
+    momentos: ['Momentos', 'album', COR_MOM, 'data-acao="momentos"'], praia: ['Praia', 'praia', COR_PRAIA, 'data-acao="praia"'],
+    jogos: ['Jogos', 'jogo', COR_JOGOS, 'data-acao="jogos"'] };
   Object.entries(MOD).forEach(([k, m]) => { o[k] = [{ documentos: 'Docs', notas: 'Notas' }[k] || m.nome, m.icone, m.cor, `data-acao="abrir-mod" data-mod="${k}"`]; });
   return o;
 }
@@ -4027,6 +4040,58 @@ async function executarImportacao(zip, itens, pid, totalArq, meds) {
   }
 }
 
+/* =================== Jogos =================== */
+/* Os jogos são páginas da pasta jogos/. Não passam pelo Apps Script nem pelo Drive: os aparelhos conversam direto entre si. */
+const COR_JOGOS = '#A8456B';
+let jogosProntos = null;
+function carregarJogos() {
+  return jogosProntos || (jogosProntos = new Promise((ok, falha) => {
+    const s = document.createElement('script'); s.src = 'jogos/jogos.js'; s.onload = () => ok(JOGOS);
+    s.onerror = () => { jogosProntos = null; s.remove(); falha(); }; document.head.appendChild(s);
+  }));
+}
+function irParaJogo(pasta, codigo) {
+  if (!navigator.onLine) { toast('Os jogos precisam de internet para ligar os aparelhos.'); return; }
+  const nome = primeiroNome((S.usuario && S.usuario.nome) || '').slice(0, 12);
+  try {
+    if (nome) ['jg_nome', 'hs_name'].forEach((k) => { if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify(nome)); });
+    sessionStorage.setItem('fs_jogos', '1');
+  } catch (e) { }
+  location.href = `jogos/${pasta}/${codigo ? '#sala=' + codigo : ''}`;
+}
+function abrirJogos() {
+  const el = abrirOverlay('jogos'); el._lista = null; el._erro = false;
+  const endereco = location.href.split('#')[0].replace(/index\.html$/, '') + 'jogos';
+  el._render = () => {
+    const cod = $('#jg-cod', el);
+    if (cod && cod.value) return;
+    el.innerHTML = `
+    <div class="ov-topo"><button class="btn-ic" data-acao="voltar" aria-label="Voltar">${ic('back')}</button><span class="ov-tit">Jogos</span><span style="width:44px"></span></div>
+    <div class="ov-corpo"><div class="ov-in">
+      <form id="jg-form" class="jg-form" autocomplete="off"><label class="rot" for="jg-cod" style="margin-top:0">Código que está na TV</label>
+        <div><input class="inp" id="jg-cod" maxlength="5" autocapitalize="characters" spellcheck="false" placeholder="4 ou 5 letras"><button class="btn btn-pri">Entrar</button></div></form>
+      <h2 class="sec">Escolha um jogo</h2>
+      ${el._lista ? `<div class="jg-lista">${el._lista.map((j) => `<button class="jg-card" data-jogo="${esc(j.pasta)}"><img src="jogos/${esc(j.pasta)}/capa.webp" alt=""><span class="jg-txt"><b>${esc(j.nome)}</b><small>${esc(j.gente)}, ${esc(j.tela)}</small><span>${esc(j.frase)}</span></span></button>`).join('')}</div>`
+        : `<div class="vazio">${ic('jogo')}<b>${el._erro ? 'Não consegui abrir a lista' : 'Carregando…'}</b>${el._erro ? 'Confira a internet e abra os jogos de novo.' : ''}</div>`}
+      <h2 class="sec">Na TV</h2>
+      <div class="card jg-tv"><p>No notebook ligado à TV, abra este endereço. Não precisa entrar com a conta.</p><b>${esc(endereco.replace(/^https?:\/\//, ''))}</b>
+        <button class="btn btn-sec" data-jg-enviar>${ic('share', 18)} Enviar o endereço</button></div>
+    </div></div>`;
+  };
+  el.addEventListener('click', (ev) => {
+    const j = ev.target.closest('[data-jogo]'); if (j) { irParaJogo(j.dataset.jogo); return; }
+    if (ev.target.closest('[data-jg-enviar]')) compartilharTexto('Jogos da família', endereco);
+  });
+  el.addEventListener('submit', async (ev) => {
+    ev.preventDefault(); const c = $('#jg-cod', el), v = c.value.toUpperCase().replace(/[^A-Z]/g, '');
+    let l = el._lista; try { l = l || await carregarJogos(); } catch (e) { toast('Sem internet para abrir os jogos.'); return; }
+    const j = l.find((x) => x.letras === v.length); if (!j) { toast('O código tem 4 ou 5 letras. Confira na TV.'); c.focus(); return; }
+    irParaJogo(j.pasta, v);
+  });
+  el._render();
+  carregarJogos().then((l) => { el._lista = l; el._render(); }, () => { el._erro = true; el._render(); });
+}
+
 /* =================== Login =================== */
 function configurado() {
   return !!(CFG.API_URL && CFG.GOOGLE_CLIENT_ID && !/COLE_AQUI/.test(CFG.API_URL) && !/COLE_AQUI/.test(CFG.GOOGLE_CLIENT_ID));
@@ -4041,6 +4106,7 @@ function renderLogin(msg) {
     ${cfg ? '<div id="g-btn" class="g-btn"></div>' : `<div class="aviso-cfg">Falta configurar o arquivo <b>config.js</b> com a URL do Apps Script e o ID do cliente Google.</div>`}
     <p class="login-erro" id="login-erro">${esc(msg || '')}</p>
     <p class="login-nota">${ic('shield', 15)} Acesso restrito às contas da família</p>
+    <a class="login-jogos" href="jogos/">Abrir só os jogos</a>
   </div>`;
   avisoOffline();
   if (cfg) iniciarGoogle(0);
@@ -4105,6 +4171,7 @@ document.addEventListener('click', async (e) => {
     case 'contas': abrirContas(); break;
     case 'praia': abrirPraia('viagem'); break;
     case 'momentos': abrirMomentos(); break;
+    case 'jogos': abrirJogos(); break;
     case 'editar-barra': editarBarra(); break;
     case 'mo-novo': abrirFormMomento(null); break;
     case 'mo-ver': abrirMomento(id); break;
@@ -4186,8 +4253,10 @@ window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); prom
 async function iniciar() {
   history.replaceState({ ov: 0 }, '');
   S.sessao = LS.get('sessao'); S.usuario = LS.get('usuario');
-  if (S.sessao) { await carregarCache(); await carregarFila(); S.fila.forEach(aplicarOpLocal); renderView(); enviarFila().then(() => sincronizar(true)); }
-  else renderLogin();
+  if (S.sessao) { await carregarCache(); await carregarFila(); S.fila.forEach(aplicarOpLocal); renderView(); enviarFila().then(() => sincronizar(true));
+    let volta = ''; try { volta = sessionStorage.getItem('fs_jogos'); sessionStorage.removeItem('fs_jogos'); } catch (e) { }
+    if (volta) abrirJogos();
+  } else renderLogin();
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => { });
 }
 iniciar();

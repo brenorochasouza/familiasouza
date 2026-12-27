@@ -1,5 +1,5 @@
 // Service worker do App Família Souza
-const VERSAO = 'familia-v1.8.0';
+const VERSAO = 'familia-v1.9.0';
 const EXT = 'familia-ext';
 const SHELL = [
   './', './index.html', './config.js', './manifest.json', './logo.webp', './familia.jpg',
@@ -25,6 +25,16 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(req.url);
 
   if (url.origin === location.origin) {
+    // Jogos: sempre a versão nova, para a TV e os celulares nunca ficarem em versões diferentes
+    if (url.pathname.includes('/jogos/') && req.mode !== 'navigate') {
+      e.respondWith(
+        fetch(req, { cache: 'no-cache' }).then((res) => {
+          if (res.ok) { const cp = res.clone(); caches.open(VERSAO).then((c) => c.put(req, cp)); }
+          return res;
+        }).catch(() => caches.match(req, { ignoreSearch: true }))
+      );
+      return;
+    }
     const ehPagina = req.mode === 'navigate' || url.pathname.endsWith('/') ||
       url.pathname.endsWith('.html') || url.pathname.endsWith('config.js');
     if (ehPagina) {
