@@ -58,8 +58,8 @@ const TV = {
   eventos() {
     const s = this.s; for (const e of s.ev.splice(0)) {
       if (e.t === 'barulho') this.ondas.push({ x: e.x, y: e.y, t: 0, r: Math.min(5, 1.2 + e.raio / 9) });
-      else if (e.t === 'ouviu') Som.hein(); else if (e.t === 'erro') Som.erro(); else if (e.t === 'fone') Som.fone(); else if (e.t === 'liga' || e.t === 'desliga') Som.chave(); else if (e.t === 'moeda') Som.moeda(); else if (e.t === 'fumaca') Som.fumaca();
-      else if (e.t === 'painelOk') { Som.ok(); this.fala(s.m.paineis[e.i].x + .5, s.m.paineis[e.i].y, 'Desarmado'); } else if (e.t === 'portaCofre') { Som.porta(); this.avisa('A sala do cofre abriu', 'Procurem a porta de aço no mapa.', 'bom'); }
+      else if (e.t === 'ouviu' || e.t === 'cismou') Som.hein(); else if (e.t === 'erro') Som.erro(); else if (e.t === 'fone') Som.fone(); else if (e.t === 'liga' || e.t === 'desliga') Som.chave(); else if (e.t === 'moeda') Som.moeda(); else if (e.t === 'fumaca') Som.fumaca();
+      else if (e.t === 'painelOk') { Som.ok(); this.fala(s.m.paineis[e.i].x + .5, s.m.paineis[e.i].y, 'Desarmado'); } else if (e.t === 'portaCofre') { Som.porta(); this.avisa('A sala do cofre abriu', 'Um guarda também vai passar por lá.', 'bom'); }
       else if (e.t === 'cofreAberto') { Som.porta(); this.fala(s.m.cofrao.x + .5, s.m.cofrao.y, 'Aberto'); } else if (e.t === 'joia') { Som.joia(); this.avisa(s.c.alvo + ' na mão', 'Agora voltem para a van sem serem vistos.', 'bom'); }
       else if (e.t === 'saque') { Som.moeda(); this.fala(s.l.x, s.l.y - .6, '+ ' + mil(e.valor)); } else if (e.t === 'piso') { const k = e.x + ',' + e.y; if (!s.vistos.includes(k)) s.vistos.push(k); this.fala(e.x + .5, e.y, 'Creeec'); Som.hein(); }
       else if (e.t === 'flagrante') { Som.flagrante(); if (s.flag < 3) this.avisa(`Flagrante ${e.n} de 3`, (POR[e.por] || '') + (e.nome ? ` ${e.nome}` : '') + '.', 'mau'); }

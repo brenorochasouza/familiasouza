@@ -17,15 +17,15 @@ const DIR = [[1, 0], [0, 1], [-1, 0], [0, -1]];
 E.FASES = [
   { nome: 'Galeria da Esquina', alvo: 'Colar de safira', valor: 60, W: 21, H: 11, cols: 3, lins: 2, guardas: 1, cams: 1, lasers: 1, pisos: 0, fones: 1, paineis: ['luzes'], saques: 1, cofre: 3, calma: 1.7, juncoes: 0, minutos: 0, treino: true },
   { nome: 'Museu do Porto', alvo: 'Máscara de ouro', valor: 100, W: 28, H: 15, cols: 4, lins: 3, guardas: 2, cams: 2, lasers: 2, pisos: 1, fones: 2, paineis: ['fios', 'ondas'], saques: 2, cofre: 3, calma: 1.35, juncoes: 2, minutos: 12 },
-  { nome: 'Banco da Praça', alvo: 'Barras de platina', valor: 150, W: 28, H: 15, cols: 4, lins: 3, guardas: 3, cams: 2, lasers: 3, pisos: 2, fones: 2, paineis: ['luzes', 'fios'], saques: 3, cofre: 4, calma: 1.15, juncoes: 1, minutos: 12, troca: true },
-  { nome: 'Mansão do Colecionador', alvo: 'Ovo de esmeralda', valor: 210, W: 28, H: 15, cols: 4, lins: 3, guardas: 3, cams: 3, lasers: 3, pisos: 2, fones: 2, paineis: ['ondas', 'luzes', 'fios'], saques: 3, cofre: 4, calma: 1, juncoes: 2, minutos: 12, troca: true, formas: true },
-  { nome: 'Cofre Subterrâneo', alvo: 'Diamante Eclipse', valor: 300, W: 28, H: 15, cols: 4, lins: 3, guardas: 4, cams: 4, lasers: 4, pisos: 3, fones: 3, paineis: ['fios', 'ondas', 'luzes'], saques: 3, cofre: 4, calma: .9, juncoes: 1, minutos: 12, troca: true, formas: true }
+  { nome: 'Banco da Praça', alvo: 'Barras de platina', valor: 150, W: 28, H: 15, cols: 4, lins: 3, guardas: 3, cams: 2, lasers: 3, pisos: 2, fones: 2, paineis: ['luzes', 'fios'], saques: 3, cofre: 4, calma: 1.3, juncoes: 1, minutos: 12, troca: true },
+  { nome: 'Mansão do Colecionador', alvo: 'Ovo de esmeralda', valor: 210, W: 28, H: 15, cols: 4, lins: 3, guardas: 3, cams: 3, lasers: 3, pisos: 2, fones: 2, paineis: ['ondas', 'luzes', 'fios'], saques: 3, cofre: 4, calma: 1.25, juncoes: 2, minutos: 12, troca: true, formas: true },
+  { nome: 'Cofre Subterrâneo', alvo: 'Diamante Eclipse', valor: 300, W: 28, H: 15, cols: 4, lins: 3, guardas: 4, cams: 4, lasers: 4, pisos: 3, fones: 3, paineis: ['fios', 'ondas', 'luzes'], saques: 3, cofre: 4, calma: 1.2, juncoes: 1, minutos: 12, troca: true, formas: true }
 ];
 E.fase = n => {
   if (n < E.FASES.length) return Object.assign({ n }, E.FASES[n]);
   const k = n - E.FASES.length, b = E.FASES[4], nomes = [['Trem Noturno', 'Relógio do marajá'], ['Teatro Velho', 'Violino perdido'], ['Torre do Leilão', 'Mapa do tesouro'], ['Palácio de Verão', 'Coroa de rubi']];
   const [nome, alvo] = nomes[k % nomes.length];
-  return Object.assign({}, b, { n, nome, alvo, valor: 300 + 60 * (k + 1), calma: Math.max(.7, .88 - k * .04), minutos: Math.max(8, 11 - k), paineis: k % 2 ? ['luzes', 'fios', 'ondas'] : ['ondas', 'fios', 'luzes'] });
+  return Object.assign({}, b, { n, nome, alvo, valor: 300 + 60 * (k + 1), calma: Math.max(.85, 1.15 - k * .05), minutos: Math.max(8, 11 - k), paineis: k % 2 ? ['luzes', 'fios', 'ondas'] : ['ondas', 'fios', 'luzes'] });
 };
 E.ITENS = {
   moeda: { papel: 'ladrao', nome: 'Moeda', preco: 20, max: 4, txt: 'Você joga e o guarda vai ver o barulho.' },
@@ -104,7 +104,7 @@ function tenta(r, c) {
   m.fones = []; for (const s of giro()) { if (m.fones.length >= c.fones) break; const e = movel(s, 3); if (e) m.fones.push({ id: m.fones.length, x: e.x, y: e.y, sala: s.id }); }
   /* esconderijos */
   m.escond = []; const tiposE = ['armario', 'cortina', 'planta'];
-  for (const s of salas) { if (s === cofre) continue; const q = s === entrada ? 1 : r() < .8 ? 1 : 0; for (let k = 0; k < q; k++) { const e = movel(s, 2); if (e) m.escond.push({ id: m.escond.length, tipo: um(r, tiposE), x: e.x, y: e.y }); } }
+  for (const s of salas) { const q = s === entrada || s === cofre ? 1 : r() < .8 ? 1 : 0; for (let k = 0; k < q; k++) { const e = movel(s, 2); if (e) m.escond.push({ id: m.escond.length, tipo: um(r, tiposE), x: e.x, y: e.y }); } }
   /* colunas para se proteger */
   m.colunas = []; for (const s of comuns) { if (s.w * s.h < 18 || r() < .25) continue; const x = s.x + 1 + int(r, s.w - 2), y = s.y + 1 + int(r, Math.max(1, s.h - 2)); if (s.h > 2 && poe(x, y, 2)) m.colunas.push({ x, y }); }
   /* lasers nas portas do meio */
@@ -128,7 +128,7 @@ function tenta(r, c) {
   m.pisos = {}; const alvos = () => [...m.paineis.map(p => [p.fx, p.fy]), ...m.saques.filter(p => p.parede).map(p => [p.fx, p.fy]), ...portas.flatMap(p => p.cs.map(q => [q.x, q.y])), ...[m.cofrao, ...m.escond, ...m.saques.filter(p => !p.parede)].map(p => { const f = frente(p.x, p.y); return f.map(q => [q.x, q.y]); }).map(a => ({ algum: a }))];
   const boa = () => { const v = alcance(m, m.inicio, (x, y) => m.pisos[x + ',' + y]); return alvos().every(a => a.algum ? a.algum.some(([x, y]) => v[y * W + x] >= 0) : v[a[1] * W + a[0]] >= 0); };
   let np = c.pisos; for (const s of giro()) { if (!np) break; if (s.w * s.h < 15) continue; const cs = []; for (let b = 0; b < s.h; b++) for (let a = 0; a < s.w; a++) if (!g[s.y + b][s.x + a] && !reserva.has(chave(s.x + a, s.y + b))) cs.push([s.x + a, s.y + b]); let q = Math.round(cs.length * .5), pos = 0; for (const [a, b] of mistura(r, cs)) { if (!q) break; m.pisos[a + ',' + b] = 1; if (boa()) { q--; pos++; } else delete m.pisos[a + ',' + b]; } if (pos > 3) np--; }
-  if (!boa() || m.escond.length < 2) return null;
+  if (!boa() || m.escond.length < 2 || !m.escond.some(e => e.x >= cofre.x && e.x < cofre.x + cofre.w && e.y >= cofre.y && e.y < cofre.y + cofre.h)) return null;
   /* rondas */
   m.guardas = []; const dE = alcance(m, m.inicio, (x, y) => ehPortaCofre(m, x, y));
   const longe = salas.filter(s => s !== cofre && s !== entrada);
@@ -219,8 +219,9 @@ E.cria = ({ semente, fase, modo, kit }) => {
 };
 /* já deixa traçado o próximo trecho da ronda, que aparece na TV no modo por turnos */
 function proximo(s, g) { for (let k = 0; k < g.rota.length && g.st === 'ronda' && !g.cam.length; k++) { const p = g.rota[g.ri]; if (Math.floor(g.x) === p.x && Math.floor(g.y) === p.y) g.ri = (g.ri + 1) % g.rota.length; const q = g.rota[g.ri]; g.cam = caminho(s.m, g, { x: q.x + .5, y: q.y + .5 }, (a, b) => ehPortaCofre(s.m, a, b)) || []; if (!g.cam.length) g.ri = (g.ri + 1) % g.rota.length; } }
-E.PASSOS = 6; E.HK = 2; E.T_GUARDA = 2.4; E.T_FONE = 22; E.SIRENE = 75; E.SIRENE_T = 12;
-const VEL = { anda: 3, corre: 4.3, ronda: 1.6, busca: 2.1, atras: 3.3, caca: 2.75 };
+/* com o guarda vindo atrás, a certeza demora mais: é o tempo de se esconder */
+E.CISMA = .26; E.PASSOS = 6; E.HK = 2; E.T_GUARDA = 2.4; E.T_FONE = 22; E.SIRENE = 75; E.SIRENE_T = 12;
+const VEL = { anda: 3, corre: 4.3, ronda: 1.6, cisma: 1.4, busca: 2.1, atras: 3.3, caca: 2.75 };
 
 /* ===== visão ===== */
 const fechado = (s, x, y) => s.m.g[y] === undefined || s.m.g[y][x] === undefined || s.m.g[y][x] === 1 || s.m.g[y][x] === 2 || ehPortaCofre(s.m, x, y);
@@ -312,7 +313,14 @@ function fazLadrao(s, a) {
 }
 function pega(s, i) { const q = s.m.saques[i]; if (q.pego) return; q.pego = true; if (!q.parede) s.m.g[q.y][q.x] = 3; s.ganho += q.valor; ev(s, 'saque', { nome: q.nome, valor: q.valor }); }
 function erro(s) { s.erros++; barulho(s, s.l.x, s.l.y, 16, true); ev(s, 'erro'); }
-function resolve(s, i) { s.aberto = null; if (i === 'cofre') { s.cofreAberto = true; ev(s, 'cofreAberto'); } else { s.m.paineis[i].feito = true; ev(s, 'painelOk', { i }); if (s.m.paineis.every(p => p.feito)) { s.m.portas.find(p => p.tipo === 'cofre').aberta = true; ev(s, 'portaCofre'); } } }
+/* a porta de aço abriu: o guarda mais perto vai lá e passa a incluir o cofre na ronda */
+function vigiaCofre(s) {
+  const m = s.m, q = m.salas[m.cofre], pc = m.portas.find(p => p.tipo === 'cofre').cs[0], v = alcance(m, { x: pc.x, y: pc.y }); let alvo = null;
+  for (let y = q.y; y < q.y + q.h; y++) for (let x = q.x; x < q.x + q.w; x++) { const d = v[y * m.W + x]; if (!m.g[y][x] && d > 0 && (!alvo || d > alvo.d)) alvo = { x, y, d }; }
+  const g = s.g.filter(o => v[Math.floor(o.y) * m.W + Math.floor(o.x)] >= 0).sort((a, b) => v[Math.floor(a.y) * m.W + Math.floor(a.x)] - v[Math.floor(b.y) * m.W + Math.floor(b.x)])[0]; if (!g || !alvo) return;
+  g.rota = g.rota.slice(); g.rota.splice(g.ri, 0, { x: alvo.x, y: alvo.y }); g.cofre = true; if (g.st === 'ronda') { g.cam = []; g.espera = .4; proximo(s, g); }
+}
+function resolve(s, i) { s.aberto = null; if (i === 'cofre') { s.cofreAberto = true; ev(s, 'cofreAberto'); } else { s.m.paineis[i].feito = true; ev(s, 'painelOk', { i }); if (s.m.paineis.every(p => p.feito)) { s.m.portas.find(p => p.tipo === 'cofre').aberta = true; vigiaCofre(s); ev(s, 'portaCofre'); } } }
 function enigma(s, a) {
   const i = s.aberto; if (i === null) return false; const p = s.pz[i];
   if (p.tipo === 'fios' && a.t === 'corta') { if (!(a.i >= 0 && a.i < p.fios.length)) return false; if (a.i === p.sol) resolve(s, i); else { erro(s); Object.assign(p, sorteiaFios(s.rnd, s.man.fios)); } return true; }
@@ -341,7 +349,7 @@ const solido = (s, x, y) => { const m = s.m; if (y < 0 || x < 0 || y >= m.H || x
 const bate = (s, x, y) => { for (const [a, b] of [[-RL, -RL], [RL, -RL], [-RL, RL], [RL, RL]]) if (solido(s, Math.floor(x + a), Math.floor(y + b))) return true; return false; };
 function andaLadrao(s, dt) {
   const l = s.l; l.anda = false;
-  if (s.vez) { if (!l.mv) return; const tx = l.mv.x + .5, ty = l.mv.y + .5, d = Math.hypot(tx - l.x, ty - l.y), v = 5 * dt; l.anda = true; l.and += dt * 9; if (d <= v) { l.x = tx; l.y = ty; l.mv = null; pisou(s); s.g.forEach(g => { const k = veG(s, g); if (k) { g.ve += .5 / Math.max(.8, s.c.calma); viu(s, g); } }); s.m.cams.forEach(c => { if (veC(s, c)) { c.ve += .5; viuCam(s, c); } }); } else { l.x += (tx - l.x) / d * v; l.y += (ty - l.y) / d * v; } return; }
+  if (s.vez) { if (!l.mv) return; const tx = l.mv.x + .5, ty = l.mv.y + .5, d = Math.hypot(tx - l.x, ty - l.y), v = 5 * dt; l.anda = true; l.and += dt * 9; if (d <= v) { l.x = tx; l.y = ty; l.mv = null; pisou(s); s.g.forEach(g => { const k = veG(s, g); if (k) { g.ve += .5 / Math.max(.8, s.c.calma); g.ult = { x: l.x, y: l.y }; g.mem = 1.6; viu(s, g); cisma(s, g); if (g.st === 'cisma') { g.dir = Math.atan2(l.y - g.y, l.x - g.x); g.cam = caminho(s.m, g, l, (a, b) => ehPortaCofre(s.m, a, b)) || []; } } }); s.m.cams.forEach(c => { if (veC(s, c)) { c.ve += .5; viuCam(s, c); } }); } else { l.x += (tx - l.x) / d * v; l.y += (ty - l.y) / d * v; } return; }
   let { x: ix, y: iy } = s.inp; const n = Math.hypot(ix, iy);
   if (l.faz) { if (n > .4) l.faz = null; else { l.faz.t -= dt; if (l.faz.t <= 0) { const i = l.faz.i; l.faz = null; pega(s, i); } return; } }
   if (n < .2 || s.aberto !== null || l.escondido >= 0) { l.corre = false; return; }
@@ -361,6 +369,13 @@ function pisou(s) {
   if (s.m.pisos[k] && s.ultPiso !== k) { ev(s, 'piso', { x, y }); barulho(s, l.x, l.y, 18, true); }
   s.ultPiso = s.m.pisos[k] ? k : null;
 }
+/* desconfiou: larga a ronda, vira para o ladrão e vai atrás dele devagar. Dá tempo de se esconder, mas ficar parado é ser reconhecido */
+function cisma(s, g) { if (g.ve < .05 || (g.st !== 'ronda' && g.st !== 'ver')) return; g.st = 'cisma'; g.cam = []; g.rep = 0; ev(s, 'cismou', { g: g.id }); }
+function aproxima(s, g, vel, dt) {
+  const l = s.l, d = dist(g, l); vira(g, Math.atan2(l.y - g.y, l.x - g.x), dt, 7); if (d < 1) { g.anda = false; return; }
+  const v = Math.min(vel * dt, d - .9), nx = g.x + (l.x - g.x) / d * v, ny = g.y + (l.y - g.y) / d * v, x0 = g.x, y0 = g.y;
+  if (!bate(s, nx, g.y)) g.x = nx; if (!bate(s, g.x, ny)) g.y = ny; g.anda = Math.hypot(g.x - x0, g.y - y0) > v * .2; if (g.anda) g.pas = (g.pas || 0) + dt * vel * 3;
+}
 function viu(s, g) { if (g.ve >= 1) { g.ve = 1; if (g.st !== 'atras') { g.st = 'atras'; g.mem = 1.6; g.rep = 0; ev(s, 'viu', { g: g.id }); flagrante(s, 'guarda'); } } }
 function viuCam(s, c) { if (c.ve >= 1) { c.ve = 0; c.folga = 5; ev(s, 'camera', { i: c.id }); flagrante(s, 'camera', { nome: c.id + 1 }); barulho(s, s.l.x, s.l.y, 40, true); } }
 function prende(s) {
@@ -379,7 +394,7 @@ function segue(s, g, vel, dt) {
 }
 function pensa(s, g, dt) {
   const l = s.l, k = veG(s, g), pc = (a, b) => ehPortaCofre(s.m, a, b), turno = !!s.vez;
-  if (k > 0) { g.ve += dt * k / (.5 * s.c.calma) * .75; g.mem = 1.6; g.ult = { x: l.x, y: l.y }; viu(s, g); } else { g.ve = Math.max(0, g.ve - dt * .55); if (g.st === 'atras' || g.st === 'caca') g.mem -= dt; }
+  if (k > 0) { g.ve += dt * k / (.5 * s.c.calma) * (g.st === 'cisma' && dist(g, l) > 1.5 ? E.CISMA : .75); g.mem = 1.6; g.ult = { x: l.x, y: l.y }; viu(s, g); cisma(s, g); } else { g.ve = Math.max(0, g.ve - dt * (g.st === 'cisma' || g.st === 'ver' ? .25 : .55)); if (g.st !== 'ronda') g.mem -= dt; }
   const d = dist(g, l), perigo = g.st === 'atras' || g.st === 'caca';
   if (perigo && l.preso <= 0) { if (l.escondido >= 0) { if (l.visto && d < 1.4) return prende(s); } else if (d < .72 && E.livre(s, g, l)) return prende(s); }
   const pressa = s.joia === 'comigo' ? 1.15 : 1;
@@ -389,6 +404,9 @@ function pensa(s, g, dt) {
   } else if (g.st === 'caca') {
     g.rep -= dt; if (g.rep <= 0) { g.rep = k > 0 ? .3 : 2.6; const e = l.escondido >= 0 && !l.visto ? { x: l.ox + (s.rnd() - .5) * 6, y: l.oy + (s.rnd() - .5) * 4 } : l; const x = lim(Math.floor(e.x), 1, s.m.W - 2), y = lim(Math.floor(e.y), 1, s.m.H - 2); if (!s.m.g[y][x]) g.cam = caminho(s.m, g, { x: x + .5, y: y + .5 }, pc) || g.cam; }
     if (segue(s, g, turno ? 2.2 : VEL.caca, dt)) g.dir += dt * 2;
+  } else if (g.st === 'cisma') {
+    if (k > 0) aproxima(s, g, turno ? 1.7 : VEL.cisma, dt);
+    else { /* perdeu de vista: confere o último lugar onde viu */ g.st = 'ver'; g.cam = caminho(s.m, g, g.ult, pc) || []; g.espera = .25; g.olha = 2.2; }
   } else if (g.st === 'ver') {
     if (g.espera > 0) { g.espera -= dt; g.anda = false; }
     else if (segue(s, g, VEL.busca, dt)) { g.olha -= dt; g.dir += Math.sin(g.olha * 2.6) * dt * 2.4; if (g.olha <= 0) { g.st = 'ronda'; g.cam = []; g.espera = 0; } }
@@ -441,6 +459,7 @@ E.dicas = s => {
   const gp = s.g.find(g => dist(g, l) < 5.5 && E.livre(s, g, l)), at = s.g.some(g => g.st === 'atras');
   if (l.escondido >= 0) return { ladrao: s.g.some(g => dist(g, l) < 4) ? 'Fique quieto até o guarda passar.' : 'Caminho livre. Pode sair.', hacker: m.fones.length && s.fone <= 0 ? 'Toque um telefone longe para afastar o guarda.' : 'Avise quando o caminho estiver livre.' };
   if (at) return { ladrao: 'Ele te viu! Corra, use fumaça ou suma numa porta.', hacker: 'Ajude: toque um telefone ou abra caminho.' };
+  if (s.g.some(g => g.st === 'cisma')) return { ladrao: 'Um guarda desconfiou e vem vindo. Saia da vista dele ou se esconda.', hacker: 'Um guarda desconfiou. Diga onde ele pode se esconder.' };
   const la = m.lasers.map(q => ({ q, d: Math.min(...q.cs.map(c => Math.hypot(c.x + .5 - l.x, c.y + .5 - l.y))) })).filter(o => o.d < 2.6 && E.laserOn(s, o.q)).sort((a, b) => a.d - b.d)[0];
   if (la) return { ladrao: `Laser ${la.q.nome} na frente. Peça para desligar.`, hacker: `Ele está no laser ${la.q.nome}. Desligue agora.` };
   const q = salaDe(s, { x: Math.floor(l.x), y: Math.floor(l.y) }), cam = q && m.cams.find(c => m.salas[c.sala].g === q.g && E.camOn(s, c));
