@@ -36,6 +36,8 @@ const COLS_P_VIAGENS = ['id', 'titulo', 'ida', 'volta', 'dias', 'domingos', 'que
 const COLS_P_ITENS = ['id', 'viagemId', 'nome', 'quem', 'qtd', 'marcado', 'ordem', 'modeloId', 'criadoPor', 'criadoEm', 'atualizadoEm'];
 const ABA_MOMENTOS = 'Momentos';
 const COLS_MOMENTOS = ['id', 'data', 'titulo', 'historia', 'local', 'pessoas', 'fotos', 'criadoPor', 'criadoEm', 'atualizadoEm'];
+const ABA_ALIM = 'Alimentacao';
+const COLS_ALIM = ['id', 'email', 'chave', 'dados', 'atualizadoEm'];
 const COLS_JSON = ['emergencia', 'arquivos', 'eventos', 'pessoas', 'fotos'];
 const COLS_BOOL = ['essencial', 'comprado', 'pago', 'marcado'];
 const ESTRUTURA = {};
@@ -50,6 +52,7 @@ ESTRUTURA[ABA_P_MODELO] = COLS_P_MODELO;
 ESTRUTURA[ABA_P_VIAGENS] = COLS_P_VIAGENS;
 ESTRUTURA[ABA_P_ITENS] = COLS_P_ITENS;
 ESTRUTURA[ABA_MOMENTOS] = COLS_MOMENTOS;
+ESTRUTURA[ABA_ALIM] = COLS_ALIM;
 
 const MODULOS = {
   documentos: 'Documentos',
@@ -196,6 +199,11 @@ function rotear_(req) {
     case 'baixarFotos': return baixarFotos_(req.ids);
     case 'salvarMomento': return salvarMomento_(req.momento, req.removidas, usuario);
     case 'excluirMomento': return excluirMomento_(req.id);
+    case 'carregarAlimentacao': return carregarAlim_(req.desde, usuario);
+    case 'salvarAlimentacao': return salvarAlim_(req.ops, usuario);
+    case 'apagarAlimentacao': return apagarAlim_(usuario);
+    case 'salvarChaveIA': return salvarChaveIA_(req.chave);
+    case 'iaAlimentacao': return iaAlim_(req);
     default: throw erro_('Ação inválida.');
   }
 }
@@ -1040,6 +1048,128 @@ function excluirMomento_(id) {
     lixeiraFotos_(m.fotos);
   }
   return { ok: true };
+}
+
+/* ============================ ALIMENTAÇÃO ============================ */
+// Um documento por linha (perfil, pesos, leitura e um por dia). Cada pessoa só recebe os próprios dados.
+
+function chaveAlim_(c) { return /^(perfil|pesos|leitura|dias\/\d{4}-\d{2}-\d{2})$/.test(String(c || '')) ? String(c) : ''; }
+function ehObj_(x) { return !!x && typeof x === 'object' && !Array.isArray(x); }
+function juntar_(a, b) {
+  const o = {};
+  if (ehObj_(a)) Object.keys(a).forEach(function (k) { o[k] = a[k]; });
+  Object.keys(b || {}).forEach(function (k) { o[k] = ehObj_(b[k]) ? juntar_(o[k], b[k]) : b[k]; });
+  return o;
+}
+function lerJson_(t) { try { return JSON.parse(t) || {}; } catch (e) { return {}; } }
+
+function carregarAlim_(desde, u) {
+  desde = ISO_(desde) || '0000-00-00';
+  const docs = {};
+  lerTabela_(aba_(ABA_ALIM)).forEach(function (o) {
+    if (o.email !== u.email || !chaveAlim_(o.chave) || o.dados === '{}') return;
+    if (o.chave.indexOf('dias/') === 0 && o.chave.slice(5) < desde) return;
+    docs[o.chave] = lerJson_(o.dados);
+  });
+  return { ok: true, docs: docs, ia: !!PropertiesService.getScriptProperties().getProperty('CHAVE_IA'), sessao: criarSessao_(u) };
+}
+
+function salvarAlim_(ops, u) {
+  const agora = new Date().toISOString();
+  ops = (Array.isArray(ops) ? ops : []).slice(0, 200).filter(function (o) { return o && chaveAlim_(o.c); });
+  if (!ops.length) return { ok: true };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    const sh = aba_(ABA_ALIM), atuais = {};
+    lerTabela_(sh).forEach(function (o) { if (o.email === u.email) atuais[o.chave] = lerJson_(o.dados); });
+    ops.forEach(function (o) { atuais[o.c] = juntar_(o.x ? {} : atuais[o.c], ehObj_(o.p) ? o.p : {}); });
+    const feitas = {};
+    gravarLote_(sh, ops.filter(function (o) { return feitas[o.c] ? false : (feitas[o.c] = true); }).map(function (o) {
+      return { id: u.email + '|' + o.c, email: u.email, chave: o.c, dados: caberAlim_(atuais[o.c]), atualizadoEm: agora };
+    }));
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+
+// Uma célula aceita até 50 mil caracteres: se um dia passar disso, saem as conversas mais antigas (as refeições ficam)
+function caberAlim_(d) {
+  let t = JSON.stringify(d);
+  if (t.length < 45000 || !ehObj_(d.r)) return t;
+  Object.keys(d.r).filter(function (k) { return !d.r[k] || d.r[k].tipo === 'conv'; })
+    .sort(function (a, b) { return String((d.r[a] || {}).t || '').localeCompare(String((d.r[b] || {}).t || '')); })
+    .some(function (k) { delete d.r[k]; t = JSON.stringify(d); return t.length < 45000; });
+  return t;
+}
+
+function apagarAlim_(u) {
+  excluirLinhasOnde_(aba_(ABA_ALIM), function (o) { return o.email === u.email; });
+  return { ok: true };
+}
+
+/* IA: aceita chave do Gemini (Google) ou do Claude (Anthropic, começa com sk-ant-). Fica guardada só aqui no Apps Script. */
+const MODELOS_GEMINI = ['gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+const MODELO_CLAUDE = 'claude-haiku-5-5';
+
+function salvarChaveIA_(chave) {
+  chave = String(chave || '').trim();
+  if (!/^[\w.\-]{20,300}$/.test(chave)) throw erro_('Essa chave parece incompleta. Copie e cole de novo.');
+  try { chamarIA_(chave, 'Responda apenas: ok', '', false); } catch (e) {
+    if (e.codigo === 'IA_CHAVE') throw erro_('Essa chave não foi aceita. Confira se copiou inteira.');
+    if (e.codigo !== 'IA_LIMITE') throw erro_('Não consegui testar a chave agora. Tente de novo em um minuto.');
+  }
+  PropertiesService.getScriptProperties().setProperty('CHAVE_IA', chave);
+  return { ok: true };
+}
+
+function iaAlim_(req) {
+  const chave = PropertiesService.getScriptProperties().getProperty('CHAVE_IA');
+  if (!chave) throw erro_('A IA ainda não foi ligada.', 'IA_CHAVE');
+  const texto = String(req.texto || '').slice(0, 80000), img = String(req.imagem || '');
+  if (!texto) throw erro_('Mensagem vazia.');
+  if (img.length > 4000000) throw erro_('Foto muito grande.');
+  return { ok: true, texto: chamarIA_(chave, texto, img, req.json === true) };
+}
+
+function chamarIA_(chave, texto, img, json) {
+  const pedir = function (url, cab, corpo) {
+    let r;
+    try {
+      r = UrlFetchApp.fetch(url, { method: 'post', contentType: 'application/json', headers: cab, payload: JSON.stringify(corpo), muteHttpExceptions: true });
+    } catch (e) { return { n: 0, j: {} }; }
+    return { n: r.getResponseCode(), j: lerJson_(r.getContentText()) };
+  };
+  const conferir = function (x) {
+    const m = JSON.stringify(x.j.error || '');
+    if (x.n === 401 || x.n === 403 || (x.n === 400 && /api.?key/i.test(m))) throw erro_('Chave da IA não aceita.', 'IA_CHAVE');
+    if (x.n === 429 || x.n === 402) return 'IA_LIMITE';
+    return x.n === 200 ? '' : 'IA_ERRO';
+  };
+  if (chave.indexOf('sk-ant-') === 0) {
+    const cont = [{ type: 'text', text: texto }];
+    if (img) cont.unshift({ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: img } });
+    const x = pedir('https://api.anthropic.com/v1/messages', { 'x-api-key': chave, 'anthropic-version': '2023-06-01' },
+      { model: MODELO_CLAUDE, max_tokens: 4000, messages: [{ role: 'user', content: cont }] });
+    const cod = conferir(x);
+    if (cod) throw erro_('A IA não respondeu (' + x.n + ').', cod);
+    const t = (x.j.content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join('');
+    if (!t) throw erro_('A IA não respondeu a isso.', 'IA_RECUSA');
+    return t;
+  }
+  const partes = [{ text: texto }];
+  if (img) partes.unshift({ inline_data: { mime_type: 'image/jpeg', data: img } });
+  let falha = 'IA_ERRO', n = 0;
+  for (let i = 0; i < MODELOS_GEMINI.length; i++) {
+    const x = pedir('https://generativelanguage.googleapis.com/v1beta/models/' + MODELOS_GEMINI[i] + ':generateContent', { 'x-goog-api-key': chave },
+      { contents: [{ role: 'user', parts: partes }], generationConfig: json ? { responseMimeType: 'application/json' } : {} });
+    n = x.n; falha = conferir(x);
+    if (falha) continue; // limite ou instabilidade: tenta o modelo mais leve
+    const c = (x.j.candidates || [])[0] || {};
+    const t = ((c.content || {}).parts || []).filter(function (p) { return p.text && !p.thought; }).map(function (p) { return p.text; }).join('');
+    if (!t) throw erro_('A IA não respondeu a isso.', 'IA_RECUSA');
+    return t;
+  }
+  throw erro_('A IA não respondeu (' + n + ').', falha);
 }
 
 /* ============================ AVISO SEMANAL ============================ */

@@ -582,7 +582,7 @@ input[type=datetime-local].inp{min-height:50px}
 'use strict';
 /* =================== Configuração =================== */
 const CFG = window.APP_CONFIG || {};
-const VERSAO = '1.9.0';
+const VERSAO = '1.10.0';
 const DIAS_AVISO = 60;
 const CORES = ['#24364F', '#8A2E33', '#B08A3E', '#5B7547', '#2F6F73', '#6B4C7A', '#B5603A', '#4A5A73'];
 
@@ -667,6 +667,7 @@ const ICONES = {
   minus: '<path d="M5 12h14"/>',
   repeat: '<path d="M17 2.5 20.5 6 17 9.5"/><path d="M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5"/><path d="M7 21.5 3.5 18 7 14.5"/><path d="M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/>',
   jogo: '<path d="M7.5 7h9a5 5 0 0 1 4.9 4l.9 4.6a2.6 2.6 0 0 1-4.6 2.1L15.6 15H8.4l-2.1 2.7a2.6 2.6 0 0 1-4.6-2.1l.9-4.6a5 5 0 0 1 4.9-4Z"/><path d="M8 9.4v3.4M6.3 11.1h3.4"/><circle cx="15" cy="12.2" r=".9"/><circle cx="17.4" cy="10" r=".9"/>',
+  prato: '<circle cx="13" cy="12" r="7.5"/><circle cx="13" cy="12" r="3.8"/><path d="M3 4v4.2a1.6 1.6 0 0 0 3.2 0V4M4.6 4v16"/>',
   praia: '<path d="M3.5 12a8.5 8.5 0 0 1 17 0Z"/><path d="M12 12v6.5"/><path d="M2.5 20.5c1.6 0 1.6-1.2 3.2-1.2s1.6 1.2 3.2 1.2 1.6-1.2 3.1-1.2 1.6 1.2 3.2 1.2 1.6-1.2 3.2-1.2 1.6 1.2 3.1 1.2"/>',
   album: '<rect x="3" y="7" width="15" height="13.5" rx="2"/><path d="M7 3.5h12A2.5 2.5 0 0 1 21.5 6v10.5"/><path d="M10.5 16.8s-3.3-1.9-3.3-4.1a1.75 1.75 0 0 1 3.3-.9 1.75 1.75 0 0 1 3.3.9c0 2.2-3.3 4.1-3.3 4.1Z"/>',
   wallet: '<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><path d="M4 7.5v10A2.5 2.5 0 0 0 6.5 20H20V8H6.5A2.5 2.5 0 0 1 4 5.5"/><circle cx="16" cy="14" r="1.3"/>'
@@ -1070,6 +1071,8 @@ function viewHome() {
   <section class="grid-mod">
     <button class="mod-card largo" data-acao="abrir-mod" data-mod="saude" style="--c:${MOD.saude.cor}">
       <span class="mod-ic">${ic('heart', 25)}</span><span class="mod-txt"><span class="mod-nome">Saúde</span><span class="mod-qtd">Diário de sintomas, crescimento e documentos</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
+    <button class="mod-card largo" data-acao="alimentacao" style="--c:${COR_ALIM}">
+      <span class="mod-ic">${ic('prato', 25)}</span><span class="mod-txt"><span class="mod-nome">Alimentação</span><span class="mod-qtd">${resumoAlim()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     <button class="mod-card largo" data-acao="contas" style="--c:${COR_CONTAS}">
       <span class="mod-ic">${ic('wallet', 25)}</span><span class="mod-txt"><span class="mod-nome">Contas a pagar</span><span class="mod-qtd">${(() => { const ab = contasAbertas(); if (!S.contas.length) return 'Cadastre as contas do mês'; const atr = ab.filter((c) => diasAte(c.vencimento) < 0).length; const sem = ab.filter((c) => { const d = diasAte(c.vencimento); return d >= 0 && d <= 7; }).length; if (!atr && !sem) return 'Tudo em dia'; return [atr ? plural(atr, 'atrasada', 'atrasadas') : '', sem ? `${sem} nos próximos 7 dias` : ''].filter(Boolean).join(' · '); })()}</span></span><span class="item-seta">${ic('chev', 18)}</span></button>
     <button class="mod-card largo" data-acao="mercado" style="--c:${COR_MERC}">
@@ -1210,7 +1213,7 @@ function opcoesBarra() {
   const o = { lista: ['Buscar', 'search', '#24364F', 'data-tab="lista"'], familia: ['Família', 'users', '#24364F', 'data-tab="familia"'],
     contas: ['Contas', 'wallet', COR_CONTAS, 'data-acao="contas"'], mercado: ['Mercado', 'cart', COR_MERC, 'data-acao="mercado"'],
     momentos: ['Momentos', 'album', COR_MOM, 'data-acao="momentos"'], praia: ['Praia', 'praia', COR_PRAIA, 'data-acao="praia"'],
-    jogos: ['Jogos', 'jogo', COR_JOGOS, 'data-acao="jogos"'] };
+    alimentacao: ['Comida', 'prato', COR_ALIM, 'data-acao="alimentacao"'], jogos: ['Jogos', 'jogo', COR_JOGOS, 'data-acao="jogos"'] };
   Object.entries(MOD).forEach(([k, m]) => { o[k] = [{ documentos: 'Docs', notas: 'Notas' }[k] || m.nome, m.icone, m.cor, `data-acao="abrir-mod" data-mod="${k}"`]; });
   return o;
 }
@@ -2315,6 +2318,7 @@ function abrirMenuNovo() {
   const op = (o, icone, cor, tit, sub, id) => `<button class="op" data-op="${o}" ${id ? `data-id="${esc(id)}"` : ''}><span class="op-ic" style="--c:${cor}">${ic(icone, 22)}</span><span><b>${tit}</b><small>${sub}</small></span></button>`;
   f.innerHTML = `<div class="modal folha"><h3>Adicionar</h3>
     ${abertos.map((ep) => { const p = pessoaPorId(ep.pessoaId); return op('ev', 'thermo', COR_SAUDE, `Registro: ${esc(ep.sintoma)}`, `${esc(p ? primeiroNome(p.nome) : '')} · em andamento`, ep.id); }).join('')}
+    ${op('alim', 'prato', COR_ALIM, 'O que eu comi', 'Conte para a capivara')}
     ${op('conta', 'wallet', COR_CONTAS, 'Conta a pagar', 'Luz, água, escola, cartão…')}
     ${op('merc', 'cart', COR_MERC, 'Lista do mercado', 'Adicionar itens à próxima compra')}
     ${op('doc', 'doc', '#24364F', 'Documento ou arquivo', 'RG, exame, nota fiscal, OS do carro…')}
@@ -2335,6 +2339,7 @@ function abrirMenuNovo() {
     } else if (o === 'ep') abrirFormEpisodio(null, {});
     else if (o === 'med') abrirFormMedicao(null, {});
     else if (o === 'mom') abrirFormMomento(null);
+    else if (o === 'alim') location.href = 'alimentacao/';
     else if (o === 'merc') abrirMercado('lista', true);
     else if (o === 'conta') abrirFormConta(null, '');
   });
@@ -4092,6 +4097,14 @@ function abrirJogos() {
   carregarJogos().then((l) => { el._lista = l; el._render(); }, () => { el._erro = true; el._render(); });
 }
 
+/* =================== Alimentação =================== */
+/* Diário alimentar da capivara: página própria em alimentacao/, com os dados de cada pessoa na aba Alimentacao da planilha. */
+const COR_ALIM = '#8F5B34';
+function resumoAlim() {
+  const h = LS.get('alim_hoje');
+  return h && h.d === hojeISO() && h.kcal && h.email === String((S.usuario && S.usuario.email) || '').toLowerCase() ? `${fmtNum(h.kcal, 0)} de ${fmtNum(h.meta, 0)} kcal hoje` : 'Conte o que comeu para a capivara';
+}
+
 /* =================== Login =================== */
 function configurado() {
   return !!(CFG.API_URL && CFG.GOOGLE_CLIENT_ID && !/COLE_AQUI/.test(CFG.API_URL) && !/COLE_AQUI/.test(CFG.GOOGLE_CLIENT_ID));
@@ -4137,6 +4150,7 @@ async function sair(forcado, msg) {
   S.sessao = null; S.usuario = null; S.pessoas = []; S.registros = []; S.episodios = []; S.medicoes = []; S.mListas = []; S.mItens = []; S.contas = []; S.pModelo = []; S.pViagens = []; S.pItens = []; S.momentos = []; S.fila = []; S.links = {};
   levesUrl.forEach((u) => URL.revokeObjectURL(u)); levesUrl.clear(); LS.del('rascMomento');
   LS.del('sessao'); LS.del('usuario');
+  if (!forcado) try { Object.keys(localStorage).filter((k) => k.startsWith('fs_alim')).forEach((k) => localStorage.removeItem(k)); } catch (e) { }
   try { await DB.limpar('kv'); await DB.limpar('arquivos'); } catch (e) { }
   try { await DB.put('kv', 'fila', []); } catch (e) { }
   try { window.google && google.accounts.id.disableAutoSelect(); } catch (e) { }
@@ -4172,6 +4186,7 @@ document.addEventListener('click', async (e) => {
     case 'praia': abrirPraia('viagem'); break;
     case 'momentos': abrirMomentos(); break;
     case 'jogos': abrirJogos(); break;
+    case 'alimentacao': location.href = 'alimentacao/'; break;
     case 'editar-barra': editarBarra(); break;
     case 'mo-novo': abrirFormMomento(null); break;
     case 'mo-ver': abrirMomento(id); break;

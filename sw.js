@@ -1,10 +1,10 @@
 // Service worker do App Família Souza
-const VERSAO = 'familia-v1.9.0';
+const VERSAO = 'familia-v1.10.0';
 const EXT = 'familia-ext';
 const SHELL = [
   './', './index.html', './config.js', './manifest.json', './logo.webp', './familia.jpg',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
-  './icons/apple-touch-icon.png', './icons/favicon-64.png'
+  './icons/apple-touch-icon.png', './icons/favicon-64.png', './alimentacao/'
 ];
 
 self.addEventListener('install', (e) => {
