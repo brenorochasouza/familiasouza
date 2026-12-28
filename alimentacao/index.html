@@ -42,13 +42,23 @@ button:disabled{opacity:.5;cursor:default}
 @keyframes onda{to{transform:translateX(-26px)}}
 .olho{animation:pisca 5.5s infinite;transform-origin:141px 143px}
 @keyframes pisca{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.08)}}
-#capi{animation:boia 5s ease-in-out infinite alternate}
+#capi>g:first-child{pointer-events:auto}#capi{animation:boia 5s ease-in-out infinite alternate}
 @keyframes boia{to{transform:translateY(3px)}}
 .queixo{transform-origin:150px 180px}
 .pensa .queixo{animation:masca .42s ease-in-out infinite alternate}
 @keyframes masca{to{transform:translateY(5px)}}
 .pensa .folha{opacity:1}.folha{opacity:0;transition:opacity .3s}
 #fala{position:relative;margin:0 14px;top:14px;margin-bottom:22px;background:#fff;color:#12302f;border-radius:20px;padding:12px 16px;font-size:16px;line-height:1.4;font-weight:500;text-wrap:pretty;width:fit-content;max-width:calc(100% - 28px)}
+#falaT{cursor:pointer}#resp:not(:empty){display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#resp button{background:#e3f3f5;color:#0b4d58;font-weight:700;font-size:15px;min-height:42px}
+#vozBt{float:right;width:44px;min-height:40px;padding:0;margin:-8px -10px -4px 6px;color:#0b5f6c}#vozBt svg{display:inline;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}#vozBt[aria-pressed=false] .on{opacity:.22}#vozBt[aria-pressed=true]{color:#c4500c}
+[data-toque],[data-aqui]{cursor:pointer}[data-toque=cabeca]{touch-action:pan-y}#capi:focus{outline:none}#capi:focus-visible #cabeca{stroke:#ff7f2a;stroke-width:2}
+#cabeca{transform-origin:206px 168px}#orelha{transform-origin:206px 120px}#laranja{transform-origin:178px 92px}#pupila{transition:transform .25s}
+.fecha,.zz{opacity:0}.feliz .fecha,.dorme .fecha{opacity:1}.feliz .abre,.dorme .abre{opacity:0}
+.dorme .zz{opacity:1}.zz text{font:700 20px "Baloo 2",sans-serif;fill:#fff;animation:zz 3s infinite}.zz text+text{font-size:28px;animation-delay:1s}@keyframes zz{0%{opacity:0;transform:translate(0,8px)}40%{opacity:1}100%{opacity:0;transform:translate(10px,-16px)}}
+.come .queixo{animation:masca .26s ease-in-out infinite alternate}
+.am{opacity:0;pointer-events:none;transition:opacity 1s}.am[data-aqui]{opacity:1;pointer-events:auto}
+#am-borboleta .voo{animation:voo 13s ease-in-out infinite}@keyframes voo{0%,100%{transform:translate(0,0)}25%{transform:translate(26px,-18px)}50%{transform:translate(4px,-34px)}75%{transform:translate(-20px,-10px)}}.asa{animation:asa .32s infinite alternate;transform-origin:48px 128px}@keyframes asa{to{transform:scaleX(.35)}}
+#am-pato>g>g{animation:boia 3s ease-in-out infinite alternate}#am-tartaruga>g>g{animation:deriva 9s ease-in-out infinite alternate}@keyframes deriva{to{transform:translateX(16px)}}
 #fala::after{content:"";position:absolute;left:min(120px,50%);bottom:-11px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
 #copo{position:absolute;right:12px;bottom:10px;display:flex;align-items:center;gap:4px;color:#fff;font-weight:600;font-size:15px}
 #copo button{background:rgba(255,255,255,.2);min-width:44px;padding:0 13px;font-weight:700}
@@ -57,33 +67,42 @@ button:disabled{opacity:.5;cursor:default}
 <div id="palco">
 <div id="esq">
 <section id="cena" data-h="tarde" aria-label="Capivara no lago">
-<div id="fala" role="status" aria-live="polite">Só um instante, estou abrindo o seu diário.</div>
-<svg viewBox="0 66 400 252" role="img" aria-label="Uma capivara tranquila no lago, com uma laranja na cabeça">
+<div id="fala"><button id="vozBt" hidden><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg></button><span id="falaT" role="status" aria-live="polite">Só um instante, estou abrindo o seu diário.</span><div id="resp"></div></div>
+<svg id="cenaSvg" viewBox="0 66 400 252" role="group" aria-label="Uma capivara tranquila no lago, com uma laranja na cabeça">
   <circle cx="338" cy="136" r="26" style="fill:var(--astro)"/>
   <path d="M0 214C60 168 120 176 176 204C236 164 320 150 400 196V330H0Z" style="fill:var(--morro)"/>
   <path d="M0 236C80 206 150 226 214 230C290 208 350 212 400 226V330H0Z" style="fill:var(--morro2)"/>
-  <g id="capi">
+  <g id="capi" tabindex="0" role="button" aria-label="Fazer carinho na capivara"><g data-toque="corpo">
     <path d="M196 150C232 132 296 134 326 162C352 188 354 250 344 316H164C158 262 160 172 196 150Z" fill="#a4683a"/>
     <path d="M250 142C292 138 326 152 340 186C350 216 350 270 344 316H296C312 250 306 180 250 142Z" fill="#8d5630"/>
     <path d="M176 210C168 240 168 280 172 316H214C208 284 208 250 214 222Z" fill="#965d33"/>
     <g fill="none" stroke="#7a4826" stroke-width="3" stroke-linecap="round"><path d="M236 176l10 6M258 196l10 7M232 210l9 7M274 230l9 8M250 240l9 7"/></g>
-    <g class="queixo"><path d="M96 176C98 194 122 202 150 201C184 201 206 190 210 170L120 160Z" fill="#8d5630"/><path d="M104 184C114 190 128 190 138 185" fill="none" stroke="#5a3218" stroke-width="3" stroke-linecap="round"/></g>
-    <ellipse cx="211" cy="106" rx="13" ry="17" fill="#7a4826" transform="rotate(24 211 106)"/><ellipse cx="212" cy="107" rx="7" ry="10" fill="#c98d63" transform="rotate(24 212 107)"/>
+    </g>
+    <g id="am-passarinho" class="am"><g><path d="M268 134C266 120 278 112 290 116L302 110L300 122C300 134 288 142 276 140Z" fill="#6b4a2a"/><path d="M269 134C270 126 278 124 288 128C288 138 276 142 269 134Z" fill="#ffd21f"/><circle cx="275" cy="120" r="8.500" fill="#4a3320"/><path d="M267 118H283" stroke="#fff" stroke-width="2.500"/><circle cx="273" cy="121" r="1.500" fill="#fff"/><path d="M267 121L259 124L267 125Z" fill="#2f1709"/></g></g>
+    <g id="cabeca" data-toque="cabeca"><g class="queixo"><path d="M96 176C98 194 122 202 150 201C184 201 206 190 210 170L120 160Z" fill="#8d5630"/><path d="M104 184C114 190 128 190 138 185" fill="none" stroke="#5a3218" stroke-width="3" stroke-linecap="round"/></g>
+    <g id="orelha"><ellipse cx="211" cy="106" rx="13" ry="17" fill="#7a4826" transform="rotate(24 211 106)"/><ellipse cx="212" cy="107" rx="7" ry="10" fill="#c98d63" transform="rotate(24 212 107)"/></g>
     <path d="M212 126C200 106 168 104 146 110C122 115 96 124 86 142C79 156 82 174 94 182C112 190 150 192 180 188C208 184 224 166 222 148C221 139 217 132 212 126Z" fill="#b27644"/>
-    <path d="M86 142C92 132 104 126 116 124C120 136 116 156 104 170C96 176 88 174 85 168C81 160 82 150 86 142Z" fill="#7a4826"/>
-    <ellipse cx="96" cy="146" rx="4.500" ry="3.200" fill="#2f1709" transform="rotate(-35 96 146)"/>
+    <g data-toque="nariz"><path d="M86 142C92 132 104 126 116 124C120 136 116 156 104 170C96 176 88 174 85 168C81 160 82 150 86 142Z" fill="#7a4826"/>
+    <ellipse cx="96" cy="146" rx="4.500" ry="3.200" fill="#2f1709" transform="rotate(-35 96 146)"/></g>
     <path d="M92 176C104 184 120 184 132 178" fill="none" stroke="#5a3218" stroke-width="3" stroke-linecap="round"/>
-    <g class="olho"><ellipse cx="150" cy="139" rx="7" ry="6" fill="#2f1709"/><circle cx="147.500" cy="139" r="1.800" fill="#fff"/></g>
-    <path d="M140 138C141 128 159 128 160 137C154 135 146 135 140 138Z" fill="#9c6438"/><path d="M140 138C146 134.500 154 134.500 161 137.500" fill="none" stroke="#5a3218" stroke-width="2.500" stroke-linecap="round"/>
+    <g class="abre"><g class="olho"><g id="pupila"><ellipse cx="150" cy="139" rx="7" ry="6" fill="#2f1709"/><circle cx="147.500" cy="139" r="1.800" fill="#fff"/></g></g><path d="M140 138C141 128 159 128 160 137C154 135 146 135 140 138Z" fill="#9c6438"/><path d="M140 138C146 134.500 154 134.500 161 137.500" fill="none" stroke="#5a3218" stroke-width="2.500" stroke-linecap="round"/></g>
+    <path class="fecha" d="M139 138C144 146 156 146 161 138" fill="none" stroke="#3a1d0c" stroke-width="3.500" stroke-linecap="round"/>
     <ellipse cx="172" cy="162" rx="12" ry="7" fill="#e0925f" opacity=".65"/>
     <g fill="none" stroke="#5a3218" stroke-width="1.600" stroke-linecap="round" opacity=".7"><path d="M118 160l14 3M116 167l13 6"/></g>
     <g class="folha"><path d="M100 186C84 178 66 186 58 200C76 206 92 202 100 186Z" fill="#6cc04a"/><path d="M98 188L66 198" stroke="#3f8f3a" stroke-width="2"/></g>
-    <circle cx="178" cy="92" r="17" fill="#ff8a1f"/><path d="M178 76c4-8 13-9 18-6c-3 7-11 9-18 6Z" fill="#4c9a3f"/><path d="M168 86c2-4 5-6 9-6" fill="none" stroke="#ffc07a" stroke-width="3" stroke-linecap="round"/>
+    <g id="laranja" data-toque="laranja"><circle cx="178" cy="92" r="17" fill="#ff8a1f"/><path d="M178 76c4-8 13-9 18-6c-3 7-11 9-18 6Z" fill="#4c9a3f"/><path d="M168 86c2-4 5-6 9-6" fill="none" stroke="#ffc07a" stroke-width="3" stroke-linecap="round"/></g>
+    <g class="zz" aria-hidden="true"><text x="222" y="92">z</text><text x="238" y="78">z</text></g></g>
   </g>
-  <g id="agua">
+  <g id="am-borboleta" class="am"><g><g class="voo"><g class="asa"><path d="M48 128C34 108 20 116 26 128C22 140 36 146 48 128Z" fill="#f2668b"/><path d="M48 128C62 108 76 116 70 128C74 140 60 146 48 128Z" fill="#f2668b"/><circle cx="33" cy="124" r="3" fill="#fff"/><circle cx="63" cy="124" r="3" fill="#fff"/></g><path d="M48 117V139" stroke="#3a1d0c" stroke-width="3" stroke-linecap="round"/></g></g></g>
+  <g id="agua" data-toque="agua">
     <path class="onda" d="M-20 214q22-9 44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0t44 0V420H-20Z" fill="#3aa5b4" opacity=".55"/>
+    <g id="am-tartaruga" class="am"><g><g><path d="M106 226C106 206 148 206 148 226Z" fill="#4f7d3a"/><path d="M116 222L122 212H133L139 222M122 212L127 226L133 212" fill="none" stroke="#33571f" stroke-width="2"/><path d="M108 226C96 226 90 218 93 212C99 207 108 212 110 222Z" fill="#8bb35a"/><circle cx="97" cy="215" r="1.800" fill="#1d2b10"/></g></g></g>
+    <g id="am-pato" class="am"><g><g><path d="M346 222C346 208 360 210 368 212C378 214 388 208 392 204C394 218 386 230 366 230C352 230 346 228 346 222Z" fill="#fff"/><circle cx="356" cy="202" r="9" fill="#fff"/><path d="M348 201L336 204L348 207Z" fill="#ff8a1f"/><circle cx="353" cy="200" r="1.700" fill="#1d2b10"/><path d="M364 217C372 222 380 220 384 214" fill="none" stroke="#cfe0e4" stroke-width="2.500" stroke-linecap="round"/></g></g></g>
+    <g id="am-filhote" class="am"><g><use href="#cabeca" x="0" y="0" transform="translate(-26 158) scale(.36)"/></g></g>
     <path d="M-20 222q30-8 60 0t60 0t60 0t60 0t60 0t60 0t60 0t60 0V420H-20Z" fill="#0f6c7a" opacity=".86"/>
+    <g id="am-sapo" class="am"><g><ellipse cx="62" cy="252" rx="34" ry="8" fill="#4f9a45"/><path d="M62 252L92 246" stroke="#0f6c7a" stroke-width="4"/><path d="M42 249C42 234 82 234 82 249Z" fill="#8ccf3f"/><circle cx="52" cy="236" r="6" fill="#8ccf3f"/><circle cx="72" cy="236" r="6" fill="#8ccf3f"/><circle cx="52" cy="235" r="2.600" fill="#1d2b10"/><circle cx="72" cy="235" r="2.600" fill="#1d2b10"/><path d="M53 245C58 248 66 248 71 245" fill="none" stroke="#3d6b16" stroke-width="2" stroke-linecap="round"/></g></g>
   </g>
+  <g id="fx"></g>
 </svg>
 <div id="copo" hidden><button id="menosAgua" aria-label="Tirar 250 ml de água">−</button><span>Água</span><button id="maisAgua" aria-label="Somar 250 ml de água">+ 250 ml</button></div>
 </section>
@@ -95,7 +114,7 @@ button:disabled{opacity:.5;cursor:default}
 #lago p{margin:0;font-size:16px}
 .trilho{height:12px;border-radius:6px;background:rgba(255,255,255,.22);overflow:hidden;margin:10px 0 16px}
 .trilho i{display:block;height:100%;border-radius:6px;background:var(--laranja);transition:width .7s}
-#metasT{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}#metasT h2{font-size:21px}
+#lago.semnum>*{display:none}#metasT{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px}#metasT h2{font-size:21px}
 #metasT button{background:rgba(255,255,255,.2);font-weight:600}
 #macros{display:grid;gap:10px}
 #macros .m>div:first-child{display:flex;align-items:baseline;gap:8px;font-size:15px}
@@ -163,6 +182,7 @@ textarea{resize:vertical;line-height:1.4}
   <div class="chips" id="periodo"><button data-n="7">7 dias</button><button data-n="30">30 dias</button><button data-n="90">90 dias</button></div>
   <div id="colunas"></div><div class="eixo" id="eixoK"></div>
   <div id="fatos"></div>
+  <h2 id="amT">Amigos do lago</h2><p id="amS" class="vazio" style="margin:0"></p>
   <h2>Metas batidas</h2><div id="batidas"></div>
   <h2 id="pesoTit">Peso</h2>
   <svg id="graPeso" role="img" aria-label="Gráfico do peso"></svg><p id="pesoVazio" class="vazio"></p>
@@ -336,8 +356,9 @@ const ditado=SR&&{onPartial:(f)=>cb.p=f,onFinal:(f)=>cb.f=f,onState:(f)=>cb.s=f,
   rec.onresult=(e)=>{let p='';for(let i=e.resultIndex;i<e.results.length;i++){const t=e.results[i][0].transcript;if(e.results[i].isFinal)cb.f({text:t});else p+=t}if(p)cb.p({text:p})};
   rec.onerror=(e)=>er({code:/not-allowed|service/.test(e.error)?'not_granted':e.error});rec.start()})};
 const baixa={save:async({filename,data})=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'text/csv'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}};
+const voz=window.speechSynthesis&&((t)=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='pt-BR';u.pitch=.85;u.rate=1.02;const v=speechSynthesis.getVoices().find(x=>/pt.BR/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)});
 window.CAPI={
-  use:async(n)=>({db,user:{id:async()=>'eu'},sample,dictation:ditado,downloads:baixa})[n]||null,
+  use:async(n)=>({db,user:{id:async()=>'eu'},sample,dictation:ditado,downloads:baixa,voz})[n]||null,
   temIA:()=>L.ia,aoMudar:(f)=>avisa.push(f),
   aviso:()=>velho?'O diário está salvo só neste celular. Falta atualizar o Code.gs no Apps Script para sincronizar e ligar a IA.':'',
   salvaChave:async(k)=>{await api('salvarChaveIA',{chave:k});L.ia=true;guarda();emite()},
@@ -412,7 +433,6 @@ function grava(cam,parte,vazio){
 const gDia=(d,parte)=>grava('lists/dias/'+d,parte,{d,r:{}}),gPeso=(d,kg)=>grava('pesos',{m:{[d]:kg}},{m:{}});
 
 /* ---------- desenho ---------- */
-function fala(t){$('fala').textContent=t}
 let tt;function aviso(t,desf){const b=$('toast');b.hidden=false;b.firstElementChild.textContent=t;const x=b.lastElementChild;x.hidden=!desf;x.onclick=()=>{b.hidden=true;desf?.()};clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,desf?9000:5500)}
 const nomeDia=d=>d===hoje()?'Hoje':d===soma(hoje(),-1)?'Ontem':(s=>s[0].toUpperCase()+s.slice(1))(dt(d).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'short'}).replace('.',''));
 function saudacao(){
@@ -441,7 +461,7 @@ function dHoje(){
   $('metasH').textContent=ehHoje?'Metas de hoje':'Metas do dia';
   $('macros').innerHTML=ml('Proteína',t.prot,m.prot,'g',0,1)+ml('Água',a/1000,m.agua/1000,'L',a%100||m.agua%100?2:1,1)+ml('Fibra',t.fibra,m.fibra,'g',0,1)+ml('Carbo',t.carb,m.carb,'g',0,0)+ml('Gordura',t.gord,m.gord,'g',0,0);
   $('agua').style.transform=`translateY(${42-lim(a/m.agua,0,1)*48}px)`;$('menosAgua').disabled=!a;
-  const c=rs.filter(x=>x.tipo==='conv').at(-1);if(!S.ctl)fala(S.dica||c?.fala||saudacao());
+  comemora(m,t,a);if(!S.ctl)dFala(rs);$('lago').classList.toggle('semnum',calma());amigos();sono();
   if(FAM){const a=FAM.aviso();$('avisoFam').textContent=a;$('avisoFam').hidden=!a;if(ehHoje)FAM.resumo({d:S.dia,kcal:Math.round(t.kcal),meta:m.kcal})}
   $('diaTit').textContent=nomeDia(S.dia);$('diaProx').disabled=ehHoje;
   const l=rs.filter(x=>x.tipo!=='conv'||x.det||x.sug?.length);
@@ -462,6 +482,7 @@ function dProg(){
   const dc=d=>dt(d).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});$('eixoK').innerHTML=`<span>${dc(ds[0])}</span><span>hoje</span>`;
   const ag=ds.map(d=>S.dias[d]?.agua||0).filter(Boolean),pr=ds.filter((d,i)=>k[i]).map(d=>total(d).prot),me=a=>a.length?a.reduce((x,y)=>x+y)/a.length:0;
   $('fatos').innerHTML=`<div><b>${an.length}</b>de ${n} dias anotados</div><div><b>${fmt(me(pr))} g</b>de proteína por dia</div><div><b>${fmt(me(ag)/1000,1)} L</b>de água por dia</div>`;
+  {const q=amigos(),x=AMIGOS[q],f=x?x[1]-diasAnotados():0;$('amT').textContent=`Amigos do lago: ${q} de ${AMIGOS.length}`;$('amS').textContent=x?`Com mais ${f} ${f===1?'dia anotado':'dias anotados'}, chega ${x[2]}. Não precisa ser em sequência.`:'O lago está completo.'}
   const ad=ds.filter((d,i)=>k[i]||S.dias[d]?.agua),bt=[['Proteína',d=>total(d).prot>=m.prot*.95],['Água',d=>(S.dias[d]?.agua||0)>=m.agua*.95],['Fibra',d=>total(d).fibra>=m.fibra*.95],['Calorias perto da meta',d=>Math.abs(total(d).kcal-m.kcal)<=m.kcal*.1]];
   $('batidas').innerHTML=bt.map(([n,f])=>{const q=ad.filter(f).length;return`<div><div><b>${n}</b><span>${q} de ${ad.length} dias</span></div><div class="trilho"><i style="width:${ad.length?q/ad.length*100:0}%"></i></div></div>`}).join('');
   dPeso(ds[0]);
@@ -557,10 +578,10 @@ Responda só com um objeto JSON neste formato:
 "fala": até 160 caracteres, frase natural, leve, sem emoji e sem travessão, sem repetir a lista de alimentos. "detalhe": só quando a pergunta pede explicação, texto simples de até 500 caracteres. Listas sem uso ficam vazias.`;
 const ERRO=e=>({rate_limited:'Conversamos bastante por agora. Espere um pouco e tente de novo, ou use "Anotar na mão".',session_expired:'Sua sessão no Claude expirou. Entre de novo e tente outra vez.',image_rejected:'Não consegui abrir essa foto. Tente outra ou escreva o que tinha no prato.',images_unavailable:'Aqui eu não consigo ver fotos. Me conta por texto o que tinha no prato.',refused:'Essa eu não consigo responder. Tente contar de outro jeito.',invalid_json:'Me enrolei na resposta. Toque em enviar mais uma vez.'}[e.code]||'Não consegui responder agora. Seu texto continua aí, tente de novo.');
 const SEM=['not_granted','sampling_disabled','not_declared','capability_disabled','capability_removed'];
-let IA=null,usa=async n=>{try{return await(FAM?FAM.use(n):window.claude?.use?.(n))??null}catch{return null}},quem=()=>FAM?'uma pessoa':S.perfil.nome;
+let IA=null;const usa=async n=>{try{return await(FAM?FAM.use(n):window.claude?.use?.(n))??null}catch{return null}},quem=()=>FAM?'uma pessoa':S.perfil.nome;
 const pensa=on=>{$('capi').parentElement.classList.toggle('pensa',on);$('icoEnv').setAttribute('d',on?'M7 7h10v10H7z':'M12 19V5M6 11l6-6 6 6');$('enviar').setAttribute('aria-label',on?'Parar':'Enviar');$('atalhos').querySelectorAll('button').forEach(b=>b.disabled=on)};
 async function conversa(txt,foto){
-  if(S.ctl)return;S.dica=null;const d=S.dia,ctl=S.ctl=new AbortController();pensa(true);fala(foto?'Deixa eu olhar esse prato…':'Hum, deixa eu ver…');scrollTo({top:0,behavior:'smooth'});const esp=setTimeout(()=>S.ctl===ctl&&fala('Estou fazendo as contas, já te falo.'),9000);
+  if(S.ctl)return;S.dica=null;S.dicaR=[];const d=S.dia,ctl=S.ctl=new AbortController();pensa(true);fala(foto?'Deixa eu olhar esse prato…':'Hum, deixa eu ver…');scrollTo({top:0,behavior:'smooth'});const esp=setTimeout(()=>S.ctl===ctl&&fala('Estou fazendo as contas, já te falo.'),9000);
   try{
     const ia=await IA;if(!ia)throw{code:'not_granted'};
     const r=await ia.json(pedido(txt,d,!!foto),{signal:ctl.signal,cache:false,...(foto?{images:[foto]}:{})});
@@ -579,7 +600,7 @@ function aplica(r,q,d){
   }
   const kg=r.cuidado?null:num(r.peso_kg),kgOk=kg&&kg>=30&&kg<=300,kgAntes=S.pesos[d]||null;
   const sug=r.cuidado?[]:(r.sugestoes||[]).slice(0,3).map(s=>({nome:limpa(s?.nome,80),porque:limpa(s?.porque,240),itens:itensOk(s?.itens)})).filter(s=>s.nome&&s.itens.length);
-  const cid='c'+novoId(),det=limpa(r.detalhe,900)||null;if(det||sug.length)S.rola=cid;nd(d);pt[d].r[cid]={tipo:'conv',t:agora(),q:q.slice(0,300),fala:limpa(r.fala,400)||'Anotado.',det,sug};
+  const cid='c'+novoId(),det=limpa(r.detalhe,900)||null;if(det||sug.length)S.rola=cid;nd(d);pt[d].r[cid]={tipo:'conv',t:agora(),q:q.slice(0,300),fala:limpa(r.fala,400)||'Anotado.',det,sug,...(r.cuidado?{cui:1}:{})};if(vozOn)voz?.(limpa(r.fala,400));{const cm=Object.values(pt).flatMap(x=>Object.values(x.r||{})).filter(x=>x?.tipo==='ref').flatMap(x=>x.itens);if(cm.length)comer(cm);else if(!r.cuidado&&+r.agua_ml>0)gesto(bebeAnim)}
   for(const x in pt){if(x===hoje())pt[x].meta=meta().kcal;gDia(x,pt[x])}
   if(kgOk)gPeso(d,Math.round(kg*10)/10);
   if(n||mudou||kgOk){const fora=Object.keys(pt).filter(x=>x!==d);aviso(fora.length?'Anotado em '+nomeDia(fora[0]).toLowerCase()+'.':'Anotado.',()=>{for(const x in vo)gDia(x,vo[x]);if(kgOk)gPeso(d,kgAntes)})}
@@ -608,9 +629,9 @@ function ligaVoz(d){
 }
 
 /* ---------- água, dias e lista ---------- */
-const bebe=n=>{const a=S.dias[S.dia]?.agua||0,g=meta().agua;S.dica=a<g&&a+n>=g?'Meta de água batida. O lago está cheio!':null;gDia(S.dia,{agua:Math.max(0,a+n)})};$('maisAgua').onclick=()=>bebe(250);$('menosAgua').onclick=()=>bebe(-250);
-const vaiDia=n=>{S.dia=soma(S.dia,n);if(S.dia>hoje())S.dia=hoje();S.dica=null;desenha()};$('diaAnt').onclick=()=>vaiDia(-1);$('diaProx').onclick=()=>vaiDia(1);
-const poe=(itens,ref=refHora())=>{const d=S.dia,id=novoId();gDia(d,{r:{[id]:{tipo:'ref',ref,t:d===hoje()?agora():REF[ref][1],itens}}});aviso('Anotado.',()=>gDia(d,{r:{[id]:null}}))};
+const bebe=n=>{const a=S.dias[S.dia]?.agua||0,g=meta().agua;S.dica=null;gDia(S.dia,{agua:Math.max(0,a+n)});if(n>0&&a+n<g&&!G.on)gesto(bebeAnim)};$('maisAgua').onclick=()=>bebe(250);$('menosAgua').onclick=()=>bebe(-250);
+const vaiDia=n=>{S.dia=soma(S.dia,n);if(S.dia>hoje())S.dia=hoje();S.dica=null;S.dicaR=[];desenha()};$('diaAnt').onclick=()=>vaiDia(-1);$('diaProx').onclick=()=>vaiDia(1);
+const poe=(itens,ref=refHora())=>{const d=S.dia,id=novoId();gDia(d,{r:{[id]:{tipo:'ref',ref,t:d===hoje()?agora():REF[ref][1],itens}}});comer(itens);aviso('Anotado.',()=>gDia(d,{r:{[id]:null}}))};
 $('lista').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const r=S.dias[S.dia]?.r||{},d=S.dia;
   if(b.dataset.ed)abreEd(b.dataset.ed);
@@ -637,7 +658,7 @@ function abreEd(id,rasc){
   $('edMais').onclick=()=>$('edI').insertAdjacentHTML('beforeend',linhaI({},9));$('edX').onclick=()=>F.close();
   $('edI').onclick=e=>{const x=e.target.dataset.x;if(x==null)return;const l=e.target.closest('.item');if(x==='0')return l.remove();['kcal','prot','carb','gord'].forEach(c=>{const i=l.querySelector(`[data-c=${c}]`),v=num(i.value);if(v!=null)i.value=fmt(v*x,c==='kcal'?0:1).replace('.','')});l.dataset.fibra=l.dataset.fibra*x;const q=l.querySelector('[data-c=qtd]');if(q.value)q.value=({'0.5':'metade de ','1.5':'1,5 vez ','2':'2 vezes '})[x]+q.value};
   if(id)$('edDel').onclick=()=>{F.close();gDia(d,{r:{[id]:null}});aviso('Registro apagado.',()=>gDia(d,{r:{[id]:o}}))};
-  F.querySelector('form').onsubmit=e=>{e.preventDefault();const it=itensOk(leItens());if(!it.length||it.some(i=>!i.kcal&&!i.prot&&!i.carb&&!i.gord&&!id)){$('edErro').textContent='Preencha pelo menos o alimento e as calorias.';$('edErro').hidden=false;return}const nid=id||novoId();gDia(d,{r:{[nid]:{tipo:'ref',ref:$('edRef').value,t:$('edT').value||agora(),itens:it}}});F.close();aviso(id?'Corrigido.':'Anotado.',()=>gDia(d,{r:{[nid]:o}}))};
+  F.querySelector('form').onsubmit=e=>{e.preventDefault();const it=itensOk(leItens());if(!it.length||it.some(i=>!i.kcal&&!i.prot&&!i.carb&&!i.gord&&!id)){$('edErro').textContent='Preencha pelo menos o alimento e as calorias.';$('edErro').hidden=false;return}const nid=id||novoId();gDia(d,{r:{[nid]:{tipo:'ref',ref:$('edRef').value,t:$('edT').value||agora(),itens:it}}});F.close();if(!id)comer(it);aviso(id?'Corrigido.':'Anotado.',()=>gDia(d,{r:{[nid]:o}}))};
   if(!F.open)F.showModal()
 }
 const MT=[['kcal','Calorias','kcal'],['prot','Proteína','g'],['agua','Água','L'],['fibra','Fibra','g'],['carb','Carboidrato','g'],['gord','Gordura','g']];
@@ -684,6 +705,95 @@ function abreIA(){
 }
 $('iaBt').onclick=abreIA;
 $('apagarTudo').onclick=()=>{F.innerHTML='<h2>Apagar tudo?</h2><p>Perfil, refeições, água e pesos somem de vez. Não dá para desfazer.</p><div class="acoes"><button class="pri" id="simA">Apagar tudo</button><button class="sec" id="naoA">Cancelar</button></div>';F.showModal();$('naoA').onclick=()=>F.close();$('simA').onclick=async()=>{$('simA').disabled=true;try{if(B.db?.limpa)await B.db.limpa();else if(B.db){for(;;){const q=await B.col.limit(200).get();if(!q.docs.length)break;for(const x of q.docs)await B.col.doc(x.id).delete()}for(const c of['pesos','leitura','perfil'])await B.db.doc(B.base+'/'+c).delete();B.existe={};B.fila={}}else localStorage.removeItem(LS);Object.assign(S,{perfil:null,pesos:{},dias:{},leitura:null,tab:'hoje'});poeForm({});F.close();passo(0)}catch{F.close();aviso('Não consegui apagar tudo. Confira a internet e tente de novo.')}}};
+
+/* ---------- a capivara viva: toque, comida, sono, conversa e amigos do lago ---------- */
+const PARADO=matchMedia('(prefers-reduced-motion:reduce)'),svg=$('cenaSvg'),NS='http://www.w3.org/2000/svg';
+const mexe=(id,k,ms,o={})=>{const e=typeof id==='string'?$(id):id;return PARADO.matches||!e?.animate?Promise.resolve():e.animate(k,{duration:ms,easing:'ease-in-out',...o}).finished.catch(()=>{})};
+const espera=ms=>new Promise(r=>setTimeout(r,ms)),sorte=l=>l[Math.floor(Math.random()*l.length)],treme=p=>{try{navigator.vibrate?.(p)}catch{}};
+const rosto=(c,ms)=>{const e=$('cena');e.classList.add(c);clearTimeout(rosto[c]);rosto[c]=setTimeout(()=>e.classList.remove(c),ms)};
+const calma=()=>regs(S.dia).some(r=>r.cui);
+const SOLTA={amor:'<path d="M0 5C-9-3-5-10 0-5C5-10 9-3 0 5Z" fill="#e8506a"/>',gota:'<path d="M0-7C4-1 5 2 0 5C-5 2-4-1 0-7Z" fill="#d6f3f7"/>',luz:'<path d="M0-7L2-2L7 0L2 2L0 7L-2 2L-7 0L-2-2Z" fill="#ffd34d"/>'};
+function solta(tipo,x,y,n=5,alt=46){if(PARADO.matches)return;for(let i=0;i<n;i++){const g=document.createElementNS(NS,'g');g.innerHTML=SOLTA[tipo];$('fx').append(g);const dx=(Math.random()-.5)*90,s=.8+Math.random()*.7,cai=tipo==='gota';
+  mexe(g,[{transform:`translate(${x}px,${y}px) scale(.3)`,opacity:1},{transform:`translate(${x+dx*.7}px,${y-alt}px) scale(${s})`,opacity:1,offset:cai?.45:.6},{transform:`translate(${x+dx}px,${cai?y+14:y-alt-22}px) scale(${s})`,opacity:0}],cai?700+Math.random()*250:1200+Math.random()*500).then(()=>g.remove())}}
+/* fala e respostas rápidas dentro do balão */
+let voz=null,vozOn=false;
+function fala(t,resp=[]){
+  if($('falaT').textContent!==t){$('falaT').textContent=t;mexe('fala',[{transform:'scale(.96)'},{transform:'scale(1.015)'},{transform:'none'}],260)}
+  const k=JSON.stringify(resp.map(r=>r[0]));if($('resp').dataset.k!==k){$('resp').dataset.k=k;$('resp').innerHTML=resp.map((r,i)=>`<button data-i="${i}">${esc(r[0])}</button>`).join('')}fala.r=resp}
+const diz=(t,resp)=>{S.dica=t;S.dicaR=resp||[];fala(t,S.dicaR);if(vozOn)voz?.(t)};
+$('resp').onclick=e=>{const r=fala.r?.[+e.target.dataset.i];if(r){S.dica=null;S.dicaR=[];r[1]()}};
+const comeco=t=>()=>{const x=$('txt');x.value=t;cresce();x.focus();x.setSelectionRange(t.length,t.length);desenha()};
+function pergunta(){
+  const h=new Date().getHours()+new Date().getMinutes()/60,rs=regs(S.dia).filter(r=>r.tipo==='ref'),tem=a=>rs.some(r=>r.t>=a),n=S.perfil.nome;
+  const q=h>=6.5&&h<10.5&&!rs.length?['cafe',`Bom dia, ${n}! O que teve no café?`,'No café da manhã eu comi ','Ainda não tomei café. O que eu como agora?']:h>=12&&h<15&&!tem('11:00')?['almoco','Já almoçou?','No almoço eu comi ','Ainda não almocei. O que eu como agora?']:h>=19&&h<22&&!tem('17:30')?['jantar','E o jantar, já foi?','No jantar eu comi ','Ainda não jantei. O que eu como agora?']:null;
+  if(!q||S.adiou===S.dia+q[0])return null;return{t:q[1],r:[['Já, vou contar',comeco(q[2])],['Ainda não, me ajuda',()=>conversa(q[3])],['Depois',()=>{S.adiou=S.dia+q[0];desenha()}]]}
+}
+function dFala(rs){
+  const c=rs.filter(x=>x.tipo==='conv').at(-1),mi=t=>{const[a,b]=(t||'0:0').split(':');return a*60+ +b};
+  if(S.dica)return fala(S.dica,S.dicaR||[]);if(calma())return fala(rs.filter(r=>r.cui).at(-1).fala);
+  if(c&&(S.dia!==hoje()||mi(agora())-mi(c.t)<45))return fala(c.fala);
+  const q=S.dia===hoje()&&pergunta();q?fala(q.t,q.r):fala(saudacao())
+}
+/* o que ela comenta quando você toca */
+const diasAnotados=()=>Object.keys(S.dias).filter(d=>regs(d).some(r=>r.tipo==='ref')).length;
+function assunto(){
+  const m=meta(),t=total(S.dia),a=S.dias[S.dia]?.agua||0,h=new Date().getHours(),l=[],n=diasAnotados(),prox=AMIGOS.find(x=>x[1]>n);
+  if(S.dia===hoje()){
+    if(!(S.perfil.saude||'').trim()){if(m.prot-t.prot>25&&h>=10)l.push([`Faltam ${fmt(m.prot-t.prot)} g de proteína hoje. Quer uma ideia que resolva isso?`,[['Quero',()=>conversa('Me dá uma ideia para bater a proteína de hoje.')]]]);
+      if(m.agua-a>=250)l.push([`Faltam ${fmt((m.agua-a)/1000,2)} L de água. Bebe comigo?`,[['Bebi um copo',()=>bebe(250)]]])}
+    if(m.fibra-t.fibra>8&&h>=10)l.push([`A fibra está em ${fmt(t.fibra)} de ${m.fibra} g. Uma fruta já ajuda.`,[['Me dá uma ideia',()=>conversa('Uma ideia fácil para eu comer mais fibra hoje?')]]]);
+    if(t.kcal>m.kcal)l.push(['Hoje passou um pouco da meta. Faz parte. Amanhã a gente segue normal.'])}
+  if(n>1)l.push([`Você já anotou ${n} dias. Eu reparei.`]);
+  if(prox)l.push([`Com mais ${prox[1]-n} ${prox[1]-n===1?'dia anotado':'dias anotados'}, ${prox[2]} vem morar no lago.`]);
+  l.push(['Passo boa parte do dia na água. Recomendo.'],['Sou o maior roedor do mundo. E mesmo assim, zero pressa.'],['Meus dentes nunca param de crescer. Por isso eu mastigo com calma.'],['Se eu ficar parada, é porque estou pensando em comida.']);
+  assunto.i=((assunto.i??-1)+1)%l.length;return l[assunto.i]
+}
+const conversaFiada=()=>{if(S.ctl)return;if(S.passo>=0)return;if(calma())return diz('Estou aqui com você.');const[t,r]=assunto();diz(t,r)};
+$('falaT').onclick=conversaFiada;
+/* gestos */
+const livre=()=>!S.ctl&&!G.on,G={on:false,n:0,x:0};
+async function gesto(f){if(G.on)return;G.on=true;S.acorda=Date.now()+25000;sono();try{await f()}finally{G.on=false}}
+const TOQUE={
+  cabeca:()=>gesto(async()=>{rosto('feliz',1900);treme(18);solta('amor',150,110,4);mexe('orelha',[{transform:'none'},{transform:'rotate(14deg)'},{transform:'rotate(-6deg)'},{transform:'none'}],500);await mexe('cabeca',[{transform:'none'},{transform:'rotate(-5deg) translateY(4px)'},{transform:'rotate(3deg)'},{transform:'none'}],1100);
+    if(!S.ctl&&S.passo<0){if(calma())diz('Estou aqui com você.');else ++G.n%2?diz(sorte(['Ah, aí mesmo, atrás da orelha.','Cuidado com a laranja.','Se eu ronronasse, seria agora.','Mais um pouco e eu durmo.','Isso conta como exercício?'].filter(x=>x!==$('falaT').textContent))):conversaFiada()}}),
+  nariz:()=>gesto(async()=>{await mexe('cabeca',[{transform:'none'},{transform:'rotate(10deg)'}],420,{fill:'forwards'});treme([10,40,30]);solta('gota',78,166,7,18);if(!S.ctl&&S.passo<0)diz('Atchim! Desculpa.');await mexe('cabeca',[{transform:'rotate(10deg)'},{transform:'rotate(-12deg)',offset:.25},{transform:'none'}],650);$('cabeca').getAnimations?.().forEach(a=>a.cancel())}),
+  laranja:()=>gesto(async()=>{treme(12);rosto('feliz',900);await mexe('laranja',[{transform:'none'},{transform:'translateY(-22px) rotate(160deg)',offset:.4},{transform:'translateY(0) rotate(360deg)',offset:.8},{transform:'translateY(-5px) rotate(360deg)',offset:.9},{transform:'rotate(360deg)'}],900);if(!S.ctl&&S.passo<0)diz(sorte(['Equilíbrio é tudo.','Essa laranja não é lanche. Ainda.','Treinei anos para isso.']))}),
+  corpo:()=>gesto(async()=>{treme(15);solta('gota',230,236,6,30);rosto('feliz',900);await mexe('capi',[{transform:'none'},{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'translateX(-4px)'},{transform:'translateX(3px)'},{transform:'none'}],520)}),
+  agua:()=>gesto(()=>bebeAnim())
+};
+async function bebeAnim(){rosto('feliz',1500);await mexe('cabeca',[{transform:'none'},{transform:'rotate(-17deg) translateY(16px)',offset:.35},{transform:'rotate(-15deg) translateY(13px)',offset:.5},{transform:'rotate(-17deg) translateY(16px)',offset:.65},{transform:'none'}],1500);solta('gota',92,206,4,16)}
+async function mergulho(){treme([15,50,25]);rosto('feliz',2600);await mexe('capi',[{transform:'none'},{transform:'translateY(-14px)',offset:.2},{transform:'translateY(170px)'}],700,{fill:'forwards'});solta('gota',180,226,14,60);await espera(PARADO.matches?0:380);solta('gota',180,226,14,70);await mexe('capi',[{transform:'translateY(170px)'},{transform:'translateY(-10px)',offset:.7},{transform:'none'}],800);$('capi').getAnimations?.().forEach(a=>a.id!=='boia'&&a.effect?.getTiming?.().fill==='forwards'&&a.cancel());solta('luz',170,130,7,60)}
+/* come junto: cada alimento anotado voa até a boca */
+const COMIDA=[[/ovo|omelete/,'<path d="M-15 3C-17-9-3-15 6-11C17-7 18 6 8 11C-2 15-13 13-15 3Z" fill="#fff"/><circle cx="1" cy="0" r="6.500" fill="#ffb31a"/>'],[/caf[eé]|leite|suco|refri|cerveja|ch[aá]\b|vitamina|vinho|bebida/,'<path d="M-10-12H10L7 13H-7Z" fill="#fff"/><path d="M-9-5H9L7 13H-7Z" fill="#c9803f"/>'],[/chocolate|doce|sorvete|brigadeiro|pudim|bolo|biscoito|bolacha|a[çc][uú]car/,'<rect x="-12" y="-10" width="24" height="20" rx="4" fill="#6b3a1e"/><path d="M0-10V10M-12 0H12" stroke="#8d5630" stroke-width="2"/>'],[/p[aã]o|torrada|sandu|hamb|pizza|cuscuz|tapioca|beiju|queijo|pastel|coxinha/,'<path d="M-15 6C-17-8-8-12 0-12C8-12 17-8 15 6C14 11-14 11-15 6Z" fill="#e0a04e"/><path d="M-7-6L-4 1M1-7L4 0" stroke="#fff0d0" stroke-width="2.500" stroke-linecap="round"/>'],[/salada|alface|couve|verdura|legume|br[oó]col|tomate|pepino|cenoura/,'<path d="M-13 9C-15-8 0-14 14-11C13 4 3 14-13 9Z" fill="#6cc04a"/><path d="M-13 9L8-6" stroke="#3f8f3a" stroke-width="2"/>'],[/banana|ma[çc][aã]|laranja|fruta|mam[aã]o|manga|uva|melancia|abacaxi|morango/,'<circle cy="2" r="12" fill="#e8503a"/><path d="M0-9c3-6 9-7 12-5c-2 5-8 7-12 5Z" fill="#4c9a3f"/>'],[/carne|frango|bife|peixe|porco|lingui|moqueca|camar|atum|picanha|costela|fil[eé]/,'<path d="M-3-12C10-16 17-3 9 5C5 9 0 8-3 11L-10 15L-14 11L-9 5C-12-1-12-9-3-12Z" fill="#a4552e"/><circle cx="-12" cy="14" r="4" fill="#fff"/>'],[/./,'<path d="M-15-2H15C15 9 8 13 0 13C-8 13-15 9-15-2Z" fill="#fff"/><path d="M-13-2C-11-11 11-11 13-2Z" fill="#8a4a2a"/>']];
+async function comer(itens){
+  if(PARADO.matches||S.tab!=='hoje'||S.dia!==hoje())return;scrollTo({top:0,behavior:'smooth'});while(G.on)await espera(150);
+  await gesto(async()=>{const l=[];for(const i of itens){const c=COMIDA.find(x=>x[0].test(i.nome.toLowerCase()));if(!l.includes(c))l.push(c)}
+    $('cena').classList.add('come');for(const c of l.slice(0,5)){const g=document.createElementNS(NS,'g');g.innerHTML=c[1];$('fx').append(g);await mexe(g,[{transform:'translate(30px,320px) scale(.7)'},{transform:'translate(34px,130px) scale(1.25) rotate(-20deg)',offset:.55},{transform:'translate(100px,184px) scale(.35) rotate(40deg)'}],620);g.remove();await espera(260)}
+    await espera(500);$('cena').classList.remove('come');rosto('feliz',1500);solta('amor',150,112,3)})
+}
+/* comemora quando uma meta é batida */
+function comemora(m,t,a){const k={d:S.dia,a:a>=m.agua,p:t.prot>=m.prot-.5,f:t.fibra>=m.fibra-.5},v=comemora.v;comemora.v=k;if(!v||v.d!==k.d||S.dia!==hoje()||calma())return;
+  if(k.a&&!v.a)diz('Meta de água batida. O lago está cheio!');if(k.a&&!v.a||k.p&&!v.p||k.f&&!v.f)espera(400).then(async()=>{while(G.on)await espera(200);gesto(mergulho)})}
+/* amigos do lago: chegam pelo total de dias anotados, nunca pelo que foi comido */
+const AMIGOS=[['passarinho',1,'o bem\u2011te\u2011vi','Bem\u2011te\u2011vi! Ele mora nas minhas costas agora.'],['borboleta',3,'a borboleta','Ela só pousa em quem fica parado. Eu sou boa nisso.'],['tartaruga',7,'a tartaruga','A única aqui mais devagar do que eu.'],['pato',14,'o pato','Ele jura que está nadando em linha reta.'],['sapo',21,'o sapo','Canta mal, mas canta com vontade.'],['filhote',30,'meu filhote','É meu filhote. Já aprendeu a equilibrar a laranja.']];
+function amigos(){
+  const n=diasAnotados();let v=0;try{v=+localStorage.getItem('capi_amigos')||0}catch{}
+  const q=Math.max(v,AMIGOS.filter(a=>n>=a[1]).length);AMIGOS.forEach((a,i)=>$('am-'+a[0]).toggleAttribute('data-aqui',i<q));
+  if(q>v&&S.tab==='hoje'&&!S.ctl&&!calma()){try{localStorage.setItem('capi_amigos',q)}catch{}const a=AMIGOS[q-1];espera(9000).then(()=>{if(S.ctl||S.tab!=='hoje')return;diz(`Olha quem chegou no lago: ${a[2]}!`);solta('luz',...({passarinho:[285,130],borboleta:[48,120],tartaruga:[128,215],pato:[366,205],sapo:[60,240],filhote:[36,205]})[a[0]],6,30)})}
+  return q
+}
+svg.addEventListener('click',e=>{const a=e.target.closest('[data-aqui]');if(a){const x=AMIGOS.find(y=>'am-'+y[0]===a.id);treme(10);mexe(a.firstElementChild,[{transform:'none'},{transform:'translateY(-12px)'},{transform:'none'}],420);if(!S.ctl)diz(x[3]);return}const t=e.target.closest('[data-toque]')?.dataset.toque;if(t&&S.pronto)TOQUE[t]()});
+svg.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.id==='capi'){e.preventDefault();TOQUE.cabeca()}});
+/* carinho arrastando o dedo e olhos que acompanham */
+svg.addEventListener('pointermove',e=>{const r=svg.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*400,y=66+(e.clientY-r.top)/r.height*252;olha(x,y);if(e.target.closest('[data-toque=cabeca]')&&(e.buttons||e.pointerType==='touch')){G.x+=Math.abs(e.movementX||4);if(G.x>150&&!G.on){G.x=0;TOQUE.cabeca()}}});
+const olha=(x,y)=>{const a=Math.atan2(y-139,x-150),d=Math.min(2.4,Math.hypot(x-150,y-139)/40);$('pupila').style.transform=`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px)`};
+$('txt').addEventListener('focus',()=>{olha(120,320);S.acorda=Date.now()+60000;sono()});$('txt').addEventListener('blur',()=>olha(150,139));
+/* sono à noite e pequenos movimentos sozinha */
+function sono(){const h=new Date().getHours();$('cena').classList.toggle('dorme',S.passo<0&&(h>=22||h<5)&&!S.ctl&&!$('txt').value&&Date.now()>(S.acorda||0))}
+S.acorda=Date.now()+12000;
+(function sozinha(){setTimeout(()=>{sono();if(!document.hidden&&!G.on&&!S.ctl&&!$('esq').hidden&&!$('cena').classList.contains('dorme'))sorte([()=>mexe('orelha',[{transform:'none'},{transform:'rotate(16deg)'},{transform:'none'},{transform:'rotate(12deg)'},{transform:'none'}],520),()=>{$('cena').classList.add('come');setTimeout(()=>!G.on&&$('cena').classList.remove('come'),1500)},()=>mexe('cabeca',[{transform:'none'},{transform:'rotate(4deg)',offset:.3},{transform:'rotate(4deg)',offset:.7},{transform:'none'}],2200),()=>{olha(40,150);setTimeout(()=>olha(330,150),900);setTimeout(()=>olha(150,139),1800)}])();sozinha()},7000+Math.random()*6000)})();
+/* voz da capivara */
+usa('voz').then(v=>{if(!v)return;voz=v;try{vozOn=localStorage.getItem('capi_voz')==='1'}catch{}const b=$('vozBt'),p=()=>{b.setAttribute('aria-pressed',vozOn);b.setAttribute('aria-label',vozOn?'Desligar a voz da capivara':'Ligar a voz da capivara')};b.hidden=false;p();b.onclick=()=>{vozOn=!vozOn;try{localStorage.setItem('capi_voz',vozOn?1:0)}catch{}p();if(vozOn)diz('Pronto, agora eu falo em voz alta.');else speechSynthesis?.cancel()}});
 
 /* ---------- partida ---------- */
 function abre(){if(S.pronto)return;S.pronto=true;if(S.perfil){S.passo=-1;passo(-1)}else passo(S.volta?.passo>=0?S.volta.passo:0);
