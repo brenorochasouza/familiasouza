@@ -85,7 +85,7 @@ function tenta(r, c) {
   const usado = new Set(), chave = (x, y) => x + ',' + y;
   const naParede = s => { const o = mistura(r, encostos(s).filter(e => !g[e.y][e.x] && !reserva.has(chave(e.x, e.y)) && !usado.has(chave(e.x, e.y)) && !usado.has('p' + chave(e.px, e.py)) && !portas.some(p => p.cs.some(q => Math.abs(q.x - e.px) + Math.abs(q.y - e.py) < 2)))).sort((a, b) => b.n - a.n)[0]; if (!o) return null; usado.add(chave(o.x, o.y)); usado.add('p' + chave(o.px, o.py)); reserva.add(chave(o.x, o.y)); return o; };
   const frente = (x, y) => DIR.map(([a, b]) => ({ x: x + a, y: y + b })).filter(p => g[p.y] && g[p.y][p.x] === 0);
-  const movel = (s, k) => { for (const e of mistura(r, encostos(s)).sort((a, b) => b.n - a.n)) { if (usado.has(chave(e.x, e.y)) || usado.has('p' + chave(e.px, e.py)) || !poe(e.x, e.y, k)) continue; const f = frente(e.x, e.y); if (!f.length) { g[e.y][e.x] = 0; continue; } usado.add(chave(e.x, e.y)); return { x: e.x, y: e.y }; } return null; };
+  const movel = (s, k, serve) => { for (const e of mistura(r, encostos(s)).sort((a, b) => b.n - a.n)) { if (serve && !serve(e)) continue; if (usado.has(chave(e.x, e.y)) || usado.has('p' + chave(e.px, e.py)) || !poe(e.x, e.y, k)) continue; const f = frente(e.x, e.y); if (!f.length) { g[e.y][e.x] = 0; continue; } usado.add(chave(e.x, e.y)); return { x: e.x, y: e.y }; } return null; };
 
   const comuns = salas.filter(s => s !== cofre && s !== entrada), giro = () => mistura(r, comuns);
   /* cofre da joia */
@@ -103,8 +103,10 @@ function tenta(r, c) {
   /* telefones */
   m.fones = []; for (const s of giro()) { if (m.fones.length >= c.fones) break; const e = movel(s, 3); if (e) m.fones.push({ id: m.fones.length, x: e.x, y: e.y, sala: s.id }); }
   /* esconderijos */
+  /* longe de painel, cofre e objeto: onde dá para esconder, o botão só pode ser o de esconder */
+  const folga = e => m.paineis.every(p => Math.hypot(p.fx - e.x, p.fy - e.y) > 2.3) && Math.hypot(cf.x - e.x, cf.y - e.y) > 2.95 && m.saques.every(q => q.parede ? Math.hypot(q.fx - e.x, q.fy - e.y) > 2.3 : Math.hypot(q.x - e.x, q.y - e.y) > 2.7);
   m.escond = []; const tiposE = ['armario', 'cortina', 'planta'];
-  for (const s of salas) { const q = s === entrada || s === cofre ? 1 : r() < .8 ? 1 : 0; for (let k = 0; k < q; k++) { const e = movel(s, 2); if (e) m.escond.push({ id: m.escond.length, tipo: um(r, tiposE), x: e.x, y: e.y }); } }
+  for (const s of salas) { const q = s === entrada || s === cofre ? 1 : r() < .8 ? 1 : 0; for (let k = 0; k < q; k++) { const e = movel(s, 2, folga); if (e) m.escond.push({ id: m.escond.length, tipo: um(r, tiposE), x: e.x, y: e.y }); } }
   /* colunas para se proteger */
   m.colunas = []; for (const s of comuns) { if (s.w * s.h < 18 || r() < .25) continue; const x = s.x + 1 + int(r, s.w - 2), y = s.y + 1 + int(r, Math.max(1, s.h - 2)); if (s.h > 2 && poe(x, y, 2)) m.colunas.push({ x, y }); }
   /* lasers nas portas do meio */
